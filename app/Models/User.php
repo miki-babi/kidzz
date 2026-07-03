@@ -84,6 +84,26 @@ class User extends Authenticatable implements FilamentUser, PasskeyUser
         return $this->hasMany(OnboardingAnswer::class);
     }
 
+    public function gameQueues(): HasMany
+    {
+        return $this->hasMany(UserGameQueue::class);
+    }
+
+    public function gameScores(): HasMany
+    {
+        return $this->hasMany(GameScore::class);
+    }
+
+    public function gameHistories(): HasMany
+    {
+        return $this->hasMany(GameHistory::class);
+    }
+
+    public function skillScoreHistories(): HasMany
+    {
+        return $this->hasMany(SkillScoreHistory::class);
+    }
+
     public function isAdmin(): bool
     {
         return $this->is_admin;

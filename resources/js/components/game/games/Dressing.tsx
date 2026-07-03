@@ -1,9 +1,12 @@
 import { router } from '@inertiajs/react';
 import { useState, useEffect, useCallback } from 'react';
+import { useGamePlay } from '@/components/game/game-play-context';
 import { GameShell } from '@/components/game/GameShell';
 import type { CheckResult } from '@/components/game/GameShell';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
+import { useGameHint } from '@/hooks/use-game-hint';
 import { playPop, playSuccess, playWrong, speak } from '@/lib/feedback';
+import { clearLastFailedGame, markLastFailedGame } from '@/lib/game-session';
 import { elapsedGameSeconds, useGameStartTime } from '@/lib/game-timing';
 import { completeGame } from '@/lib/store';
 
@@ -37,7 +40,19 @@ const ROUNDS: Round[] = [
     },
 ];
 
+const DEFAULT_HINT = 'Pick clothes that match the weather shown above.';
+
 export function Dressing() {
+    const game = useGamePlay();
+    const {
+        hintText,
+        hintVisible,
+        openHint,
+        closeHint,
+        registerRetry,
+        hintCount,
+        retryCount,
+    } = useGameHint(DEFAULT_HINT);
     const [round, setRound] = useState(0);
     const [selected, setSelected] = useState<string | null>(null);
     const [checkResult, setCheckResult] = useState<CheckResult>('idle');
@@ -45,6 +60,7 @@ export function Dressing() {
     const [won, setWon] = useState(false);
     const startTime = useGameStartTime();
     const r = ROUNDS[round];
+    const answerIndex = r.choices.findIndex((choice) => choice.key === r.answer);
 
     useEffect(() => {
         speak(`${r.label}. What should we wear?`);
@@ -68,29 +84,34 @@ export function Dressing() {
             playWrong();
             setCheckResult('incorrect');
             setShake(selected);
+            markLastFailedGame(game.routePath, game.name);
             setTimeout(() => setShake(null), 400);
         }
-    }, [selected, r.answer]);
+    }, [selected, r.answer, game.routePath, game.name]);
+
+    const handleRetry = useCallback(() => {
+        setSelected(null);
+        setCheckResult('idle');
+    }, []);
 
     const handleNext = useCallback(() => {
-        if (checkResult === 'incorrect') {
-            setSelected(null);
-            setCheckResult('idle');
-
-            return;
-        }
-
         if (round + 1 >= ROUNDS.length) {
             const duration = elapsedGameSeconds(startTime.current);
             completeGame('dressing', 'dressing', 100);
-            router.post('/games/dressing/result', { score: 100, duration });
+            router.post('/games/dressing/result', {
+                score: 100,
+                duration,
+                hint_count: hintCount,
+                retry_count: retryCount,
+            });
+            clearLastFailedGame();
             setTimeout(() => setWon(true), 400);
         } else {
             setSelected(null);
             setCheckResult('idle');
             setRound(round + 1);
         }
-    }, [checkResult, round, startTime]);
+    }, [hintCount, retryCount, round, startTime]);
 
     return (
         <GameShell
@@ -105,8 +126,45 @@ export function Dressing() {
                 r.choices.find((c) => c.key === r.answer)?.emoji ?? ''
             }
             onNext={handleNext}
+            onRetry={handleRetry}
+            onRetryTrack={registerRetry}
+            hintText={hintText}
+            hintContent={
+                <div className="relative mx-auto w-full max-w-xs">
+                    <p className="mb-2 text-xs font-bold text-[#777777]">
+                        Demo: match weather to clothing
+                    </p>
+                    <div className="mb-2 text-center text-4xl">{r.weather}</div>
+                    <div className="grid grid-cols-3 gap-2">
+                        {r.choices.map((choice) => (
+                            <div
+                                key={choice.key}
+                                className={`flex aspect-square items-center justify-center rounded-xl border-2 text-3xl ${
+                                    choice.key === r.answer
+                                        ? 'border-[#1CB0F6] bg-[#DDF4FF]'
+                                        : 'border-[#E5E5E5] bg-white'
+                                }`}
+                            >
+                                {choice.emoji}
+                            </div>
+                        ))}
+                    </div>
+
+                    <span
+                        className="hint-hand-demo hint-hand-tap bottom-1"
+                        style={{
+                            left: `${((answerIndex + 0.5) / r.choices.length) * 100}%`,
+                        }}
+                    >
+                        👆
+                    </span>
+                </div>
+            }
+            hintVisible={hintVisible}
+            onHintOpen={openHint}
+            onHintClose={closeHint}
         >
-            <div className="flex w-full max-w-xl flex-col items-center gap-8">
+            <div className="flex w-full max-w-xl flex-col items-center gap-6 sm:gap-8">
                 {/* Weather display */}
                 <div className="flex flex-col items-center gap-2">
                     <span className="text-[6rem] leading-none">
@@ -115,7 +173,7 @@ export function Dressing() {
                 </div>
 
                 {/* Choice cards */}
-                <div className="flex gap-4">
+                <div className="flex flex-wrap justify-center gap-3 sm:gap-4">
                     {r.choices.map((c) => {
                         const isSelected = selected === c.key;
 
@@ -123,7 +181,7 @@ export function Dressing() {
                             <button
                                 key={c.key}
                                 onClick={() => pick(c.key)}
-                                className={`flex size-28 items-center justify-center rounded-2xl border-2 text-6xl transition-all duration-150 active:scale-[0.95] ${
+                                className={`flex size-20 items-center justify-center rounded-2xl border-2 text-5xl transition-all duration-150 active:scale-[0.95] sm:size-28 sm:text-6xl ${
                                     isSelected
                                         ? 'border-[#1CB0F6] bg-[#DDF4FF] shadow-[0_4px_0_#0E7DB3]'
                                         : 'border-[#E5E5E5] bg-white shadow-[0_4px_0_#D0D0D0] hover:-translate-y-0.5 hover:shadow-[0_6px_0_#D0D0D0]'

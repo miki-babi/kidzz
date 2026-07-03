@@ -13,6 +13,11 @@ import {
 import { useMemo, useState, useEffect } from 'react';
 import GameCard from '@/components/game-card';
 import type { GameCardData } from '@/components/game-card';
+import { TryAgainBanner } from '@/components/try-again-banner';
+import {
+    getLastFailedGame,
+    type LastFailedGame,
+} from '@/lib/game-session';
 import { useCurrentProfile } from '@/lib/store';
 
 interface DashboardProps {
@@ -55,6 +60,9 @@ export default function Dashboard({
     const profile = useCurrentProfile();
     const [activeCategory, setActiveCategory] = useState(recommendedCategory);
     const [selectedGame, setSelectedGame] = useState<GameCardData | null>(null);
+    const [lastFailedGame, setLastFailedGame] = useState<LastFailedGame | null>(
+        null,
+    );
     const { flash } = usePage().props as {
         flash?: { status?: string };
     };
@@ -68,10 +76,9 @@ export default function Dashboard({
         (game) => (game.category ?? 'Other') === activeCategory,
     );
     useEffect(() => {
-        console.log('[Games] flash changed', flash);
-    }, [flash]);
+        setLastFailedGame(getLastFailedGame());
+    }, []);
 
-    // Mock stats for Duolingo-style header
     const streakCount = 5;
     const gemCount = 120;
 
@@ -80,13 +87,11 @@ export default function Dashboard({
             <Head title="Dashboard" />
 
             {/* ===== DUOLINGO-STYLE DASHBOARD ===== */}
-            <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 px-4 pt-2 pb-8">
-                {/* ─── 1. TOP NAV / PROFILE + STATS ─── */}
+            <div className="page-container flex flex-1 flex-col gap-4 pt-2 pb-8 sm:gap-5">
                 {profile && (
-                    <div className="flex items-center justify-between border-b-2 border-[#E5E5E5] pb-4">
+                    <div className="flex flex-col gap-3 border-b-2 border-[#E5E5E5] pb-4 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex items-center gap-3">
-                            {/* Cartoon-style avatar emoji */}
-                            <span className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#E5E5E5] bg-[#FFF3C7] text-2xl shadow-[0_2px_0_#C4C4C4]">
+                            <span className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#E5E5E5] bg-[#FFF3C7] text-xl shadow-[0_2px_0_#C4C4C4] sm:h-12 sm:w-12 sm:text-2xl">
                                 {profile.avatar}
                             </span>
                             <div>
@@ -110,7 +115,7 @@ export default function Dashboard({
                         </div>
 
                         {/* Duolingo-style stats row: Streak + Gems */}
-                        <div className="flex items-center gap-4">
+                        <div className="flex items-center gap-3 self-start sm:gap-4 sm:self-auto">
                             <div className="flex items-center gap-1.5 rounded-xl border-2 border-[#E5E5E5] bg-white px-3 py-1.5 shadow-[0_2px_0_#C4C4C4]">
                                 <Flame
                                     className="h-5 w-5 text-[#FF4B4B]"
@@ -133,8 +138,9 @@ export default function Dashboard({
                     </div>
                 )}
 
-                {/* ─── 2. MEGA BANNER ("Recommended") ─── */}
-                <div className="border-shadowred relative overflow-hidden rounded-2xl border-b-4 bg-duo-darkred px-6 py-5 text-white">
+                {lastFailedGame && <TryAgainBanner game={lastFailedGame} />}
+
+                <div className="border-shadowred relative overflow-hidden rounded-2xl border-b-4 bg-duo-darkred px-4 py-4 text-white sm:px-6 sm:py-5">
                     {/* Character illustration */}
                     <img
                         src="/asset/maskot/maskot_waving.png"
@@ -172,13 +178,12 @@ export default function Dashboard({
                     </div>
                 </div>
 
-                {/* ─── 3. CATEGORY FILTER PILLS ─── */}
                 <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
                     {categories.map((category) => (
                         <button
                             key={category}
                             onClick={() => setActiveCategory(category)}
-                            className={`inline-flex items-center gap-2 rounded-xl border-2 px-5 py-2.5 text-sm font-black tracking-wider whitespace-nowrap uppercase transition-all active:translate-y-0.5 ${
+                            className={`inline-flex shrink-0 items-center gap-2 rounded-xl border-2 px-4 py-2 text-xs font-black tracking-wider whitespace-nowrap uppercase transition-all active:translate-y-0.5 sm:px-5 sm:py-2.5 sm:text-sm ${
                                 activeCategory === category
                                     ? 'border-[#D62B2B] bg-[#FF4B4B] text-white shadow-[0_3px_0_#B30000] hover:translate-y-px hover:shadow-[0_2px_0_#B30000]'
                                     : 'border-[#E5E5E5] bg-white text-[#777777] shadow-[0_2px_0_#C4C4C4] hover:translate-y-px hover:bg-neutral-50 hover:shadow-[0_1px_0_#C4C4C4]'
@@ -195,7 +200,6 @@ export default function Dashboard({
                     ))}
                 </div>
 
-                {/* ─── 4. GAME CARDS GRID ─── */}
                 {visibleGames.length > 0 ? (
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                         {visibleGames.map((game) => (
@@ -226,9 +230,8 @@ export default function Dashboard({
                 )}
             </div>
 
-            {/* ─── DUOLINGO-STYLE UNLOCK OVERLAY ─── */}
             {selectedGame && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/70 px-4 backdrop-blur-sm">
+                <div className="fixed inset-0 z-50 flex items-end justify-center bg-neutral-950/70 p-4 backdrop-blur-sm sm:items-center">
                     <div className="relative w-full max-w-md overflow-hidden rounded-2xl border-2 border-[#E5E5E5] bg-white shadow-xl">
                         {/* Decorative top bar */}
 

@@ -409,7 +409,7 @@ export default function Landing() {
                                     </div>
                                     <div className="text-center">
                                         <img
-                                            src="/asset//game3.png"
+                                            src="/asset/game3.png"
                                             alt="Tablet game"
                                             className="h-auto w-full rounded-xl shadow-md"
                                         />

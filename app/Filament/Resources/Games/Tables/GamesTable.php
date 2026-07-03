@@ -39,6 +39,27 @@ class GamesTable
                 TextColumn::make('category')
                     ->searchable()
                     ->sortable(),
+                TextColumn::make('regression_rules')
+                    ->label('Regression rules')
+                    ->getStateUsing(function ($record): string {
+                        $parts = [];
+
+                        if ((int) ($record->hint_penalty_threshold ?? 0) > 0) {
+                            $parts[] = 'Hints/'.$record->hint_penalty_threshold;
+                        }
+
+                        if ((int) ($record->retry_penalty_threshold ?? 0) > 0) {
+                            $parts[] = 'Retries/'.$record->retry_penalty_threshold;
+                        }
+
+                        if ($parts === []) {
+                            return 'Off';
+                        }
+
+                        return implode(' + ', $parts);
+                    })
+                    ->badge()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
                     ->dateTime()
                     ->sortable()

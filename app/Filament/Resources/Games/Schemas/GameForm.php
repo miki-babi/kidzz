@@ -8,12 +8,14 @@ use App\Models\Skill;
 use App\Rules\NumericRangeString;
 use App\Rules\TargetSkillScores;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
 class GameForm
@@ -126,6 +128,100 @@ class GameForm
                                     ->reorderable()
                                     ->itemLabel(fn (array $state): ?string => Skill::query()
                                         ->find($state['skill_id'] ?? null)?->name)
+                                    ->columnSpanFull(),
+                            ]),
+                        Tab::make('Regressions')
+                            ->schema([
+                                TextInput::make('hint_penalty_threshold')
+                                    ->label('Hint penalty threshold')
+                                    ->numeric()
+                                    ->minValue(1)
+                                    ->placeholder('e.g. 2')
+                                    ->live()
+                                    ->helperText('Every N hints adds +1 to multiplier. Leave empty to disable hint penalties.')
+                                    ->nullable(),
+                                TextInput::make('retry_penalty_threshold')
+                                    ->label('Retry penalty threshold')
+                                    ->numeric()
+                                    ->minValue(1)
+                                    ->placeholder('e.g. 3')
+                                    ->live()
+                                    ->helperText('Every N retries adds +1 to multiplier. Leave empty to disable retry penalties.')
+                                    ->nullable(),
+                                TextInput::make('score_regression')
+                                    ->label('Score regression')
+                                    ->numeric()
+                                    ->minValue(0)
+                                    ->default(0)
+                                    ->required()
+                                    ->live()
+                                    ->placeholder('e.g. 1')
+                                    ->helperText('Final score deduction per multiplier step. Use 0 to keep score unaffected.'),
+                                Placeholder::make('regression_multiplier_preview')
+                                    ->label('Live multiplier preview')
+                                    ->content(function (Get $get): string {
+                                        $hintCount = max(0, (int) ($get('preview_hint_count') ?? 0));
+                                        $retryCount = max(0, (int) ($get('preview_retry_count') ?? 0));
+                                        $hintThreshold = (int) ($get('hint_penalty_threshold') ?? 0);
+                                        $retryThreshold = (int) ($get('retry_penalty_threshold') ?? 0);
+                                        $scoreRegression = max(0, (int) ($get('score_regression') ?? 0));
+
+                                        $hintMultiplier = $hintThreshold > 0 ? (int) floor($hintCount / $hintThreshold) : 0;
+                                        $retryMultiplier = $retryThreshold > 0 ? (int) floor($retryCount / $retryThreshold) : 0;
+                                        $totalMultiplier = $hintMultiplier + $retryMultiplier;
+                                        $scoreDeduction = $totalMultiplier * $scoreRegression;
+                                        $hintFormula = $hintThreshold > 0
+                                            ? "floor({$hintCount}/{$hintThreshold}) = {$hintMultiplier}"
+                                            : 'disabled = 0';
+                                        $retryFormula = $retryThreshold > 0
+                                            ? "floor({$retryCount}/{$retryThreshold}) = {$retryMultiplier}"
+                                            : 'disabled = 0';
+
+                                        return "Hints: {$hintFormula}; "
+                                            ."Retries: {$retryFormula}; "
+                                            ."Multiplier = {$totalMultiplier}; "
+                                            ."Score deduction = {$totalMultiplier} x {$scoreRegression} = {$scoreDeduction}.";
+                                    })
+                                    ->columnSpanFull(),
+                                Repeater::make('skill_regressions')
+                                    ->label('Skill regressions')
+                                    ->helperText('Each row deducts skill points by: multiplier x regression.')
+                                    ->schema([
+                                        Select::make('skill_id')
+                                            ->label('Skill')
+                                            ->options(fn (): array => Skill::query()
+                                                ->where('is_active', true)
+                                                ->orderBy('name')
+                                                ->pluck('name', 'id')
+                                                ->all())
+                                            ->searchable()
+                                            ->preload()
+                                            ->required()
+                                            ->distinct(),
+                                        TextInput::make('regression')
+                                            ->label('Skill points lost per multiplier')
+                                            ->numeric()
+                                            ->minValue(1)
+                                            ->required(),
+                                    ])
+                                    ->columns(2)
+                                    ->addActionLabel('Add skill regression')
+                                    ->reorderable()
+                                    ->itemLabel(fn (array $state): ?string => Skill::query()
+                                        ->find($state['skill_id'] ?? null)?->name)
+                                    ->columnSpanFull(),
+                            ])
+                            ->columns(2),
+                        Tab::make('Hints')
+                            ->schema([
+                                Repeater::make('hints')
+                                    ->simple(
+                                        TextInput::make('hint')
+                                            ->label('Hint')
+                                            ->required(),
+                                    )
+                                    ->addActionLabel('Add hint')
+                                    ->reorderable()
                                     ->columnSpanFull(),
                             ]),
                         Tab::make('Sensory')

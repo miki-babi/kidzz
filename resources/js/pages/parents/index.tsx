@@ -3,22 +3,15 @@ import {
     Target,
     ClipboardCheck,
     BookOpen,
-    Trophy,
     Flame,
-    MessageCircle,
-    Users,
-    Brain,
-    Lightbulb,
-    Heart,
-    Puzzle,
-    User,
-    Stethoscope,
-    FileText,
-    Volume2,
     Zap,
     CheckCircle2,
     Circle,
     ArrowUpRight,
+    ArrowDownRight,
+    ClipboardList,
+    History,
+    TrendingUp,
 } from 'lucide-react';
 import AppDashboardLayout from '@/layouts/app/app-dashboard-layout';
 import type { BreadcrumbItem } from '@/types';
@@ -29,6 +22,78 @@ const breadcrumbs: BreadcrumbItem[] = [
         href: '/parents',
     },
 ];
+
+interface AssessmentSkill {
+    skill_id: number;
+    skill_name: string;
+    score: number;
+}
+
+interface CurrentSkill {
+    skill_id: number;
+    skill_name: string;
+    score: number;
+    change_from_baseline: number;
+}
+
+interface TimelineSkillChange {
+    skill_id: number;
+    skill_name: string;
+    event_type: 'award' | 'regression' | 'onboarding';
+    score_before: number;
+    score_after: number;
+    delta: number;
+}
+
+interface OnboardingTimelineEntry {
+    type: 'onboarding';
+    occurred_at: string | null;
+    skills: AssessmentSkill[];
+}
+
+interface GameSessionTimelineEntry {
+    type: 'game_session';
+    occurred_at: string | null;
+    game_id: number;
+    game_name: string;
+    game_route: string | null;
+    session_score: number | null;
+    duration: number;
+    hint_count: number;
+    retry_count: number;
+    regression_applied: number;
+    total_awarded: number;
+    total_regressed: number;
+    net_change: number;
+    skill_changes: TimelineSkillChange[];
+}
+
+type TimelineEntry = OnboardingTimelineEntry | GameSessionTimelineEntry;
+
+interface SkillGraphPoint {
+    occurred_at: string;
+    score: number;
+    label: string;
+    event_type: 'onboarding' | 'award' | 'regression';
+    delta: number;
+}
+
+interface SkillGraph {
+    skill_id: number;
+    skill_name: string;
+    baseline: number;
+    current: number;
+    points: SkillGraphPoint[];
+}
+
+interface ParentsIndexProps {
+    child_name: string | null;
+    assessed_at: string | null;
+    initial_assessment: AssessmentSkill[];
+    current_skills: CurrentSkill[];
+    timeline: TimelineEntry[];
+    skill_graphs: SkillGraph[];
+}
 
 // Demo data mapped from onboarding.tsx fields (mock/demo only)
 const demoProgress = {
@@ -59,43 +124,42 @@ const demoProgress = {
     interestsEngagement: 90,
 };
 
+function formatDate(dateStr: string | null): string {
+    if (!dateStr) {
+        return 'Not yet assessed';
+    }
+
+    const date = new Date(dateStr);
+
+    return date.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+    });
+}
+
+function formatDuration(seconds: number): string {
+    if (seconds < 60) {
+        return `${seconds}s`;
+    }
+
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+
+    return secs > 0 ? `${mins}m ${secs}s` : `${mins}m`;
+}
+
+function formatDelta(delta: number): string {
+    if (delta > 0) {
+        return `+${delta}`;
+    }
+
+    return String(delta);
+}
+
 // ─── DUOLINGO-STYLE COMPONENTS ───
-
-function getSkillLevel(value: number): {
-    level: number;
-    tier: string;
-    color: string;
-} {
-    if (value >= 100) {
-        return { level: 5, tier: 'GOLD', color: '#FFD700' };
-    }
-
-    if (value >= 80) {
-        return { level: 4, tier: 'GOLD', color: '#FFD700' };
-    }
-
-    if (value >= 60) {
-        return { level: 3, tier: 'SILVER', color: '#A78BFA' };
-    }
-
-    if (value >= 40) {
-        return { level: 2, tier: 'BRONZE', color: '#E5A365' };
-    }
-
-    return { level: 1, tier: 'BRONZE', color: '#E5A365' };
-}
-
-function getTierBorder(tier: string): string {
-    if (tier === 'GOLD') {
-        return 'border-[#FFD700] shadow-[0_3px_0_#D4A800]';
-    }
-
-    if (tier === 'SILVER') {
-        return 'border-[#A78BFA] shadow-[0_3px_0_#8B6AE0]';
-    }
-
-    return 'border-[#E5A365] shadow-[0_3px_0_#C48A4A]';
-}
 
 // Chunky 3D metric badge
 function MetricBadge({
@@ -138,70 +202,352 @@ function MetricBadge({
     );
 }
 
-// Level-based skill card with tier icon frame
-function LevelSkillCard({
-    title,
-    value,
-    color,
-    icon: Icon,
-}: {
-    title: string;
-    value: number;
-    color: string;
-    icon: any;
-}) {
-    const { level, tier, color: tierColor } = getSkillLevel(value);
-    const isGold = tier === 'GOLD';
+function SkillTrendSummaryCard({ skills }: { skills: CurrentSkill[] }) {
+    const progressing = skills
+        .filter((skill) => skill.change_from_baseline > 0)
+        .sort((a, b) => b.change_from_baseline - a.change_from_baseline);
+
+    const regressing = skills
+        .filter((skill) => skill.change_from_baseline < 0)
+        .sort((a, b) => a.change_from_baseline - b.change_from_baseline);
+
+    const unchanged = skills.filter(
+        (skill) => skill.change_from_baseline === 0,
+    );
+
+    const totalGain = progressing.reduce(
+        (sum, skill) => sum + skill.change_from_baseline,
+        0,
+    );
+    const totalLoss = Math.abs(
+        regressing.reduce((sum, skill) => sum + skill.change_from_baseline, 0),
+    );
 
     return (
-        <div className="rounded-2xl border-2 border-[#E5E5E5] bg-white p-5 shadow-[0_4px_0_#C4C4C4]">
-            <div className="mb-4 flex items-center gap-3">
-                <div
-                    className={`flex h-12 w-12 items-center justify-center rounded-xl border-2 ${getTierBorder(tier)}`}
-                    style={{ backgroundColor: isGold ? '#FFF3C7' : '#F7F7F8' }}
-                >
-                    <Icon className="h-6 w-6" style={{ color: tierColor }} />
+        <div className="rounded-2xl border-2 border-[#E5E5E5] bg-white p-6 shadow-[0_4px_0_#C4C4C4]">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                    <TrendingUp className="h-5 w-5 text-[#58CC02]" />
+                    <h2 className="text-xl font-black text-[#3C3C3C]">
+                        Skill Trends
+                    </h2>
                 </div>
-                <div className="flex-1">
-                    <h3 className="text-sm font-black text-[#3C3C3C]">
-                        {title}
-                    </h3>
-                    <span
-                        className="mt-0.5 inline-block rounded-md px-2 py-0.5 text-[10px] font-black tracking-wider uppercase"
-                        style={{
-                            backgroundColor: tierColor + '22',
-                            color: tierColor,
-                        }}
-                    >
-                        {tier}
+                <div className="flex flex-wrap gap-2 text-xs font-black">
+                    <span className="rounded-full bg-green-100 px-3 py-1 text-green-700">
+                        {progressing.length} progressing
                     </span>
-                </div>
-                <div className="flex items-center justify-center rounded-xl border-2 border-[#E5E5E5] bg-[#F7F7F8] px-3 py-1.5 shadow-[0_2px_0_#C4C4C4]">
-                    <span className="text-lg font-black text-[#3C3C3C]">
-                        Lv{level}
+                    <span className="rounded-full bg-red-100 px-3 py-1 text-red-700">
+                        {regressing.length} regressing
                     </span>
+                    {unchanged.length > 0 && (
+                        <span className="rounded-full bg-neutral-100 px-3 py-1 text-neutral-600">
+                            {unchanged.length} unchanged
+                        </span>
+                    )}
                 </div>
             </div>
 
-            {/* Thick 3D progress track */}
-            <div className="h-5 w-full overflow-hidden rounded-full border-2 border-[#E5E5E5] bg-[#E5E5E5]">
-                <div
-                    className={`h-full rounded-full transition-all duration-500 ${color}`}
-                    style={{
-                        width: `${value}%`,
-                        boxShadow:
-                            'inset 0 -2px 0 rgba(0,0,0,0.15), inset 0 2px 0 rgba(255,255,255,0.4)',
-                    }}
-                />
+            <div className="mb-4 grid grid-cols-2 gap-3">
+                <div className="rounded-xl border-2 border-green-100 bg-green-50 px-4 py-3">
+                    <p className="text-xs font-bold tracking-wide text-green-700 uppercase">
+                        Total gained
+                    </p>
+                    <p className="text-2xl font-black text-green-700">
+                        +{totalGain} pts
+                    </p>
+                </div>
+                <div className="rounded-xl border-2 border-red-100 bg-red-50 px-4 py-3">
+                    <p className="text-xs font-bold tracking-wide text-red-700 uppercase">
+                        Total lost
+                    </p>
+                    <p className="text-2xl font-black text-red-700">
+                        -{totalLoss} pts
+                    </p>
+                </div>
             </div>
-            <div className="mt-2 flex items-center justify-between">
-                <span className="text-xs font-bold text-[#777777]">
-                    Progress to next level
-                </span>
-                <span className="text-xs font-black text-[#3C3C3C]">
-                    {value}%
-                </span>
+
+            {skills.length === 0 ? (
+                <p className="text-sm font-medium text-[#777777]">
+                    No skill data yet. Complete onboarding and play games to see
+                    trends.
+                </p>
+            ) : (
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div className="rounded-2xl border-2 border-green-100 bg-[#F6FFF0] p-4">
+                        <div className="mb-3 flex items-center gap-2">
+                            <ArrowUpRight className="h-4 w-4 text-green-600" />
+                            <h3 className="text-sm font-black text-green-800">
+                                Progressing
+                            </h3>
+                        </div>
+                        {progressing.length > 0 ? (
+                            <ul className="space-y-2">
+                                {progressing.map((skill) => (
+                                    <li
+                                        key={skill.skill_id}
+                                        className="flex items-center justify-between rounded-lg bg-white px-3 py-2"
+                                    >
+                                        <div>
+                                            <p className="text-sm font-bold text-[#3C3C3C]">
+                                                {skill.skill_name}
+                                            </p>
+                                            <p className="text-xs font-medium text-[#777777]">
+                                                {skill.score -
+                                                    skill.change_from_baseline}{' '}
+                                                → {skill.score} pts
+                                            </p>
+                                        </div>
+                                        <span className="rounded-full bg-green-100 px-2.5 py-1 text-xs font-black text-green-700">
+                                            {formatDelta(
+                                                skill.change_from_baseline,
+                                            )}
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        ) : (
+                            <p className="text-xs font-medium text-green-700/70">
+                                No skills have improved yet since assessment.
+                            </p>
+                        )}
+                    </div>
+
+                    <div className="rounded-2xl border-2 border-red-100 bg-[#FFF5F5] p-4">
+                        <div className="mb-3 flex items-center gap-2">
+                            <ArrowDownRight className="h-4 w-4 text-red-600" />
+                            <h3 className="text-sm font-black text-red-800">
+                                Regressing
+                            </h3>
+                        </div>
+                        {regressing.length > 0 ? (
+                            <ul className="space-y-2">
+                                {regressing.map((skill) => (
+                                    <li
+                                        key={skill.skill_id}
+                                        className="flex items-center justify-between rounded-lg bg-white px-3 py-2"
+                                    >
+                                        <div>
+                                            <p className="text-sm font-bold text-[#3C3C3C]">
+                                                {skill.skill_name}
+                                            </p>
+                                            <p className="text-xs font-medium text-[#777777]">
+                                                {skill.score -
+                                                    skill.change_from_baseline}{' '}
+                                                → {skill.score} pts
+                                            </p>
+                                        </div>
+                                        <span className="rounded-full bg-red-100 px-2.5 py-1 text-xs font-black text-red-700">
+                                            {formatDelta(
+                                                skill.change_from_baseline,
+                                            )}
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        ) : (
+                            <p className="text-xs font-medium text-red-700/70">
+                                No skills have declined since assessment.
+                            </p>
+                        )}
+                    </div>
+                </div>
+            )}
+
+            {unchanged.length > 0 && (
+                <div className="mt-4 rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3">
+                    <p className="mb-2 text-xs font-black tracking-wide text-neutral-500 uppercase">
+                        Unchanged since assessment
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                        {unchanged.map((skill) => (
+                            <span
+                                key={skill.skill_id}
+                                className="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-neutral-600"
+                            >
+                                {skill.skill_name} ({skill.score} pts)
+                            </span>
+                        ))}
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
+function InitialAssessmentCard({
+    childName,
+    assessedAt,
+    skills,
+}: {
+    childName: string | null;
+    assessedAt: string | null;
+    skills: AssessmentSkill[];
+}) {
+    return (
+        <div className="rounded-2xl border-2 border-[#E5E5E5] bg-white p-6 shadow-[0_4px_0_#C4C4C4]">
+            <div className="mb-4 flex items-center gap-2">
+                <ClipboardList className="h-5 w-5 text-[#1CB0F6]" />
+                <h2 className="text-xl font-black text-[#3C3C3C]">
+                    Initial Assessment
+                </h2>
             </div>
+            <p className="mb-4 text-sm font-bold text-[#777777]">
+                {childName ? `${childName}'s baseline` : 'Baseline scores'} ·{' '}
+                {formatDate(assessedAt)}
+            </p>
+            {skills.length > 0 ? (
+                <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {skills.map((skill) => (
+                        <li
+                            key={skill.skill_id}
+                            className="flex items-center justify-between rounded-xl bg-[#F7F7F8] px-4 py-3"
+                        >
+                            <span className="text-sm font-bold text-[#3C3C3C]">
+                                {skill.skill_name}
+                            </span>
+                            <span className="text-sm font-black text-[#1CB0F6]">
+                                {skill.score} pts
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            ) : (
+                <p className="text-sm font-medium text-[#777777]">
+                    Complete onboarding to record initial assessment scores.
+                </p>
+            )}
+        </div>
+    );
+}
+
+function ProgressTimeline({ timeline }: { timeline: TimelineEntry[] }) {
+    const sessionEntries = timeline.filter(
+        (entry): entry is GameSessionTimelineEntry =>
+            entry.type === 'game_session',
+    );
+
+    return (
+        <div className="rounded-2xl border-2 border-[#E5E5E5] bg-white p-6 shadow-[0_4px_0_#C4C4C4]">
+            <div className="mb-4 flex items-center gap-2">
+                <History className="h-5 w-5 text-[#A78BFA]" />
+                <h2 className="text-xl font-black text-[#3C3C3C]">
+                    Progress Story
+                </h2>
+            </div>
+
+            {sessionEntries.length === 0 ? (
+                <p className="text-sm font-medium text-[#777777]">
+                    Play games to build a progress history.
+                </p>
+            ) : (
+                <div className="space-y-4">
+                    {sessionEntries.map((entry) => (
+                        <div
+                            key={`session-${entry.game_id}-${entry.occurred_at}`}
+                            className="rounded-2xl border-2 border-[#E5E5E5] bg-[#FAFAFA] p-4"
+                        >
+                                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <p className="text-sm font-black text-[#3C3C3C]">
+                                            {entry.game_name}
+                                        </p>
+                                        <p className="text-xs font-bold text-[#777777]">
+                                            {formatDate(entry.occurred_at)}
+                                        </p>
+                                    </div>
+                                    <div className="flex flex-wrap gap-2">
+                                        {entry.session_score !== null && (
+                                            <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-black text-amber-700">
+                                                Score {entry.session_score}
+                                            </span>
+                                        )}
+                                        <span className="rounded-full bg-neutral-200 px-2.5 py-1 text-xs font-bold text-neutral-600">
+                                            {formatDuration(entry.duration)}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div className="mb-3 flex flex-wrap gap-2 text-xs font-bold">
+                                    {entry.total_awarded > 0 && (
+                                        <span className="rounded-full bg-green-100 px-2.5 py-1 text-green-700">
+                                            +{entry.total_awarded} awarded
+                                        </span>
+                                    )}
+                                    {entry.total_regressed > 0 && (
+                                        <span className="rounded-full bg-red-100 px-2.5 py-1 text-red-700">
+                                            -{entry.total_regressed} regressed
+                                        </span>
+                                    )}
+                                    <span
+                                        className={`rounded-full px-2.5 py-1 ${
+                                            entry.net_change >= 0
+                                                ? 'bg-green-50 text-green-700'
+                                                : 'bg-red-50 text-red-700'
+                                        }`}
+                                    >
+                                        Net {formatDelta(entry.net_change)}
+                                    </span>
+                                    {entry.hint_count > 0 && (
+                                        <span className="rounded-full bg-blue-50 px-2.5 py-1 text-blue-700">
+                                            {entry.hint_count} hint
+                                            {entry.hint_count !== 1 ? 's' : ''}
+                                        </span>
+                                    )}
+                                    {entry.retry_count > 0 && (
+                                        <span className="rounded-full bg-orange-50 px-2.5 py-1 text-orange-700">
+                                            {entry.retry_count} retr
+                                            {entry.retry_count !== 1
+                                                ? 'ies'
+                                                : 'y'}
+                                        </span>
+                                    )}
+                                    {entry.regression_applied > 0 && (
+                                        <span className="rounded-full bg-purple-50 px-2.5 py-1 text-purple-700">
+                                            Regression ×
+                                            {entry.regression_applied}
+                                        </span>
+                                    )}
+                                </div>
+
+                                {entry.skill_changes.length > 0 ? (
+                                    <ul className="space-y-2">
+                                        {entry.skill_changes.map((change) => (
+                                            <li
+                                                key={`${change.skill_id}-${change.event_type}`}
+                                                className="flex items-center justify-between gap-3 rounded-xl bg-white px-3 py-2"
+                                            >
+                                                <div className="min-w-0 flex-1">
+                                                    <p className="truncate text-sm font-bold text-[#3C3C3C]">
+                                                        {change.skill_name}
+                                                    </p>
+                                                    <p className="text-xs font-medium text-[#777777]">
+                                                        {change.score_before} →{' '}
+                                                        {change.score_after}
+                                                    </p>
+                                                </div>
+                                                <span
+                                                    className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-black ${
+                                                        change.delta > 0
+                                                            ? 'bg-green-100 text-green-700'
+                                                            : change.delta < 0
+                                                              ? 'bg-red-100 text-red-700'
+                                                              : 'bg-neutral-200 text-neutral-600'
+                                                    }`}
+                                                >
+                                                    {formatDelta(change.delta)}
+                                                </span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                ) : (
+                                    <p className="text-xs font-medium text-[#777777]">
+                                        No skill score changes recorded.
+                                    </p>
+                                )}
+                            </div>
+                    ))}
+                </div>
+            )}
         </div>
     );
 }
@@ -343,71 +689,15 @@ function WeeklyChart({
     );
 }
 
-export default function ParentsIndex() {
+export default function ParentsIndex({
+    child_name,
+    assessed_at,
+    initial_assessment,
+    current_skills,
+    timeline,
+    skill_graphs,
+}: ParentsIndexProps) {
     const p = demoProgress;
-
-    const skillTopics = [
-        {
-            title: 'Basic Information',
-            value: p.basicInformation,
-            color: 'bg-emerald-500',
-            icon: User,
-        },
-        {
-            title: 'Professional Evaluation',
-            value: p.professionalEvaluation,
-            color: 'bg-sky-500',
-            icon: Stethoscope,
-        },
-        {
-            title: 'Diagnoses',
-            value: p.diagnoses,
-            color: 'bg-rose-400',
-            icon: FileText,
-        },
-        {
-            title: 'Communication',
-            value: p.communication,
-            color: 'bg-orange-400',
-            icon: Volume2,
-        },
-        {
-            title: 'Speaking Skills',
-            value: p.speakingSkills,
-            color: 'bg-yellow-500',
-            icon: MessageCircle,
-        },
-        {
-            title: 'Understanding Language',
-            value: p.understandingLanguage,
-            color: 'bg-teal-400',
-            icon: Heart,
-        },
-        {
-            title: 'Learning Concepts',
-            value: p.learningConcepts,
-            color: 'bg-indigo-400',
-            icon: Puzzle,
-        },
-        {
-            title: 'Thinking Skills',
-            value: p.thinkingSkills,
-            color: 'bg-amber-500',
-            icon: Brain,
-        },
-        {
-            title: 'Social Play Skills',
-            value: p.socialPlaySkills,
-            color: 'bg-pink-400',
-            icon: Users,
-        },
-        {
-            title: 'Interests Engagement',
-            value: p.interestsEngagement,
-            color: 'bg-cyan-400',
-            icon: Lightbulb,
-        },
-    ];
 
     return (
         <AppDashboardLayout breadcrumbs={breadcrumbs}>
@@ -416,10 +706,10 @@ export default function ParentsIndex() {
                 {/* Page Header */}
                 <div className="border-b-2 border-[#E5E5E5] pb-4">
                     <h1 className="text-4xl font-black tracking-tight text-[#3C3C3C]">
-                        Child Progress
+                        {child_name ? `${child_name}'s Progress` : 'Child Progress'}
                     </h1>
                     <p className="mt-1 text-sm font-bold text-[#777777]">
-                        Overview based on onboarding assessment
+                        Skill journey from initial assessment through game play
                     </p>
                 </div>
 
@@ -445,38 +735,24 @@ export default function ParentsIndex() {
                         />
                         <MetricBadge
                             icon={BookOpen}
-                            value={`${p.skillsMastered}/${p.skillsTotal}`}
-                            label="Skills Mastered"
+                            value={`${skill_graphs?.length ?? current_skills.length}/${Math.max(skill_graphs?.length ?? current_skills.length, 1)}`}
+                            label="Tracked Skills"
                             bgColor="#F3E8FF"
                             iconColor="#A78BFA"
                         />
                     </div>
 
-                    {/* ─── 2. CATEGORY SKILL BREAKDOWN (Level-Up Grid) ─── */}
-                    <div>
-                        <div className="mb-4 flex items-center gap-2">
-                            <Trophy
-                                className="h-5 w-5 text-[#FFD700]"
-                                fill="#FFD700"
-                            />
-                            <h2 className="text-xl font-black text-[#3C3C3C]">
-                                Skill Levels
-                            </h2>
-                        </div>
-                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                            {skillTopics.map((topic) => (
-                                <LevelSkillCard
-                                    key={topic.title}
-                                    title={topic.title}
-                                    value={topic.value}
-                                    color={topic.color}
-                                    icon={topic.icon}
-                                />
-                            ))}
-                        </div>
-                    </div>
+                    <InitialAssessmentCard
+                        childName={child_name}
+                        assessedAt={assessed_at}
+                        skills={initial_assessment}
+                    />
 
-                    {/* ─── 3. WEEKLY ACTIVITY CHART ─── */}
+                    <SkillTrendSummaryCard skills={current_skills} />
+
+                    <ProgressTimeline timeline={timeline} />
+
+                    {/* ─── 3. WEEKLY ACTIVITY CHART (demo) ─── */}
                     <div className="rounded-2xl border-2 border-[#E5E5E5] bg-white p-6 shadow-[0_4px_0_#C4C4C4]">
                         <div className="mb-1 flex items-center gap-2">
                             <CheckCircle2 className="h-5 w-5 text-[#58CC02]" />

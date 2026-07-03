@@ -6,9 +6,13 @@ use App\Enums\OnboardingQuestionType;
 use App\Http\Requests\StoreOnboardingRequest;
 use App\Http\Resources\OnboardingStepResource;
 use App\Models\Diagnosis;
+use App\Models\Game;
 use App\Models\OnboardingAnswer;
 use App\Models\OnboardingQuestion;
 use App\Models\UserProfile;
+use App\Services\OnboardingScoreCalculator;
+use App\Services\SkillScoreService;
+use App\Services\UserGameQueueService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +21,12 @@ use Inertia\Response;
 
 class OnboardingController extends Controller
 {
+    public function __construct(
+        private OnboardingScoreCalculator $onboardingScoreCalculator,
+        private SkillScoreService $skillScoreService,
+        private UserGameQueueService $userGameQueueService,
+    ) {}
+
     public function show(): Response|RedirectResponse
     {
         $user = Auth::user();
@@ -74,6 +84,16 @@ class OnboardingController extends Controller
             }
 
             $this->syncDiagnoses($user->id, $validated['answers']);
+
+            $skillScores = $this->onboardingScoreCalculator->calculate($user);
+            $this->skillScoreService->syncFromOnboarding($user, $skillScores);
+
+            $games = Game::query()
+                ->orderBy('category')
+                ->orderBy('name')
+                ->get();
+
+            $this->userGameQueueService->generateQueue($user, $games);
 
             $user->update(['onboarded' => true]);
         });

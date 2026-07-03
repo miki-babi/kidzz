@@ -18,6 +18,39 @@ class GameSeeder extends Seeder
                 'category' => 'Sensory Space',
                 'routePath' => 'tap-star',
                 'imagePath' => 'https://images.unsplash.com/photo-1617174620573-030919b52a55?w=600',
+                'metadata' => $this->gameMetadata(
+                    level: 1,
+                    minAge: 3,
+                    maxAge: 8,
+                    targetSkills: [
+                        'attention' => '5-20',
+                        'matching' => '0-15',
+                    ],
+                    skillAwards: [
+                        'attention' => 6,
+                        'matching' => 3,
+                    ],
+                    skillRegressions: [
+                        'attention' => 1,
+                    ],
+                    hints: [
+                        'Tap only the star, not the background shapes.',
+                        'Slow down and focus on one target at a time.',
+                    ],
+                    learningObjectives: [
+                        'Sustained Attention',
+                        'Visual Tracking',
+                    ],
+                    sensory: [
+                        'sound_intensity' => 'medium',
+                        'visual_stimulation' => 'medium',
+                    ],
+                    gameplay: [
+                        'average_session_duration_minutes' => '3',
+                        'number_of_rounds' => '10',
+                        'play_style' => 'fast',
+                    ],
+                ),
             ],
             [
                 'name' => 'Match Colors',
@@ -25,6 +58,39 @@ class GameSeeder extends Seeder
                 'category' => 'Sensory Space',
                 'routePath' => 'match-colors',
                 'imagePath' => 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?w=600',
+                'metadata' => $this->gameMetadata(
+                    level: 1,
+                    minAge: 3,
+                    maxAge: 8,
+                    targetSkills: [
+                        'matching' => '5-25',
+                        'attention' => '5-20',
+                    ],
+                    skillAwards: [
+                        'matching' => 6,
+                        'attention' => 2,
+                    ],
+                    skillRegressions: [
+                        'matching' => 1,
+                    ],
+                    hints: [
+                        'Match by color first, then double-check.',
+                        'Look for groups of the same color.',
+                    ],
+                    learningObjectives: [
+                        'Color Identification',
+                        'Visual Matching',
+                    ],
+                    sensory: [
+                        'sound_intensity' => 'low',
+                        'visual_stimulation' => 'medium',
+                    ],
+                    gameplay: [
+                        'average_session_duration_minutes' => '4',
+                        'number_of_rounds' => '8',
+                        'play_style' => 'structured',
+                    ],
+                ),
             ],
             [
                 'name' => 'Fruit Basket',
@@ -32,6 +98,39 @@ class GameSeeder extends Seeder
                 'category' => 'Communication Skill',
                 'routePath' => 'sorting',
                 'imagePath' => 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=600',
+                'metadata' => $this->gameMetadata(
+                    level: 1,
+                    minAge: 4,
+                    maxAge: 9,
+                    targetSkills: [
+                        'sorting' => '10-30',
+                        'language' => '5-20',
+                    ],
+                    skillAwards: [
+                        'sorting' => 7,
+                        'language' => 3,
+                    ],
+                    skillRegressions: [
+                        'sorting' => 2,
+                    ],
+                    hints: [
+                        'Say the item name before dragging it.',
+                        'Use color and shape to decide the basket.',
+                    ],
+                    learningObjectives: [
+                        'Categorization',
+                        'Vocabulary Building',
+                    ],
+                    sensory: [
+                        'sound_intensity' => 'low',
+                        'visual_stimulation' => 'low',
+                    ],
+                    gameplay: [
+                        'average_session_duration_minutes' => '5',
+                        'number_of_rounds' => '10',
+                        'play_style' => 'guided',
+                    ],
+                ),
             ],
             [
                 'name' => 'Continue Pattern',
@@ -39,6 +138,40 @@ class GameSeeder extends Seeder
                 'category' => 'Communication Skill',
                 'routePath' => 'patterns',
                 'imagePath' => 'https://images.unsplash.com/photo-1516627145497-ae6968895b74?w=600',
+                'metadata' => $this->gameMetadata(
+                    level: 2,
+                    minAge: 5,
+                    maxAge: 10,
+                    targetSkills: [
+                        'patterns' => '15-35',
+                        'sequencing' => '10-30',
+                    ],
+                    skillAwards: [
+                        'patterns' => 8,
+                        'sequencing' => 4,
+                    ],
+                    skillRegressions: [
+                        'patterns' => 2,
+                        'sequencing' => 1,
+                    ],
+                    hints: [
+                        'Look at the last two items to guess what repeats.',
+                        'Try saying the pattern out loud.',
+                    ],
+                    learningObjectives: [
+                        'Pattern Recognition',
+                        'Predictive Reasoning',
+                    ],
+                    sensory: [
+                        'sound_intensity' => 'low',
+                        'visual_stimulation' => 'medium',
+                    ],
+                    gameplay: [
+                        'average_session_duration_minutes' => '6',
+                        'number_of_rounds' => '10',
+                        'play_style' => 'progressive',
+                    ],
+                ),
             ],
             [
                 'name' => 'Flip Cards',
@@ -46,6 +179,39 @@ class GameSeeder extends Seeder
                 'category' => 'Communication Skill',
                 'routePath' => 'memory',
                 'imagePath' => 'https://images.unsplash.com/photo-1599305090598-fe179d501227?w=600',
+                'metadata' => $this->gameMetadata(
+                    level: 2,
+                    minAge: 5,
+                    maxAge: 10,
+                    targetSkills: [
+                        'memory' => '15-40',
+                        'attention' => '10-25',
+                    ],
+                    skillAwards: [
+                        'memory' => 8,
+                        'attention' => 3,
+                    ],
+                    skillRegressions: [
+                        'memory' => 2,
+                    ],
+                    hints: [
+                        'Remember where each card appeared.',
+                        'Flip corners first to reduce confusion.',
+                    ],
+                    learningObjectives: [
+                        'Working Memory',
+                        'Focused Attention',
+                    ],
+                    sensory: [
+                        'sound_intensity' => 'low',
+                        'visual_stimulation' => 'medium',
+                    ],
+                    gameplay: [
+                        'average_session_duration_minutes' => '5',
+                        'number_of_rounds' => '12',
+                        'play_style' => 'turn-based',
+                    ],
+                ),
             ],
             [
                 'name' => 'Brush Teeth Order',
@@ -53,6 +219,40 @@ class GameSeeder extends Seeder
                 'category' => 'Daily Routine',
                 'routePath' => 'sequencing',
                 'imagePath' => 'https://images.unsplash.com/photo-1627918451163-f2bd34346e91?w=600',
+                'metadata' => $this->gameMetadata(
+                    level: 2,
+                    minAge: 4,
+                    maxAge: 10,
+                    targetSkills: [
+                        'sequencing' => '15-40',
+                        'hygiene' => '10-30',
+                    ],
+                    skillAwards: [
+                        'sequencing' => 6,
+                        'hygiene' => 7,
+                    ],
+                    skillRegressions: [
+                        'sequencing' => 2,
+                        'hygiene' => 1,
+                    ],
+                    hints: [
+                        'Think: paste first, rinse last.',
+                        'Arrange steps from start to finish.',
+                    ],
+                    learningObjectives: [
+                        'Routine Sequencing',
+                        'Self-care Awareness',
+                    ],
+                    sensory: [
+                        'sound_intensity' => 'low',
+                        'visual_stimulation' => 'low',
+                    ],
+                    gameplay: [
+                        'average_session_duration_minutes' => '4',
+                        'number_of_rounds' => '6',
+                        'play_style' => 'guided',
+                    ],
+                ),
             ],
             [
                 'name' => 'Help The Plant',
@@ -60,6 +260,39 @@ class GameSeeder extends Seeder
                 'category' => 'Daily Routine',
                 'routePath' => 'cause-effect',
                 'imagePath' => 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=600',
+                'metadata' => $this->gameMetadata(
+                    level: 2,
+                    minAge: 5,
+                    maxAge: 10,
+                    targetSkills: [
+                        'cause-effect' => '15-35',
+                        'language' => '10-30',
+                    ],
+                    skillAwards: [
+                        'cause-effect' => 8,
+                        'language' => 3,
+                    ],
+                    skillRegressions: [
+                        'cause-effect' => 2,
+                    ],
+                    hints: [
+                        'Ask: what happens if the plant gets no water?',
+                        'Match each need to the plant outcome.',
+                    ],
+                    learningObjectives: [
+                        'Cause and Effect Reasoning',
+                        'Daily Living Concepts',
+                    ],
+                    sensory: [
+                        'sound_intensity' => 'low',
+                        'visual_stimulation' => 'low',
+                    ],
+                    gameplay: [
+                        'average_session_duration_minutes' => '5',
+                        'number_of_rounds' => '8',
+                        'play_style' => 'scenario-based',
+                    ],
+                ),
             ],
             [
                 'name' => 'Find The Feeling',
@@ -67,7 +300,51 @@ class GameSeeder extends Seeder
                 'category' => 'Daily Routine',
                 'routePath' => 'emotions',
                 'imagePath' => 'https://images.unsplash.com/photo-1520206159579-53d3d29bb442?w=600',
-                'metadata' => $this->emotionMatchMetadata(),
+                'metadata' => $this->gameMetadata(
+                    level: 2,
+                    minAge: 4,
+                    maxAge: 10,
+                    targetSkills: [
+                        'attention' => '10-20',
+                        'communication' => '20-30',
+                        'social' => '40-60',
+                        'language' => '20-30',
+                    ],
+                    skillAwards: [
+                        'attention' => 3,
+                        'matching' => 4,
+                        'communication' => 8,
+                        'language' => 2,
+                        'social' => 8,
+                        'social-interaction' => 5,
+                    ],
+                    skillRegressions: [
+                        'social' => 2,
+                        'communication' => 2,
+                        'attention' => 1,
+                    ],
+                    hints: [
+                        'Look at eyes and eyebrows first.',
+                        'Think what the character might be feeling.',
+                    ],
+                    learningObjectives: [
+                        'Emotion Recognition',
+                        'Social Understanding',
+                        'Communication Skills',
+                    ],
+                    sensory: [
+                        'sound_intensity' => 'low',
+                        'visual_stimulation' => 'low',
+                        'animation_speed' => 'low',
+                    ],
+                    gameplay: [
+                        'average_session_duration_minutes' => '5',
+                        'number_of_rounds' => '10',
+                        'hint_available' => 'true',
+                        'time_limit' => 'false',
+                        'play_style' => 'relaxed',
+                    ],
+                ),
             ],
             [
                 'name' => 'Wash Hands',
@@ -75,6 +352,39 @@ class GameSeeder extends Seeder
                 'category' => 'Daily Routine',
                 'routePath' => 'handwashing',
                 'imagePath' => 'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=600',
+                'metadata' => $this->gameMetadata(
+                    level: 1,
+                    minAge: 4,
+                    maxAge: 9,
+                    targetSkills: [
+                        'hygiene' => '10-30',
+                        'sequencing' => '10-25',
+                    ],
+                    skillAwards: [
+                        'hygiene' => 8,
+                        'sequencing' => 4,
+                    ],
+                    skillRegressions: [
+                        'hygiene' => 1,
+                    ],
+                    hints: [
+                        'Wet, soap, scrub, rinse, dry.',
+                        'Follow steps in order without skipping.',
+                    ],
+                    learningObjectives: [
+                        'Hygiene Routine',
+                        'Step Following',
+                    ],
+                    sensory: [
+                        'sound_intensity' => 'low',
+                        'visual_stimulation' => 'low',
+                    ],
+                    gameplay: [
+                        'average_session_duration_minutes' => '4',
+                        'number_of_rounds' => '6',
+                        'play_style' => 'guided',
+                    ],
+                ),
             ],
             [
                 'name' => 'Dress For Weather',
@@ -82,6 +392,39 @@ class GameSeeder extends Seeder
                 'category' => 'Daily Routine',
                 'routePath' => 'dressing',
                 'imagePath' => 'https://images.unsplash.com/photo-1627918451163-f2bd34346e91?w=600',
+                'metadata' => $this->gameMetadata(
+                    level: 3,
+                    minAge: 5,
+                    maxAge: 11,
+                    targetSkills: [
+                        'dressing' => '20-50',
+                        'cause-effect' => '15-35',
+                    ],
+                    skillAwards: [
+                        'dressing' => 9,
+                        'cause-effect' => 4,
+                    ],
+                    skillRegressions: [
+                        'dressing' => 2,
+                    ],
+                    hints: [
+                        'Check the weather icon before choosing clothes.',
+                        'Think warm vs cold, dry vs rainy.',
+                    ],
+                    learningObjectives: [
+                        'Weather-based Decision Making',
+                        'Independent Dressing',
+                    ],
+                    sensory: [
+                        'sound_intensity' => 'low',
+                        'visual_stimulation' => 'medium',
+                    ],
+                    gameplay: [
+                        'average_session_duration_minutes' => '5',
+                        'number_of_rounds' => '8',
+                        'play_style' => 'scenario-based',
+                    ],
+                ),
             ],
         ];
 
@@ -101,46 +444,44 @@ class GameSeeder extends Seeder
     }
 
     /**
+     * @param  array<string, string>  $targetSkills
+     * @param  array<string, int>  $skillAwards
+     * @param  array<string, int>  $skillRegressions
+     * @param  list<string>  $hints
+     * @param  list<string>  $learningObjectives
+     * @param  array<string, string>  $sensory
+     * @param  array<string, string>  $gameplay
      * @return array<string, mixed>
      */
-    private function emotionMatchMetadata(): array
-    {
+    private function gameMetadata(
+        int $level,
+        int $minAge,
+        int $maxAge,
+        array $targetSkills,
+        array $skillAwards,
+        array $skillRegressions,
+        array $hints,
+        array $learningObjectives,
+        array $sensory,
+        array $gameplay,
+        int $hintPenaltyThreshold = 2,
+        int $retryPenaltyThreshold = 3,
+        int $scoreRegression = 1,
+    ): array {
         return [
-            'level' => 2,
-            'min_age' => 4,
-            'max_age' => 10,
-            'target_skills' => $this->targetSkills([
-                'attention' => '10-20',
-                'communication' => '20-30',
-                'social' => '40-60',
-                'language' => '20-30',
-            ]),
-            'skill_awards' => $this->skillAwards([
-                'attention' => 3,
-                'memory' => 0,
-                'matching' => 4,
-                'communication' => 8,
-                'language' => 2,
-                'social' => 8,
-                'social-interaction' => 5,
-            ]),
-            'learning_objectives' => [
-                'Emotion Recognition',
-                'Social Understanding',
-                'Communication Skills',
-            ],
-            'sensory_characteristics' => [
-                ['key' => 'sound_intensity', 'value' => 'low'],
-                ['key' => 'visual_stimulation', 'value' => 'low'],
-                ['key' => 'animation_speed', 'value' => 'low'],
-            ],
-            'gameplay' => [
-                ['key' => 'average_session_duration_minutes', 'value' => '5'],
-                ['key' => 'number_of_rounds', 'value' => '10'],
-                ['key' => 'hint_available', 'value' => 'true'],
-                ['key' => 'time_limit', 'value' => 'false'],
-                ['key' => 'play_style', 'value' => 'relaxed'],
-            ],
+            'level' => $level,
+            'min_age' => $minAge,
+            'max_age' => $maxAge,
+            'target_skills' => $this->targetSkills($targetSkills),
+            'skill_awards' => $this->skillAwards($skillAwards),
+            'hint_penalty_threshold' => $hintPenaltyThreshold,
+            'retry_penalty_threshold' => $retryPenaltyThreshold,
+            'score_regression' => $scoreRegression,
+            'skill_regressions' => $this->skillRegressions($skillRegressions),
+            'hints' => $hints,
+            'learning_objectives' => $learningObjectives,
+            'sensory_characteristics' => $this->toKeyValueItems($sensory),
+            'gameplay' => $this->toKeyValueItems($gameplay),
         ];
     }
 
@@ -190,5 +531,47 @@ class GameSeeder extends Seeder
         }
 
         return $items;
+    }
+
+    /**
+     * @param  array<string, int>  $regressions
+     * @return list<array{skill_id: int, regression: int}>
+     */
+    private function skillRegressions(array $regressions): array
+    {
+        $items = [];
+
+        foreach ($regressions as $slug => $regression) {
+            $skillId = Skill::query()->where('slug', $slug)->value('id');
+
+            if ($skillId === null) {
+                continue;
+            }
+
+            $items[] = [
+                'skill_id' => (int) $skillId,
+                'regression' => max(1, $regression),
+            ];
+        }
+
+        return $items;
+    }
+
+    /**
+     * @param  array<string, string>  $items
+     * @return list<array{key: string, value: string}>
+     */
+    private function toKeyValueItems(array $items): array
+    {
+        $result = [];
+
+        foreach ($items as $key => $value) {
+            $result[] = [
+                'key' => $key,
+                'value' => $value,
+            ];
+        }
+
+        return $result;
     }
 }

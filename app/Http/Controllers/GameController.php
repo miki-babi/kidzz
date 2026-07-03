@@ -5,12 +5,20 @@ namespace App\Http\Controllers;
 use App\Models\Game;
 use App\Models\GameHistory;
 use App\Models\GameScore;
+use App\Services\SkillScoreService;
+use App\Services\UserGameQueueService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 
 class GameController extends Controller
 {
+    public function __construct(
+        private SkillScoreService $skillScoreService,
+        private UserGameQueueService $userGameQueueService,
+    ) {}
+
     public function index()
     {
         $games = Game::query()
@@ -26,7 +34,7 @@ class GameController extends Controller
                 ->exists();
 
         $recommendedCategory = 'Recommended';
-        $catalog = $this->gameCatalogPayload($games, $hasActiveAccount);
+        $catalog = $this->gameCatalogPayload($games, $hasActiveAccount, $user);
 
         Log::info('Games page loaded.', [
             'user_id' => $user?->id,
@@ -48,60 +56,195 @@ class GameController extends Controller
 
     public function show(Game $game)
     {
+        $user = request()->user();
+
+        $hintUsed = false;
+
+        if ($user !== null) {
+            $hintUsed = (bool) GameScore::query()
+                ->where('user_id', $user->id)
+                ->where('game_id', $game->id)
+                ->value('hint_used');
+        }
+
         return Inertia::render('games/show', [
-            'game' => $game,
+            'game' => [
+                'id' => $game->id,
+                'name' => $game->name,
+                'description' => $game->description,
+                'category' => $game->category,
+                'routePath' => $game->routePath,
+                'imagePath' => $game->thumbnail,
+                'hints' => is_array($game->hints) ? $game->hints : [],
+                'has_hints' => true,
+                'hint_used' => $hintUsed,
+            ],
         ]);
+    }
+
+    public function markHintUsed(Request $request, Game $game)
+    {
+        $user = $request->user();
+
+        $gameScore = GameScore::query()->firstOrCreate(
+            [
+                'user_id' => $user->id,
+                'game_id' => $game->id,
+            ],
+            [
+                'score' => 0,
+                'hint_used' => false,
+            ],
+        );
+
+        if (! $gameScore->hint_used) {
+            $gameScore->update(['hint_used' => true]);
+        }
+
+        return response()->noContent();
     }
 
     public function storeResult(Request $request, Game $game)
     {
         $validated = $request->validate([
             'score' => 'required|integer|min:0|max:100',
-            'duration' => 'required|integer|min:0', // in seconds
+            'duration' => 'required|integer|min:0',
+            'hint_count' => 'nullable|integer|min:0',
+            'retry_count' => 'nullable|integer|min:0',
         ]);
 
         $user = $request->user();
 
-        // Create or update the score (keep the best score)
-        $gameScore = GameScore::where('user_id', $user->id)
-            ->where('game_id', $game->id)
-            ->first();
+        DB::transaction(function () use ($user, $game, $validated): void {
+            $hintCount = (int) ($validated['hint_count'] ?? 0);
+            $retryCount = (int) ($validated['retry_count'] ?? 0);
+            $regressionApplied = $this->calculateRegressionMultiplier(
+                $game,
+                $hintCount,
+                $retryCount,
+            );
+            $scoreRegression = max(0, (int) ($game->score_regression ?? 0));
+            $adjustedScore = max(
+                0,
+                (int) $validated['score'] - ($regressionApplied * $scoreRegression),
+            );
 
-        if ($gameScore) {
-            $gameScore->update([
-                'score' => max($gameScore->score, $validated['score']),
-            ]);
-        } else {
-            $gameScore = GameScore::create([
+            $gameScore = GameScore::query()
+                ->where('user_id', $user->id)
+                ->where('game_id', $game->id)
+                ->first();
+
+            if ($gameScore) {
+                $gameScore->update([
+                    'score' => max($gameScore->score, $adjustedScore),
+                    'hint_used' => $gameScore->hint_used || $hintCount > 0,
+                    'hint_count' => max((int) $gameScore->hint_count, $hintCount),
+                    'retry_count' => max((int) $gameScore->retry_count, $retryCount),
+                    'regression_applied' => max((int) $gameScore->regression_applied, $regressionApplied),
+                ]);
+            } else {
+                $gameScore = GameScore::query()->create([
+                    'user_id' => $user->id,
+                    'game_id' => $game->id,
+                    'score' => $adjustedScore,
+                    'hint_used' => $hintCount > 0,
+                    'hint_count' => $hintCount,
+                    'retry_count' => $retryCount,
+                    'regression_applied' => $regressionApplied,
+                ]);
+            }
+
+            $gameHistory = GameHistory::query()->create([
                 'user_id' => $user->id,
                 'game_id' => $game->id,
-                'score' => $validated['score'],
+                'game_score_id' => $gameScore->id,
+                'played_at' => now(),
+                'duration' => $validated['duration'],
+                'session_score' => $adjustedScore,
+                'hint_count' => $hintCount,
+                'retry_count' => $retryCount,
+                'regression_applied' => $regressionApplied,
             ]);
-        }
 
-        // Record the history entry
-        GameHistory::create([
-            'user_id' => $user->id,
-            'game_id' => $game->id,
-            'game_score_id' => $gameScore->id,
-            'played_at' => now(),
-            'duration' => $validated['duration'],
-        ]);
+            $context = [
+                'hint_count' => $hintCount,
+                'retry_count' => $retryCount,
+                'regression_multiplier' => $regressionApplied,
+            ];
+
+            $awardChanges = $this->skillScoreService->applyGameAwards(
+                $user,
+                $game,
+                $adjustedScore,
+                $context,
+            );
+
+            $regressionChanges = $this->skillScoreService->applyGameRegressions(
+                $user,
+                $game,
+                $regressionApplied,
+                $context,
+            );
+
+            $this->skillScoreService->persistSkillScoreHistories(
+                $user,
+                $game,
+                $gameHistory,
+                array_merge($awardChanges, $regressionChanges),
+            );
+
+            $this->userGameQueueService->markCompleted($user, $game);
+
+            $games = Game::query()
+                ->orderBy('category')
+                ->orderBy('name')
+                ->get();
+
+            $this->userGameQueueService->generateQueue($user, $games);
+        });
 
         return Inertia::back();
+    }
+
+    private function calculateRegressionMultiplier(
+        Game $game,
+        int $hintCount,
+        int $retryCount,
+    ): int {
+        $multiplier = 0;
+
+        $hintThreshold = (int) ($game->hint_penalty_threshold ?? 0);
+
+        if ($hintThreshold > 0) {
+            $multiplier += (int) floor($hintCount / $hintThreshold);
+        }
+
+        $retryThreshold = (int) ($game->retry_penalty_threshold ?? 0);
+
+        if ($retryThreshold > 0) {
+            $multiplier += (int) floor($retryCount / $retryThreshold);
+        }
+
+        return $multiplier;
     }
 
     public function results(Request $request)
     {
         $user = $request->user();
 
-        $games = Game::with(['gameScores' => function ($query) use ($user) {
-            $query->where('user_id', $user->id);
-        }, 'gameHistories' => function ($query) use ($user) {
-            $query->where('user_id', $user->id)->orderBy('played_at', 'desc');
-        }])->get();
+        $games = Game::with([
+            'gameScores' => function ($query) use ($user) {
+                $query->where('user_id', $user->id);
+            },
+            'gameHistories' => function ($query) use ($user) {
+                $query->where('user_id', $user->id)
+                    ->orderBy('played_at', 'desc')
+                    ->with([
+                        'skillScoreHistories.skill',
+                    ]);
+            },
+        ])->get();
 
-        // Group results by category
         $results = $games->groupBy('category')->map(function ($games, $category) {
             return [
                 'category' => $category,
@@ -118,6 +261,27 @@ class GameController extends Controller
                         'times_played' => $histories->count(),
                         'last_played' => $histories->first()?->played_at,
                         'total_duration' => $histories->sum('duration'),
+                        'play_history' => $histories->map(function ($history) {
+                            return [
+                                'id' => $history->id,
+                                'played_at' => $history->played_at,
+                                'duration' => $history->duration,
+                                'session_score' => $history->session_score,
+                                'hint_count' => $history->hint_count,
+                                'retry_count' => $history->retry_count,
+                                'regression_applied' => $history->regression_applied,
+                                'skill_changes' => $history->skillScoreHistories->map(function ($entry) {
+                                    return [
+                                        'skill_id' => $entry->skill_id,
+                                        'skill_name' => $entry->skill?->name,
+                                        'event_type' => $entry->event_type->value,
+                                        'score_before' => $entry->score_before,
+                                        'score_after' => $entry->score_after,
+                                        'delta' => $entry->delta,
+                                    ];
+                                })->values(),
+                            ];
+                        })->values(),
                     ];
                 }),
             ];
