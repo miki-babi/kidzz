@@ -3,11 +3,13 @@ import { useState, useEffect } from 'react';
 import { GameShell } from '@/components/game/GameShell';
 import type { CheckResult } from '@/components/game/GameShell';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
+import { useGameHint } from '@/hooks/use-game-hint';
 import { playPop, playSuccess, playWrong, speak } from '@/lib/feedback';
 import { elapsedGameSeconds, useGameStartTime } from '@/lib/game-timing';
 import { completeGame } from '@/lib/store';
 
 const FACES = ['🐶', '🐱', '🐵'];
+const DEFAULT_HINT = 'Flip two cards and remember where matching faces are.';
 
 interface Card {
     id: number;
@@ -21,6 +23,16 @@ function build(): Card[] {
 }
 
 export function Memory() {
+    const {
+        hintText,
+        hintVisible,
+        openHint,
+        closeHint,
+        registerMiss,
+        resetMissStreak,
+        hintCount,
+        retryCount,
+    } = useGameHint(DEFAULT_HINT);
     const [cards] = useState(build);
     const [flipped, setFlipped] = useState<number[]>([]);
     const [done, setDone] = useState<string[]>([]);
@@ -47,6 +59,7 @@ export function Memory() {
 
             if (a.face === b.face) {
                 playSuccess();
+                resetMissStreak();
                 const nd = [...done, a.face];
                 setDone(nd);
                 setFlipped([]);
@@ -57,11 +70,14 @@ export function Memory() {
                     router.post('/games/memory/result', {
                         score: 100,
                         duration,
+                        hint_count: hintCount,
+                        retry_count: retryCount,
                     });
                     setTimeout(() => setWon(true), 500);
                 }
             } else {
                 playWrong();
+                registerMiss();
                 setBusy(true);
                 setTimeout(() => {
                     setFlipped([]);
@@ -81,6 +97,31 @@ export function Memory() {
             onCheck={() => {}}
             checkResult={checkResult}
             onNext={() => {}}
+            hintText={hintText}
+            hintContent={
+                <div className="relative mx-auto w-full max-w-xs">
+                    <p className="mb-2 text-xs font-bold text-[#777777]">
+                        Demo: remember and match pairs
+                    </p>
+                    <div className="grid grid-cols-3 gap-2">
+                        <div className="flex aspect-square items-center justify-center rounded-xl border-2 border-[#1CB0F6] bg-[#DDF4FF] text-2xl">
+                            🐶
+                        </div>
+                        <div className="flex aspect-square items-center justify-center rounded-xl border-2 border-[#E5E5E5] bg-[#4B5563] text-xl text-white">
+                            ❓
+                        </div>
+                        <div className="flex aspect-square items-center justify-center rounded-xl border-2 border-[#1CB0F6] bg-[#DDF4FF] text-2xl">
+                            🐶
+                        </div>
+                    </div>
+                    <span className="hint-hand-demo hint-hand-swipe-right top-1/2 left-6">
+                        👆
+                    </span>
+                </div>
+            }
+            hintVisible={hintVisible}
+            onHintOpen={openHint}
+            onHintClose={closeHint}
         >
             <div className="grid grid-cols-3 gap-4">
                 {cards.map((card) => {

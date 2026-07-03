@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { GameShell } from '@/components/game/GameShell';
 import type { CheckResult } from '@/components/game/GameShell';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
+import { useGameHint } from '@/hooks/use-game-hint';
 import { playPop, playSuccess, speak } from '@/lib/feedback';
 import { elapsedGameSeconds, useGameStartTime } from '@/lib/game-timing';
 import { completeGame } from '@/lib/store';
@@ -20,8 +21,12 @@ const SCENES: Scene[] = [
     { voice: 'Rinse your hands', action: '💧', visual: '💦' },
     { voice: 'Dry your hands', action: '🧻', visual: '✨' },
 ];
+const DEFAULT_HINT =
+    'Follow each step in order: water, soap, rub, rinse, then dry.';
 
 export function HandWashing() {
+    const { hintText, hintVisible, openHint, closeHint, hintCount, retryCount } =
+        useGameHint(DEFAULT_HINT);
     const [step, setStep] = useState(0);
     const [checkResult] = useState<CheckResult>('idle');
     const [won, setWon] = useState(false);
@@ -40,7 +45,12 @@ export function HandWashing() {
         if (step + 1 >= SCENES.length) {
             const duration = elapsedGameSeconds(startTime.current);
             completeGame('handwashing', 'hygiene', 100);
-            router.post('/games/handwashing/result', { score: 100, duration });
+            router.post('/games/handwashing/result', {
+                score: 100,
+                duration,
+                hint_count: hintCount,
+                retry_count: retryCount,
+            });
             setTimeout(() => setWon(true), 500);
         } else {
             setTimeout(() => setStep(step + 1), 400);
@@ -57,6 +67,42 @@ export function HandWashing() {
             onCheck={() => {}}
             checkResult={checkResult}
             onNext={() => {}}
+            hintText={hintText}
+            hintContent={
+                <div className="relative mx-auto w-full max-w-xs">
+                    <p className="mb-2 text-xs font-bold text-[#777777]">
+                        Demo: tap each step in order
+                    </p>
+                    <div className="space-y-1.5">
+                        {SCENES.map((item, index) => (
+                            <div
+                                key={item.voice}
+                                className="relative flex items-center gap-2 rounded-xl border-2 border-[#E5E5E5] bg-white px-2 py-1.5 pr-8"
+                            >
+                                <span className="flex size-6 items-center justify-center rounded-full bg-[#1CB0F6] text-xs font-bold text-white">
+                                    {index + 1}
+                                </span>
+                                <span className="text-lg">{item.action}</span>
+                                <span className="text-xs font-bold text-[#3C3C3C]">
+                                    {item.voice}
+                                </span>
+                                <span
+                                    className="hint-hand-demo hint-hand-step top-1/2 right-1"
+                                    style={{
+                                        animationDelay: `${index * 1.1}s`,
+                                        animationDuration: `${SCENES.length * 1.1}s`,
+                                    }}
+                                >
+                                    👆
+                                </span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            }
+            hintVisible={hintVisible}
+            onHintOpen={openHint}
+            onHintClose={closeHint}
         >
             <div className="flex w-full max-w-md flex-col items-center gap-10">
                 {/* progress dots */}

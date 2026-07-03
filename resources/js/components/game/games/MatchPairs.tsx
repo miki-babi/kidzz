@@ -1,9 +1,12 @@
 import { router } from '@inertiajs/react';
 import { useState, useEffect, useCallback } from 'react';
+import { useGamePlay } from '@/components/game/game-play-context';
 import { GameShell } from '@/components/game/GameShell';
 import type { CheckResult } from '@/components/game/GameShell';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
+import { useGameHint } from '@/hooks/use-game-hint';
 import { playPop, playSuccess, playWrong, speak } from '@/lib/feedback';
+import { clearLastFailedGame, markLastFailedGame } from '@/lib/game-session';
 import { elapsedGameSeconds, useGameStartTime } from '@/lib/game-timing';
 import { completeGame } from '@/lib/store';
 import type { SkillId } from '@/lib/worlds';
@@ -33,6 +36,17 @@ export function MatchPairs({
     instruction,
     items,
 }: MatchPairsProps) {
+    const game = useGamePlay();
+    const {
+        hintText,
+        hintVisible,
+        openHint,
+        closeHint,
+        registerMiss,
+        resetMissStreak,
+        hintCount,
+        retryCount,
+    } = useGameHint('Find the matching pair on the bottom row.');
     const [bottom] = useState(() => shuffle(items));
     const [selected, setSelected] = useState<string | null>(null);
     const [matched, setMatched] = useState<string[]>([]);
@@ -40,6 +54,7 @@ export function MatchPairs({
     const [wrong, setWrong] = useState<string | null>(null);
     const [won, setWon] = useState(false);
     const startTime = useGameStartTime();
+    const demoItem = items[0];
 
     useEffect(() => {
         speak(instruction);
@@ -82,6 +97,7 @@ export function MatchPairs({
 
             if (selected === it.key) {
                 playSuccess();
+                resetMissStreak();
                 const next = [...matched, it.key];
                 setMatched(next);
                 setSelected(null);
@@ -92,12 +108,17 @@ export function MatchPairs({
                     router.post(`/games/${gameId}/result`, {
                         score: 100,
                         duration,
+                        hint_count: hintCount,
+                        retry_count: retryCount,
                     });
+                    clearLastFailedGame();
                     setTimeout(() => setWon(true), 500);
                 }
             } else {
                 playWrong();
+                registerMiss();
                 setWrong(it.key);
+                markLastFailedGame(game.routePath, game.name);
                 setTimeout(() => setWrong(null), 400);
             }
         },
@@ -110,6 +131,12 @@ export function MatchPairs({
             won,
             checkResult,
             startTime,
+            game.routePath,
+            game.name,
+            registerMiss,
+            resetMissStreak,
+            hintCount,
+            retryCount,
         ],
     );
 
@@ -123,8 +150,40 @@ export function MatchPairs({
             onCheck={() => {}}
             checkResult={checkResult}
             onNext={() => {}}
+            hintText={hintText}
+            hintContent={
+                demoItem ? (
+                    <div className="relative mx-auto w-full max-w-xs">
+                        <p className="mb-2 text-xs font-bold text-[#777777]">
+                            Demo: tap top, then matching bottom
+                        </p>
+                        <div className="space-y-2">
+                            <div className="flex justify-center">
+                                <div className="flex size-16 items-center justify-center rounded-xl border-2 border-[#1CB0F6] bg-[#DDF4FF]">
+                                    {renderFace(demoItem)}
+                                </div>
+                            </div>
+                            <div className="text-center text-xs font-black text-[#B8B8B8]">
+                                ↓
+                            </div>
+                            <div className="flex justify-center">
+                                <div className="flex size-16 items-center justify-center rounded-xl border-2 border-[#1CB0F6] bg-[#DDF4FF]">
+                                    {renderFace(demoItem)}
+                                </div>
+                            </div>
+                        </div>
+
+                        <span className="hint-hand-demo hint-hand-swipe-down top-8 left-1/2">
+                            👆
+                        </span>
+                    </div>
+                ) : null
+            }
+            hintVisible={hintVisible}
+            onHintOpen={openHint}
+            onHintClose={closeHint}
         >
-            <div className="flex w-full max-w-xl flex-col gap-6">
+            <div className="flex w-full max-w-xl flex-col gap-4 sm:gap-6">
                 {/* Top row - items to match */}
                 <div className="flex flex-wrap justify-center gap-3">
                     {items.map((it) => {

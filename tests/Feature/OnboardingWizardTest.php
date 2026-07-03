@@ -2,8 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Enums\GameQueueStatus;
+use App\Enums\GameStatus;
 use App\Enums\OnboardingQuestionType;
+use App\Enums\SkillScoreEventType;
+use App\Models\Game;
+use App\Models\OnboardingChoiceScore;
 use App\Models\OnboardingQuestion;
+use App\Models\Skill;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -132,6 +138,80 @@ class OnboardingWizardTest extends TestCase
             'user_id' => $user->id,
             'child_name' => 'Alex',
             'age' => 5,
+        ]);
+    }
+
+    public function test_onboarding_store_seeds_skill_scores_and_game_queue(): void
+    {
+        $user = User::factory()->create([
+            'onboarded' => false,
+        ]);
+
+        $skill = Skill::query()->create([
+            'name' => 'Language',
+            'slug' => 'language',
+            'category' => 'Communication',
+            'is_active' => true,
+        ]);
+
+        $question = OnboardingQuestion::query()->create([
+            'step_id' => 1,
+            'question' => 'How does your child communicate?',
+            'type' => OnboardingQuestionType::SingleChoice,
+            'is_required' => true,
+            'order' => 1,
+        ]);
+
+        $choice = $question->choices()->create([
+            'label' => 'Uses short sentences',
+            'value' => 'short_phrases',
+            'order' => 0,
+        ]);
+
+        OnboardingChoiceScore::query()->create([
+            'choice_id' => $choice->id,
+            'skill_id' => $skill->id,
+            'score' => 40,
+        ]);
+
+        Game::query()->create([
+            'name' => 'Recommended Game',
+            'routePath' => 'recommended-game',
+            'status' => GameStatus::Active,
+            'target_skills' => [
+                ['skill_id' => $skill->id, 'score_range' => '30-50'],
+            ],
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('onboarding.store'), [
+                'answers' => [
+                    [
+                        'question_id' => $question->id,
+                        'choice_id' => $choice->id,
+                    ],
+                ],
+            ])
+            ->assertRedirect(route('dashboard'));
+
+        $this->assertDatabaseHas('scores', [
+            'user_id' => $user->id,
+            'skill_id' => $skill->id,
+            'score' => 40,
+        ]);
+
+        $this->assertDatabaseHas('skill_score_histories', [
+            'user_id' => $user->id,
+            'skill_id' => $skill->id,
+            'event_type' => SkillScoreEventType::Onboarding->value,
+            'score_before' => 0,
+            'score_after' => 40,
+            'delta' => 40,
+        ]);
+
+        $this->assertDatabaseHas('user_game_queues', [
+            'user_id' => $user->id,
+            'status' => GameQueueStatus::Pending->value,
         ]);
     }
 

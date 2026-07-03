@@ -3,13 +3,17 @@ import { useState, useEffect, useRef } from 'react';
 import { GameShell } from '@/components/game/GameShell';
 import type { CheckResult } from '@/components/game/GameShell';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
+import { useGameHint } from '@/hooks/use-game-hint';
 import { playPop, speak } from '@/lib/feedback';
 import { elapsedGameSeconds, useGameStartTime } from '@/lib/game-timing';
 import { completeGame } from '@/lib/store';
 
 const TARGET = 5;
+const DEFAULT_HINT = 'Keep tapping the moving star until all stars are filled.';
 
 export function TapStar() {
+    const { hintText, hintVisible, openHint, closeHint, hintCount, retryCount } =
+        useGameHint(DEFAULT_HINT);
     const [count, setCount] = useState(0);
     const [pos, setPos] = useState({ x: 50, y: 50 });
     const [checkResult] = useState<CheckResult>('idle');
@@ -42,7 +46,12 @@ export function TapStar() {
         if (next >= TARGET) {
             const duration = elapsedGameSeconds(startTime.current);
             completeGame('tap-star', 'attention', 100);
-            router.post('/games/tap-star/result', { score: 100, duration });
+            router.post('/games/tap-star/result', {
+                score: 100,
+                duration,
+                hint_count: hintCount,
+                retry_count: retryCount,
+            });
             setWon(true);
         }
     }
@@ -57,6 +66,25 @@ export function TapStar() {
             onCheck={() => {}}
             checkResult={checkResult}
             onNext={() => {}}
+            hintText={hintText}
+            hintContent={
+                <div className="relative mx-auto w-full max-w-xs">
+                    <p className="mb-2 text-xs font-bold text-[#777777]">
+                        Demo: tap the moving star repeatedly
+                    </p>
+                    <div className="flex items-center justify-center gap-2 text-3xl">
+                        <span className="opacity-60">⭐</span>
+                        <span>⭐</span>
+                        <span className="opacity-60">⭐</span>
+                    </div>
+                    <span className="hint-hand-demo hint-hand-tap top-1/2 left-1/2">
+                        👆
+                    </span>
+                </div>
+            }
+            hintVisible={hintVisible}
+            onHintOpen={openHint}
+            onHintClose={closeHint}
         >
             <div className="text-star mb-6 text-3xl font-extrabold">
                 {'⭐'.repeat(count)}

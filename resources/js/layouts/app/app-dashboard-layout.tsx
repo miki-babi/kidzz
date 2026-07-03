@@ -32,7 +32,7 @@ export default function AppDashboardLayout({
     return (
         <AppShell variant="header">
             {/* Header */}
-            <header className="flex h-16 shrink-0 items-center gap-2 border-b border-sidebar-border/50 px-6 md:px-4">
+            <header className="flex h-14 shrink-0 items-center gap-2 border-b border-sidebar-border/50 px-4 sm:h-16 sm:px-6">
                 {/* Hamburger menu — opens sheet with user menu */}
                 <Sheet>
                     <SheetTrigger asChild>

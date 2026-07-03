@@ -17,6 +17,8 @@ createInertiaApp({
                 return LandingLayout;
             case name === 'dashboard':
                 return AppDashboardLayout;
+            case name === 'games':
+                return LandingLayout;
             case name === 'games/results':
                 return AppDashboardLayout;
             // case name.startsWith('games/'):

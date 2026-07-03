@@ -325,6 +325,361 @@
     box-shadow: 0 0 20px rgba(88, 204, 2, 0.3);
 }
 
+/* Hint hand animation helpers for in-game demos */
+.hint-hand-demo {
+    position: absolute;
+    z-index: 10;
+    font-size: 1.9rem;
+    line-height: 1;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.2));
+    pointer-events: none;
+}
+
+.hint-hand-tap {
+    animation: hint-hand-tap 1.2s ease-in-out infinite;
+}
+
+.hint-hand-swipe-right {
+    animation: hint-hand-swipe-right 1.4s ease-in-out infinite;
+}
+
+.hint-hand-swipe-down {
+    animation: hint-hand-swipe-down 1.4s ease-in-out infinite;
+}
+
+.hint-hand-step {
+    animation-name: hint-hand-step;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    opacity: 0;
+}
+
+.hint-hand-path {
+    animation-name: hint-hand-path;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+}
+
+.hint-hand-follow-path {
+    animation-name: hint-hand-follow-path;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    offset-rotate: 0deg;
+}
+
+.hint-sequencing-demo-card {
+    animation-name: hint-sequencing-demo-card;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    animation-fill-mode: both;
+}
+
+.hint-sequencing-demo-badge {
+    animation-name: hint-sequencing-demo-badge;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    animation-fill-mode: both;
+}
+
+.hint-sequencing-demo-badge-off {
+    animation-name: hint-sequencing-demo-badge-off;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    animation-fill-mode: both;
+}
+
+.hint-sequencing-demo-badge-on {
+    animation-name: hint-sequencing-demo-badge-on;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    animation-fill-mode: both;
+}
+
+.hint-sequencing-demo-check {
+    animation-name: hint-sequencing-demo-check;
+    animation-timing-function: ease-out;
+    animation-iteration-count: infinite;
+    animation-fill-mode: both;
+}
+
+@keyframes hint-hand-tap {
+    0%,
+    100% {
+        transform: translateY(0) scale(1);
+    }
+    45% {
+        transform: translateY(8px) scale(0.92);
+    }
+}
+
+@keyframes hint-hand-swipe-right {
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+    50% {
+        transform: translateX(28px);
+    }
+}
+
+@keyframes hint-hand-swipe-down {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(28px);
+    }
+}
+
+@keyframes hint-hand-step {
+    0%,
+    100% {
+        opacity: 0;
+        transform: translateY(-50%) scale(1);
+    }
+    10% {
+        opacity: 1;
+        transform: translateY(-50%) scale(1);
+    }
+    22% {
+        opacity: 1;
+        transform: translateY(calc(-50% + 6px)) scale(0.92);
+    }
+    34% {
+        opacity: 1;
+        transform: translateY(-50%) scale(1);
+    }
+    45% {
+        opacity: 0;
+        transform: translateY(-50%) scale(1);
+    }
+}
+
+@keyframes hint-hand-path {
+    0%,
+    100% {
+        transform: translateY(0) scale(1);
+    }
+    10% {
+        transform: translateY(0) scale(0.92);
+    }
+    45% {
+        transform: translateY(calc(var(--hint-path-distance, 264px) * 0.5))
+            scale(1);
+    }
+    55% {
+        transform: translateY(calc(var(--hint-path-distance, 264px) * 0.5))
+            scale(0.92);
+    }
+    88% {
+        transform: translateY(var(--hint-path-distance, 264px)) scale(1);
+    }
+    95% {
+        transform: translateY(var(--hint-path-distance, 264px)) scale(0.92);
+    }
+}
+
+@keyframes hint-hand-follow-path {
+    0%,
+    100% {
+        opacity: 0;
+        offset-distance: 0%;
+        transform: translate(-50%, -50%) scale(1);
+    }
+    4% {
+        opacity: 1;
+        offset-distance: 0%;
+        transform: translate(-50%, -50%) scale(1);
+    }
+    10% {
+        offset-distance: 0%;
+        transform: translate(-50%, -50%) scale(1);
+    }
+    12% {
+        offset-distance: 0%;
+        transform: translate(-50%, -50%) scale(0.9);
+    }
+    20% {
+        offset-distance: 0%;
+        transform: translate(-50%, -50%) scale(0.9);
+    }
+    24% {
+        offset-distance: 0%;
+        transform: translate(-50%, -50%) scale(1);
+    }
+    33% {
+        offset-distance: 33%;
+        transform: translate(-50%, -50%) scale(1);
+    }
+    35% {
+        offset-distance: 33%;
+        transform: translate(-50%, -50%) scale(0.9);
+    }
+    43% {
+        offset-distance: 33%;
+        transform: translate(-50%, -50%) scale(0.9);
+    }
+    47% {
+        offset-distance: 33%;
+        transform: translate(-50%, -50%) scale(1);
+    }
+    53% {
+        offset-distance: 66%;
+        transform: translate(-50%, -50%) scale(1);
+    }
+    55% {
+        offset-distance: 66%;
+        transform: translate(-50%, -50%) scale(0.9);
+    }
+    63% {
+        offset-distance: 66%;
+        transform: translate(-50%, -50%) scale(0.9);
+    }
+    67% {
+        offset-distance: 66%;
+        transform: translate(-50%, -50%) scale(1);
+    }
+    74% {
+        opacity: 1;
+        offset-distance: 100%;
+        transform: translate(-50%, -50%) scale(1);
+    }
+    76% {
+        opacity: 1;
+        offset-distance: 100%;
+        transform: translate(-50%, -50%) scale(0.9);
+    }
+    84% {
+        opacity: 1;
+        offset-distance: 100%;
+        transform: translate(-50%, -50%) scale(0.9);
+    }
+    88% {
+        opacity: 1;
+        offset-distance: 100%;
+        transform: translate(-50%, -50%) scale(1);
+    }
+    100% {
+        opacity: 0;
+        offset-distance: 100%;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+@keyframes hint-sequencing-demo-card {
+    0%,
+    100% {
+        border-color: #e5e5e5;
+        background-color: #ffffff;
+        box-shadow: 0 4px 0 #d0d0d0;
+    }
+    11% {
+        border-color: #e5e5e5;
+        background-color: #ffffff;
+        box-shadow: 0 4px 0 #d0d0d0;
+    }
+    12% {
+        border-color: #1cb0f6;
+        background-color: #ddf4ff;
+        box-shadow: 0 4px 0 #0e7db3;
+    }
+    88% {
+        border-color: #1cb0f6;
+        background-color: #ddf4ff;
+        box-shadow: 0 4px 0 #0e7db3;
+    }
+    94% {
+        border-color: #e5e5e5;
+        background-color: #ffffff;
+        box-shadow: 0 4px 0 #d0d0d0;
+    }
+}
+
+@keyframes hint-sequencing-demo-badge {
+    0%,
+    100% {
+        border-color: #e5e5e5;
+        background-color: #ffffff;
+        box-shadow: none;
+    }
+    11% {
+        border-color: #e5e5e5;
+        background-color: #ffffff;
+        box-shadow: none;
+    }
+    12% {
+        border-color: #1cb0f6;
+        background-color: #1cb0f6;
+        box-shadow: inset 0 -2px 0 #0e7db3;
+    }
+    88% {
+        border-color: #1cb0f6;
+        background-color: #1cb0f6;
+        box-shadow: inset 0 -2px 0 #0e7db3;
+    }
+    94% {
+        border-color: #e5e5e5;
+        background-color: #ffffff;
+        box-shadow: none;
+    }
+}
+
+@keyframes hint-sequencing-demo-badge-off {
+    0%,
+    11% {
+        opacity: 1;
+    }
+    12%,
+    88% {
+        opacity: 0;
+    }
+    94%,
+    100% {
+        opacity: 1;
+    }
+}
+
+@keyframes hint-sequencing-demo-badge-on {
+    0%,
+    11% {
+        opacity: 0;
+    }
+    12%,
+    88% {
+        opacity: 1;
+    }
+    94%,
+    100% {
+        opacity: 0;
+    }
+}
+
+@keyframes hint-sequencing-demo-check {
+    0%,
+    11% {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    15% {
+        opacity: 1;
+        transform: scale(1.08);
+    }
+    24% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    88% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    94%,
+    100% {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+}
+
 /* ─────────────────────────────────────────────
    Neumorphic UI utilities – scoped to games
    ───────────────────────────────────────────── */
@@ -384,4 +739,17 @@
     box-shadow:
         inset 3px 3px 6px var(--neu-shadow-strong),
         inset -3px -3px 6px var(--neu-highlight);
+}
+
+@utility page-container {
+    @apply mx-auto w-full max-w-5xl px-4 sm:px-6;
+}
+
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
 }

@@ -28,4 +28,9 @@ class Skill extends Model
     {
         return $this->hasMany(OnboardingChoiceScore::class);
     }
+
+    public function scoreHistories(): HasMany
+    {
+        return $this->hasMany(SkillScoreHistory::class);
+    }
 }
