@@ -3,302 +3,151 @@
 namespace Database\Seeders;
 
 use App\Enums\OnboardingQuestionType;
-use App\Models\OnboardingChoiceScore;
 use App\Models\OnboardingQuestion;
 use App\Models\OnboardingQuestionChoice;
-use App\Models\Skill;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Collection;
 
 class OnboardingQuestionSeeder extends Seeder
 {
-    /** @var Collection<string, Skill> */
-    private Collection $skills;
-
     /**
      * Run the database seeds.
      */
     public function run(): void
     {
-        $this->skills = Skill::query()->get()->keyBy('slug');
-
         OnboardingQuestion::query()->delete();
 
-        $this->seedBasicInformation();
-        $this->seedProfessionalEvaluation();
-        $this->seedDiagnoses();
-        $this->seedCommunication();
-        $this->seedSpeakingSkills();
-        $this->seedUnderstandingLanguage();
-        $this->seedLearningConcepts();
-        $this->seedThinkingSkills();
-        $this->seedSocialPlaySkills();
-        $this->seedInterests();
+        $this->seedSectionACommunication();
+        $this->seedSectionBSensoryProcessing();
+        $this->seedSectionCFineMotor();
+        $this->seedSectionDCognitiveRoutines();
     }
 
-    private function seedBasicInformation(): void
+    private function seedSectionACommunication(): void
     {
-        $this->createTextQuestion(
-            stepId: 1,
-            order: 1,
-            question: "What is your child's name?",
-            valueKey: 'child_name',
-        );
-
-        $ageQuestion = $this->createQuestion(
-            stepId: 1,
-            order: 2,
-            question: 'Age range',
-            type: OnboardingQuestionType::SingleChoice,
-        );
-
-        $ageRanges = [
-            ['label' => '0 - 3 years', 'value' => '2'],
-            ['label' => '4 - 6 years', 'value' => '5'],
-            ['label' => '7 - 9 years', 'value' => '8'],
-            ['label' => '10 - 12 years', 'value' => '11'],
-            ['label' => '12+ years', 'value' => '12'],
-        ];
-
-        foreach ($ageRanges as $index => $range) {
-            $this->createChoice($ageQuestion, $range['label'], $range['value'], $index);
-        }
-
-        $genderQuestion = $this->createQuestion(
-            stepId: 1,
-            order: 3,
-            question: 'Gender (optional)',
-            type: OnboardingQuestionType::SingleChoice,
-            isRequired: false,
-        );
-
-        $this->createChoice($genderQuestion, 'Male', 'male', 0);
-        $this->createChoice($genderQuestion, 'Female', 'female', 1);
-    }
-
-    private function seedProfessionalEvaluation(): void
-    {
-        $question = $this->createQuestion(
-            stepId: 2,
-            order: 1,
-            question: 'Has your child been evaluated by a therapist, psychologist, or doctor?',
-            type: OnboardingQuestionType::SingleChoice,
-        );
-
-        $this->createChoice($question, 'Yes', 'yes', 0);
-        $this->createChoice($question, 'No', 'no', 1);
-        $this->createChoice($question, 'In Progress', 'in_progress', 2);
-    }
-
-    private function seedDiagnoses(): void
-    {
-        $question = $this->createQuestion(
-            stepId: 3,
-            order: 1,
-            question: 'Does your child have any diagnoses? (Select all that apply)',
-            type: OnboardingQuestionType::MultiChoice,
-            isRequired: false,
-        );
-
-        $diagnoses = [
-            'Autism Spectrum Disorder (ASD)',
-            'Speech Delay',
-            'ADHD',
-            'Developmental Delay',
-            'Down Syndrome',
-            'Intellectual Disability',
-            'Hearing Impairment',
-            'Other',
-            'No Diagnosis',
-        ];
-
-        foreach ($diagnoses as $index => $diagnosis) {
-            $this->createChoice($question, $diagnosis, str($diagnosis)->slug()->toString(), $index);
-        }
-    }
-
-    private function seedCommunication(): void
-    {
-        $question = $this->createQuestion(
-            stepId: 4,
-            order: 1,
-            question: 'How does your child communicate?',
-            type: OnboardingQuestionType::SingleChoice,
-        );
-
-        $levels = [
-            ['label' => 'Speaks in full sentences', 'value' => 'full_sentences', 'scores' => ['language' => 30, 'communication' => 25, 'social-interaction' => 10]],
-            ['label' => 'Speaks in short phrases', 'value' => 'short_phrases', 'scores' => ['language' => 20, 'communication' => 20, 'social-interaction' => 8]],
-            ['label' => 'Uses single words', 'value' => 'single_words', 'scores' => ['language' => 10, 'communication' => 15, 'social-interaction' => 5]],
-            ['label' => 'Can answer yes/no', 'value' => 'yes_no', 'scores' => ['language' => 8, 'communication' => 12, 'social-interaction' => 4]],
-            ['label' => 'Uses gestures or pointing', 'value' => 'gestures', 'scores' => ['language' => 5, 'communication' => 10, 'social-interaction' => 6]],
-            ['label' => 'Non-verbal', 'value' => 'nonverbal', 'scores' => ['language' => 0, 'communication' => 5, 'social-interaction' => 3]],
-        ];
-
-        foreach ($levels as $index => $level) {
-            $choice = $this->createChoice($question, $level['label'], $level['value'], $index);
-            $this->attachScores($choice, $level['scores']);
-        }
-    }
-
-    private function seedSpeakingSkills(): void
-    {
-        $this->seedYesNoSometimesStep(
-            stepId: 5,
-            skills: [
-                'Say their name',
-                'Ask for what they want',
-                'Answer simple questions',
-                'Understand simple questions',
-                'Follow a conversation',
+        $this->seedSection(stepId: 1, questions: [
+            [
+                'question' => 'How does your child primarily communicate at home?',
+                'choices' => [
+                    ['label' => 'Non-verbal (e.g; pulling hands, crying, gesturing without words or signs).', 'value' => 'non_verbal'],
+                    ['label' => 'Symbolic (e.g; using single words, basic sign language, or an AAC icon app).', 'value' => 'symbolic'],
+                    ['label' => 'Functional phrase speech (e.g; speaking in sentences of 3 or more words consistently).', 'value' => 'functional_phrase_speech'],
+                ],
             ],
-            skillSlugs: ['language', 'communication'],
-        );
-    }
-
-    private function seedUnderstandingLanguage(): void
-    {
-        $this->seedYesNoSometimesStep(
-            stepId: 6,
-            skills: [
-                'Follows 1-step instructions',
-                'Follows 2-step instructions',
-                'Responds when called by name',
-                'Understands conversations at home',
-                'Understands emotions like happy, sad, angry',
+            [
+                'question' => 'When you point at an object across the room and say "Look!" How does your child respond?',
+                'choices' => [
+                    ['label' => 'Do not look at the object; may look at your hand or ignore the prompt entirely.', 'value' => 'no_look'],
+                    ['label' => 'Looks toward the object but loses attention within a few seconds.', 'value' => 'brief_look'],
+                    ['label' => 'Successfully looks at the target object and shares attention with you.', 'value' => 'shared_attention'],
+                ],
             ],
-            skillSlugs: ['language', 'communication', 'attention'],
-        );
-    }
-
-    private function seedLearningConcepts(): void
-    {
-        $question = $this->createQuestion(
-            stepId: 7,
-            order: 1,
-            question: 'What does your child recognize? (Select all that apply)',
-            type: OnboardingQuestionType::MultiChoice,
-            isRequired: false,
-        );
-
-        $concepts = [
-            ['label' => 'Colors', 'value' => 'colors', 'scores' => ['matching' => 5, 'memory' => 3]],
-            ['label' => 'Shapes', 'value' => 'shapes', 'scores' => ['matching' => 5, 'patterns' => 3]],
-            ['label' => 'Numbers', 'value' => 'numbers', 'scores' => ['memory' => 5, 'sequencing' => 3]],
-            ['label' => 'Letters', 'value' => 'letters', 'scores' => ['language' => 5, 'memory' => 3]],
-            ['label' => 'Animals', 'value' => 'animals', 'scores' => ['memory' => 4, 'matching' => 3]],
-            ['label' => 'Body Parts', 'value' => 'body_parts', 'scores' => ['language' => 4, 'memory' => 3]],
-        ];
-
-        foreach ($concepts as $index => $concept) {
-            $choice = $this->createChoice($question, $concept['label'], $concept['value'], $index);
-            $this->attachScores($choice, $concept['scores']);
-        }
-    }
-
-    private function seedThinkingSkills(): void
-    {
-        $this->seedYesNoSometimesStep(
-            stepId: 8,
-            skills: [
-                'Big vs Small',
-                'More vs Less',
-                'Same vs Different',
-                'First / Next / Last',
-                'Yesterday / Today / Tomorrow',
+            [
+                'question' => 'How effectively does your child follow a simple, single-step verbal request? (e.g; "Give me the ball" or "Come here")',
+                'choices' => [
+                    ['label' => 'Rarely or never follows the instruction without a physical guidance prompt.', 'value' => 'rarely_follows'],
+                    ['label' => 'Follows the instruction sometimes, or only if accompanied by heavy hand gestures.', 'value' => 'sometimes_follows'],
+                    ['label' => 'Consistently follows the instruction easily using spoken words alone.', 'value' => 'consistently_follows'],
+                ],
             ],
-            skillSlugs: ['patterns', 'sequencing', 'memory'],
-        );
+        ]);
     }
 
-    private function seedSocialPlaySkills(): void
+    private function seedSectionBSensoryProcessing(): void
     {
-        $this->seedYesNoSometimesStep(
-            stepId: 9,
-            skills: [
-                'Enjoys music',
-                'Enjoys singing',
-                'Enjoys dancing',
-                'Enjoys pretend play',
-                'Plays with other children',
-                'Prefers playing alone',
-                'Takes turns during games',
-                'Maintains eye contact',
+        $this->seedSection(stepId: 2, questions: [
+            [
+                'question' => 'How does your child react to unexpected background sounds? (e.g; blenders, Hair Clippers, hair dryers)',
+                'choices' => [
+                    ['label' => 'Severe distress (covers ears, screams, or runs away instantly)', 'value' => 'severe_distress'],
+                    ['label' => 'Mild distress or clear discomfort, but can be redirected or calmed quick', 'value' => 'mild_distress'],
+                    ['label' => 'Neutral response, ignores the sound or shows typical curiosity.', 'value' => 'neutral_response'],
+                ],
             ],
-            skillSlugs: ['social', 'social-interaction'],
-        );
+            [
+                'question' => 'When an interactive digital screen displays bright, high-contrast moving images, how does your child typically interact?',
+                'choices' => [
+                    ['label' => 'Fixates intensely on background details, corners, or specific repetitive movements rather than the main action.', 'value' => 'fixates_periphery'],
+                    ['label' => 'Follows the main action but is easily distracted by any peripheral visual element.', 'value' => 'easily_distracted'],
+                    ['label' => 'Naturally tracks the primary focal point of the scene accurately.', 'value' => 'tracks_focal_point'],
+                ],
+            ],
+        ]);
     }
 
-    private function seedInterests(): void
+    private function seedSectionCFineMotor(): void
     {
-        $question = $this->createQuestion(
-            stepId: 10,
-            order: 1,
-            question: 'What does your child enjoy? (Select all that apply)',
-            type: OnboardingQuestionType::MultiChoice,
-            isRequired: false,
-        );
+        $this->seedSection(stepId: 3, questions: [
+            [
+                'question' => 'What is your child\'s current capability when handling a smartphone or tablet screen?',
+                'choices' => [
+                    ['label' => 'Presses with their whole palm or repeatedly pounds the screen rapidly without targeting specific icons.', 'value' => 'whole_palm_press'],
+                    ['label' => 'Understands isolating a single index finger to tap, but struggles heavily with steady "drag-and-drop" holding actions.', 'value' => 'tap_struggles_drag'],
+                    ['label' => 'Demonstrates stable fine-motor precision; taps, swipes, and drags icons smoothly.', 'value' => 'precise_touch'],
+                ],
+            ],
+            [
+                'question' => 'How does your child typically react when they press an incorrect button in an app or a game?',
+                'choices' => [
+                    ['label' => 'Immediate frustration or a meltdown; or they repeatedly tap the wrong item because they like the error sound/animation loop.', 'value' => 'frustration_or_loop'],
+                    ['label' => 'Becomes noticeably confused or disengaged, requiring an adult to manually reset or prompt them.', 'value' => 'confused_disengaged'],
+                    ['label' => 'Naturally pauses, shifts attention, and tries an alternative choice independently.', 'value' => 'pauses_and_retries'],
+                ],
+            ],
+        ]);
+    }
 
-        $interests = [
-            'Music',
-            'Animals',
-            'Vehicles',
-            'Numbers',
-            'Letters',
-            'Puzzles',
-            'Drawing',
-            'Stories',
-            'Nature',
-            'Technology',
-        ];
-
-        foreach ($interests as $index => $interest) {
-            $this->createChoice($question, $interest, str($interest)->slug()->toString(), $index);
-        }
+    private function seedSectionDCognitiveRoutines(): void
+    {
+        $this->seedSection(stepId: 4, questions: [
+            [
+                'question' => 'How does your child manage minor changes in their expected daily routines? (e.g., taking a new route home, an unexpected visitor)',
+                'choices' => [
+                    ['label' => 'Extreme rigid distress; experiences a severe behavioral meltdown that is difficult to de-escalate.', 'value' => 'severe_meltdown'],
+                    ['label' => 'Expresses verbal or physical resistance but can adapt if primed with visual supports or timers.', 'value' => 'resists_with_support'],
+                    ['label' => 'Adapts smoothly with minimal to no behavioral friction.', 'value' => 'adapts_smoothly'],
+                ],
+            ],
+            [
+                'question' => 'When looking at a dynamic, illustrated cartoon image of an emotional face (e.g., a character crying or frowning), can your child identify how they feel?',
+                'choices' => [
+                    ['label' => 'No, they do not recognize the emotional meaning behind expressions at all.', 'value' => 'no_recognition'],
+                    ['label' => 'Inconsistently; they can identify extreme emotions (e.g., very happy) but miss subtle variations (e.g., sad or angry).', 'value' => 'inconsistent_recognition'],
+                    ['label' => 'Yes, they decode simple primary emotional expressions accurately.', 'value' => 'accurate_recognition'],
+                ],
+            ],
+            [
+                'question' => 'Which statement best describes your child\'s capability to complete multi-step daily self-care tasks independently? (e.g., washing hands)',
+                'choices' => [
+                    ['label' => 'Requires continuous physical hand-over-hand assistance for almost every single step.', 'value' => 'hand_over_hand'],
+                    ['label' => 'Can execute individual parts of the task but requires step-by-step visual schedules or continuous verbal prompting to finish the sequence.', 'value' => 'needs_prompting'],
+                    ['label' => 'Completes the entire sequence from start to finish fully independently.', 'value' => 'fully_independent'],
+                ],
+            ],
+        ]);
     }
 
     /**
-     * @param  list<string>  $skills
-     * @param  list<string>  $skillSlugs
+     * @param  list<array{question: string, choices: list<array{label: string, value: string}>}>  $questions
      */
-    private function seedYesNoSometimesStep(int $stepId, array $skills, array $skillSlugs): void
+    private function seedSection(int $stepId, array $questions): void
     {
-        foreach ($skills as $order => $skillLabel) {
+        foreach ($questions as $order => $questionData) {
             $question = $this->createQuestion(
                 stepId: $stepId,
                 order: $order + 1,
-                question: $skillLabel,
+                question: $questionData['question'],
                 type: OnboardingQuestionType::SingleChoice,
             );
 
-            $yesChoice = $this->createChoice($question, 'Yes', 'yes', 0);
-            $noChoice = $this->createChoice($question, 'No', 'no', 1);
-            $sometimesChoice = $this->createChoice($question, 'Sometimes', 'sometimes', 2);
-
-            $yesScores = [];
-            $noScores = [];
-            $sometimesScores = [];
-
-            foreach ($skillSlugs as $slug) {
-                $yesScores[$slug] = 10;
-                $noScores[$slug] = -5;
-                $sometimesScores[$slug] = 5;
+            foreach ($questionData['choices'] as $choiceOrder => $choiceData) {
+                $this->createChoice(
+                    $question,
+                    $choiceData['label'],
+                    $choiceData['value'],
+                    $choiceOrder,
+                );
             }
-
-            $this->attachScores($yesChoice, $yesScores);
-            $this->attachScores($noChoice, $noScores);
-            $this->attachScores($sometimesChoice, $sometimesScores);
         }
-    }
-
-    private function createTextQuestion(int $stepId, int $order, string $question, string $valueKey): OnboardingQuestion
-    {
-        return $this->createQuestion(
-            stepId: $stepId,
-            order: $order,
-            question: $question,
-            type: OnboardingQuestionType::Text,
-        );
     }
 
     private function createQuestion(
@@ -328,25 +177,5 @@ class OnboardingQuestionSeeder extends Seeder
             'value' => $value,
             'order' => $order,
         ]);
-    }
-
-    /**
-     * @param  array<string, int>  $scores
-     */
-    private function attachScores(OnboardingQuestionChoice $choice, array $scores): void
-    {
-        foreach ($scores as $slug => $score) {
-            $skill = $this->skills->get($slug);
-
-            if ($skill === null) {
-                continue;
-            }
-
-            OnboardingChoiceScore::query()->create([
-                'choice_id' => $choice->id,
-                'skill_id' => $skill->id,
-                'score' => $score,
-            ]);
-        }
     }
 }
