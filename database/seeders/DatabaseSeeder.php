@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             SkillSeeder::class,
             GameSeeder::class,
             OnboardingQuestionSeeder::class,
+            AdminUserSeeder::class,
         ]);
 
         // User::factory(10)->create();
