@@ -1,3 +1,11 @@
+import { useTranslation } from 'react-i18next';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import type { OnboardingQuestion } from '@/types/onboarding';
 
 interface SingleChoiceQuestionProps {
@@ -11,32 +19,40 @@ export default function SingleChoiceQuestion({
     value,
     onChange,
 }: SingleChoiceQuestionProps) {
-    return (
-        <fieldset className="min-w-0 space-y-3">
-            <legend className="mb-3 block w-full font-bold break-words text-neutral-700 dark:text-zinc-300">
-                {question.question}
-            </legend>
-            <div className="space-y-2">
-                {question.choices.map((choice) => {
-                    const isSelected = value === choice.id;
+    const { t } = useTranslation();
+    const placeholder =
+        question.placeholder ?? t('onboarding_select_option');
 
-                    return (
-                        <button
+    return (
+        <div className="min-w-0 space-y-3">
+            <label
+                htmlFor={`question-${question.id}`}
+                className="block font-bold break-words text-neutral-700 dark:text-zinc-300"
+            >
+                {question.question}
+            </label>
+            <Select
+                value={value !== undefined ? String(value) : undefined}
+                onValueChange={(choiceId) => onChange(Number(choiceId))}
+            >
+                <SelectTrigger
+                    id={`question-${question.id}`}
+                    className="h-12 w-full min-w-0 rounded-2xl border-2 border-neutral-200 bg-white px-4 text-left text-base font-bold text-neutral-900 shadow-none focus-visible:border-red-600 focus-visible:ring-red-600/20 data-[placeholder]:text-neutral-400 data-[size=default]:h-12 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus-visible:border-red-500 dark:data-[placeholder]:text-zinc-500 [&_[data-slot=select-value]]:line-clamp-1 [&_[data-slot=select-value]]:min-w-0 [&_[data-slot=select-value]]:flex-1 [&_[data-slot=select-value]]:truncate"
+                >
+                    <SelectValue placeholder={placeholder} />
+                </SelectTrigger>
+                <SelectContent align="start" className="rounded-xl">
+                    {question.choices.map((choice) => (
+                        <SelectItem
                             key={choice.id}
-                            type="button"
-                            aria-pressed={isSelected}
-                            onClick={() => onChange(choice.id)}
-                            className={`w-full rounded-2xl border-2 px-4 py-3.5 text-left text-base leading-snug font-bold break-words transition-all sm:px-5 sm:py-4 sm:text-lg ${
-                                isSelected
-                                    ? 'border-red-600 bg-red-50 text-red-600 dark:border-red-500 dark:bg-red-500/10 dark:text-red-400'
-                                    : 'border-neutral-200 text-neutral-700 hover:border-neutral-300 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-zinc-600'
-                            }`}
+                            value={String(choice.id)}
+                            className="py-3 text-base font-bold"
                         >
                             {choice.label}
-                        </button>
-                    );
-                })}
-            </div>
-        </fieldset>
+                        </SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+        </div>
     );
 }
