@@ -24,10 +24,10 @@ export default function SingleChoiceQuestion({
         question.placeholder ?? t('onboarding_select_option');
 
     return (
-        <div className="space-y-3">
+        <div className="min-w-0 space-y-3">
             <label
                 htmlFor={`question-${question.id}`}
-                className="block font-bold text-neutral-700 dark:text-zinc-300"
+                className="block font-bold break-words text-neutral-700 dark:text-zinc-300"
             >
                 {question.question}
             </label>
@@ -37,16 +37,16 @@ export default function SingleChoiceQuestion({
             >
                 <SelectTrigger
                     id={`question-${question.id}`}
-                    className="h-12 w-full rounded-2xl border-2 border-neutral-200 bg-white px-4 text-base font-bold text-neutral-900 shadow-none focus-visible:border-red-600 focus-visible:ring-red-600/20 data-[placeholder]:text-neutral-400 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus-visible:border-red-500 dark:data-[placeholder]:text-zinc-500"
+                    className="h-auto min-h-12 w-full min-w-0 rounded-2xl border-2 border-neutral-200 bg-white px-4 py-3 text-left text-base font-bold whitespace-normal text-neutral-900 shadow-none focus-visible:border-red-600 focus-visible:ring-red-600/20 data-[placeholder]:text-neutral-400 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus-visible:border-red-500 dark:data-[placeholder]:text-zinc-500 [&_[data-slot=select-value]]:line-clamp-3 [&_[data-slot=select-value]]:whitespace-normal"
                 >
                     <SelectValue placeholder={placeholder} />
                 </SelectTrigger>
-                <SelectContent className="rounded-xl">
+                <SelectContent align="start" className="rounded-xl">
                     {question.choices.map((choice) => (
                         <SelectItem
                             key={choice.id}
                             value={String(choice.id)}
-                            className="text-base font-bold"
+                            className="py-3 text-base font-bold"
                         >
                             {choice.label}
                         </SelectItem>

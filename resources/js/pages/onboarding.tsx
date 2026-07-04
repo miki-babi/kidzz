@@ -165,7 +165,7 @@ export default function Onboarding({ steps }: OnboardingProps) {
                         </div>
                     </div>
                 )}
-                <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-4 py-4 sm:px-6">
+                <div className="flex min-w-0 flex-1 flex-col items-center justify-center overflow-x-hidden overflow-y-auto px-4 py-4 sm:px-6">
                     {transitioning ? (
                         <div
                             className="flex w-full max-w-2xl flex-col items-center justify-center gap-4 rounded-[40px] border border-neutral-100 bg-white p-10 shadow-xl dark:border-zinc-800 dark:bg-zinc-900"

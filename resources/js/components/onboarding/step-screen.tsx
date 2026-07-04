@@ -113,9 +113,9 @@ export default function StepScreen({
     );
 
     return (
-        <div className="w-full max-w-2xl">
-            <div className="rounded-[40px] border border-neutral-100 bg-white p-6 shadow-xl sm:p-8 md:p-10 dark:border-zinc-800 dark:bg-zinc-900">
-                <div className="space-y-6">
+        <div className="w-full min-w-0 max-w-2xl">
+            <div className="overflow-hidden rounded-[40px] border border-neutral-100 bg-white p-6 shadow-xl sm:p-8 md:p-10 dark:border-zinc-800 dark:bg-zinc-900">
+                <div className="min-w-0 space-y-6">
                     {step.questions.map((question) =>
                         renderQuestion(question, answers, onAnswerChange),
                     )}
