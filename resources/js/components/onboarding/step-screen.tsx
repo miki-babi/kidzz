@@ -113,31 +113,31 @@ export default function StepScreen({
     );
 
     return (
-        <div className="flex w-full min-w-0 flex-col">
+        <div className="w-full min-w-0 max-w-2xl">
             <div className="rounded-3xl border border-neutral-100 bg-white p-5 shadow-xl sm:rounded-[40px] sm:p-8 md:p-10 dark:border-zinc-800 dark:bg-zinc-900">
                 <div className="min-w-0 space-y-8">
                     {step.questions.map((question) =>
                         renderQuestion(question, answers, onAnswerChange),
                     )}
                 </div>
-            </div>
 
-            <div className="sticky bottom-0 z-10 mt-4 flex items-center justify-between gap-4 border-t border-neutral-200/80 bg-[#FDFDFC]/95 px-1 py-4 backdrop-blur-sm sm:relative sm:mt-8 sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 sm:backdrop-blur-none dark:border-zinc-800/80 dark:bg-zinc-950/95 sm:dark:bg-transparent">
-                <button
-                    type="button"
-                    onClick={onPrev}
-                    className="rounded-full px-6 py-3 font-bold text-neutral-600 transition-colors hover:bg-neutral-100 sm:px-8 dark:text-zinc-400 dark:hover:bg-zinc-800"
-                >
-                    {t('back')}
-                </button>
-                <button
-                    type="button"
-                    onClick={onNext}
-                    disabled={!canContinue}
-                    className="rounded-full bg-red-600 px-8 py-3 font-black text-white shadow-lg shadow-red-100 transition-colors hover:bg-red-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-red-600 dark:shadow-red-900/30 dark:hover:bg-red-700"
-                >
-                    {t('next')}
-                </button>
+                <div className="mt-8 flex items-center justify-between gap-4 sm:mt-10">
+                    <button
+                        type="button"
+                        onClick={onPrev}
+                        className="rounded-full px-6 py-3 font-bold text-neutral-600 transition-colors hover:bg-neutral-100 sm:px-8 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                    >
+                        {t('back')}
+                    </button>
+                    <button
+                        type="button"
+                        onClick={onNext}
+                        disabled={!canContinue}
+                        className="rounded-full bg-red-600 px-8 py-3 font-black text-white shadow-lg shadow-red-100 transition-colors hover:bg-red-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-red-600 dark:shadow-red-900/30 dark:hover:bg-red-700"
+                    >
+                        {t('next')}
+                    </button>
+                </div>
             </div>
         </div>
     );
