@@ -51,6 +51,7 @@ export default function Onboarding({ steps }: OnboardingProps) {
     const [processing, setProcessing] = useState(false);
     const [transitioning, setTransitioning] = useState(false);
     const transitionTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+    const mainRef = useRef<HTMLElement>(null);
     const { t } = useTranslation();
 
     useEffect(() => {
@@ -61,6 +62,10 @@ export default function Onboarding({ steps }: OnboardingProps) {
         };
     }, []);
 
+    useEffect(() => {
+        mainRef.current?.scrollTo({ top: 0, behavior: 'auto' });
+    }, [currentScreen]);
+
     const sortedSteps = useMemo(
         () => [...steps].sort((a, b) => a.stepId - b.stepId),
         [steps],
@@ -68,6 +73,8 @@ export default function Onboarding({ steps }: OnboardingProps) {
 
     const totalScreens = sortedSteps.length + 2;
     const progress = (currentScreen / totalScreens) * 100;
+    const isStepScreen =
+        currentScreen > 1 && currentScreen < totalScreens;
 
     const updateAnswer = (
         questionId: number,
@@ -140,47 +147,65 @@ export default function Onboarding({ steps }: OnboardingProps) {
     return (
         <>
             <Head title="Onboarding" />
-            <div className="relative flex h-dvh flex-col overflow-hidden bg-[#FDFDFC] dark:bg-zinc-950">
-                <LanguageSwitcher className="absolute top-4 right-4 z-10" />
-                {currentScreen > 1 && currentScreen < totalScreens && (
-                    <div className="shrink-0 px-4 pt-16 pb-4 sm:px-6">
-                        <div className="mx-auto w-full max-w-2xl">
-                            <div className="mb-2 flex items-center justify-between">
-                                <span className="text-sm font-medium text-neutral-600 dark:text-zinc-400">
-                                    {t('onboarding_step_of', {
-                                        current: currentScreen,
-                                        total: totalScreens,
-                                    })}
-                                </span>
-                                <span className="text-sm font-medium text-red-600 dark:text-red-400">
-                                    {Math.round(progress)}%
-                                </span>
+            <div className="flex h-dvh flex-col bg-[#FDFDFC] dark:bg-zinc-950">
+                {isStepScreen ? (
+                    <header className="sticky top-0 z-20 shrink-0 border-b border-neutral-100 bg-[#FDFDFC]/95 px-4 pt-4 pb-3 backdrop-blur-sm sm:px-6 dark:border-zinc-800 dark:bg-zinc-950/95">
+                        <div className="mx-auto flex w-full max-w-2xl items-start gap-4">
+                            <div className="min-w-0 flex-1">
+                                <div className="mb-2 flex items-center justify-between gap-3">
+                                    <span className="text-sm font-medium text-neutral-600 dark:text-zinc-400">
+                                        {t('onboarding_step_of', {
+                                            current: currentScreen,
+                                            total: totalScreens,
+                                        })}
+                                    </span>
+                                    <span className="shrink-0 text-sm font-medium text-red-600 dark:text-red-400">
+                                        {Math.round(progress)}%
+                                    </span>
+                                </div>
+                                <div className="h-2 w-full rounded-full bg-neutral-200 dark:bg-zinc-700">
+                                    <div
+                                        className="h-2 rounded-full bg-red-600 transition-all duration-300 dark:bg-red-500"
+                                        style={{ width: `${progress}%` }}
+                                    />
+                                </div>
                             </div>
-                            <div className="h-2 w-full rounded-full bg-neutral-200 dark:bg-zinc-700">
-                                <div
-                                    className="h-2 rounded-full bg-red-600 transition-all duration-300 dark:bg-red-500"
-                                    style={{ width: `${progress}%` }}
-                                />
-                            </div>
+                            <LanguageSwitcher variant="light" className="shrink-0" />
                         </div>
-                    </div>
+                    </header>
+                ) : (
+                    <LanguageSwitcher className="absolute top-4 right-4 z-10" />
                 )}
-                <div className="flex min-w-0 flex-1 flex-col items-center justify-center overflow-x-hidden overflow-y-auto px-4 py-4 sm:px-6">
-                    {transitioning ? (
-                        <div
-                            className="flex w-full max-w-2xl flex-col items-center justify-center gap-4 rounded-[40px] border border-neutral-100 bg-white p-10 shadow-xl dark:border-zinc-800 dark:bg-zinc-900"
-                            role="status"
-                            aria-live="polite"
-                        >
-                            <Spinner className="size-10 text-red-600 dark:text-red-400" />
-                            <p className="text-lg font-bold text-neutral-600 dark:text-zinc-400">
-                                {t('onboarding_loading_next')}
-                            </p>
-                        </div>
-                    ) : (
-                        renderScreen()
-                    )}
-                </div>
+
+                <main
+                    ref={mainRef}
+                    className={`flex min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto px-4 sm:px-6 ${
+                        isStepScreen
+                            ? 'justify-start py-4 pb-6'
+                            : 'items-center justify-center py-4'
+                    }`}
+                >
+                    <div
+                        className={`w-full max-w-2xl min-w-0 ${
+                            isStepScreen ? '' : 'mx-auto'
+                        }`}
+                    >
+                        {transitioning ? (
+                            <div
+                                className="flex w-full flex-col items-center justify-center gap-4 rounded-3xl border border-neutral-100 bg-white p-10 shadow-xl sm:rounded-[40px] dark:border-zinc-800 dark:bg-zinc-900"
+                                role="status"
+                                aria-live="polite"
+                            >
+                                <Spinner className="size-10 text-red-600 dark:text-red-400" />
+                                <p className="text-lg font-bold text-neutral-600 dark:text-zinc-400">
+                                    {t('onboarding_loading_next')}
+                                </p>
+                            </div>
+                        ) : (
+                            renderScreen()
+                        )}
+                    </div>
+                </main>
             </div>
         </>
     );
