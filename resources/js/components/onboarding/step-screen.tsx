@@ -12,6 +12,7 @@ import type {
 interface StepScreenProps {
     step: OnboardingStep;
     answers: OnboardingAnswers;
+    childName: string;
     onAnswerChange: (questionId: number, answer: OnboardingAnswers[number]) => void;
     onNext: () => void;
     onPrev: () => void;
@@ -20,6 +21,7 @@ interface StepScreenProps {
 function renderQuestion(
     question: OnboardingQuestion,
     answers: OnboardingAnswers,
+    childName: string,
     onAnswerChange: StepScreenProps['onAnswerChange'],
 ) {
     const answer = answers[question.id];
@@ -31,6 +33,7 @@ function renderQuestion(
                     key={question.id}
                     question={question}
                     value={answer?.choiceId}
+                    childName={childName}
                     onChange={(choiceId) =>
                         onAnswerChange(question.id, { choiceId })
                     }
@@ -42,6 +45,7 @@ function renderQuestion(
                     key={question.id}
                     question={question}
                     value={answer?.choiceIds}
+                    childName={childName}
                     onChange={(choiceIds) =>
                         onAnswerChange(question.id, { choiceIds })
                     }
@@ -54,6 +58,7 @@ function renderQuestion(
                     key={question.id}
                     question={question}
                     value={answer?.value}
+                    childName={childName}
                     onChange={(value) =>
                         onAnswerChange(question.id, { value })
                     }
@@ -88,14 +93,21 @@ function isQuestionAnswered(
 export default function StepScreen({
     step,
     answers,
+    childName,
     onAnswerChange,
     onNext,
     onPrev,
 }: StepScreenProps) {
     const { t } = useTranslation();
 
+    const visibleQuestions = step.questions.filter(
+        (question) =>
+            question.profileKey !== 'child_name' &&
+            question.profileKey !== 'gender',
+    );
+
     useEffect(() => {
-        step.questions.forEach((question) => {
+        visibleQuestions.forEach((question) => {
             if (
                 question.type === 'single_choice' &&
                 question.defaultChoiceId !== null &&
@@ -108,7 +120,7 @@ export default function StepScreen({
         });
     }, [step.stepId]);
 
-    const canContinue = step.questions.every((question) =>
+    const canContinue = visibleQuestions.every((question) =>
         isQuestionAnswered(question, answers[question.id]),
     );
 
@@ -116,8 +128,13 @@ export default function StepScreen({
         <div className="w-full min-w-0 max-w-2xl">
             <div className="rounded-3xl border border-neutral-100 bg-white p-5 shadow-xl sm:rounded-[40px] sm:p-8 md:p-10 dark:border-zinc-800 dark:bg-zinc-900">
                 <div className="min-w-0 space-y-8">
-                    {step.questions.map((question) =>
-                        renderQuestion(question, answers, onAnswerChange),
+                    {visibleQuestions.map((question) =>
+                        renderQuestion(
+                            question,
+                            answers,
+                            childName,
+                            onAnswerChange,
+                        ),
                     )}
                 </div>
 

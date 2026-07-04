@@ -58,6 +58,14 @@ class FullAppSeeder extends Seeder
             ->get();
 
         foreach ($questions as $question) {
+            if ($question->profile_key !== null || $question->choices->isEmpty()) {
+                continue;
+            }
+
+            if ($question->step_id <= 0) {
+                continue;
+            }
+
             $slugs = $this->stepSkillMap()[$question->step_id] ?? ['attention'];
             $choices = $question->choices->sortBy('order')->values();
 
@@ -292,6 +300,8 @@ class FullAppSeeder extends Seeder
             4 => 2,
         ];
 
+        $profile = UserProfile::query()->where('user_id', $user->id)->first();
+
         $questions = OnboardingQuestion::query()
             ->with('choices')
             ->orderBy('step_id')
@@ -299,6 +309,36 @@ class FullAppSeeder extends Seeder
             ->get();
 
         foreach ($questions as $question) {
+            if ($question->profile_key === 'child_name') {
+                OnboardingAnswer::query()->create([
+                    'user_id' => $user->id,
+                    'question_id' => $question->id,
+                    'value' => $profile?->child_name ?? 'Luna',
+                ]);
+
+                continue;
+            }
+
+            if ($question->profile_key === 'gender') {
+                $genderValue = $profile?->gender ?? 'female';
+                $choice = $question->choices->firstWhere('value', $genderValue)
+                    ?? $question->choices->sortBy('order')->first();
+
+                if ($choice !== null) {
+                    OnboardingAnswer::query()->create([
+                        'user_id' => $user->id,
+                        'question_id' => $question->id,
+                        'choice_id' => $choice->id,
+                    ]);
+                }
+
+                continue;
+            }
+
+            if ($question->step_id <= 0) {
+                continue;
+            }
+
             $choices = $question->choices->sortBy('order')->values();
             $targetChoiceIndex = $choiceIndexesByStep[$question->step_id] ?? 1;
             $choice = $choices->get($targetChoiceIndex) ?? $choices->last();

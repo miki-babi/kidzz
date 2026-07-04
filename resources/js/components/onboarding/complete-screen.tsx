@@ -1,15 +1,44 @@
 import { useTranslation } from 'react-i18next';
+import {
+    translateGenderAware,
+    type ChildGender,
+} from '@/lib/onboarding-gender';
 
 interface CompleteScreenProps {
+    childName: string;
+    childGender: ChildGender | null;
     onSubmit: () => void;
     processing: boolean;
 }
 
 export default function CompleteScreen({
+    childName,
+    childGender,
     onSubmit,
     processing,
 }: CompleteScreenProps) {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const trimmedName = childName.trim();
+
+    const title = trimmedName
+        ? translateGenderAware(
+              t,
+              'onboarding_complete_title_named',
+              childGender,
+              i18n.language,
+              { name: trimmedName },
+          )
+        : t('complete_title');
+
+    const subtitle = trimmedName
+        ? translateGenderAware(
+              t,
+              'onboarding_complete_subtitle_named',
+              childGender,
+              i18n.language,
+              { name: trimmedName },
+          )
+        : t('complete_subtitle');
 
     return (
         <div className="w-full max-w-2xl text-center">
@@ -32,10 +61,10 @@ export default function CompleteScreen({
                     </div>
                 </div>
                 <h1 className="mb-4 text-3xl font-black text-neutral-900 sm:mb-6 sm:text-4xl md:text-5xl dark:text-white">
-                    {t('complete_title')}
+                    {title}
                 </h1>
                 <p className="mb-8 text-lg leading-relaxed text-neutral-500 sm:mb-10 sm:text-xl dark:text-zinc-400">
-                    {t('complete_subtitle')}
+                    {subtitle}
                 </p>
                 <button
                     type="button"

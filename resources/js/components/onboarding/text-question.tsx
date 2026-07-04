@@ -1,14 +1,17 @@
 import type { OnboardingQuestion } from '@/types/onboarding';
+import { personalizeOnboardingText } from '@/lib/personalize-onboarding-text';
 
 interface TextQuestionProps {
     question: OnboardingQuestion;
     value?: string;
+    childName: string;
     onChange: (value: string) => void;
 }
 
 export default function TextQuestion({
     question,
     value = '',
+    childName,
     onChange,
 }: TextQuestionProps) {
     return (
@@ -17,7 +20,7 @@ export default function TextQuestion({
                 htmlFor={`question-${question.id}`}
                 className="mb-2 block text-sm font-bold text-neutral-700 dark:text-zinc-300"
             >
-                {question.question}
+                {personalizeOnboardingText(question.question, childName)}
             </label>
             <input
                 id={`question-${question.id}`}

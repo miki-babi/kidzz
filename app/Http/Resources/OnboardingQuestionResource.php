@@ -24,6 +24,7 @@ class OnboardingQuestionResource extends JsonResource
             'order' => $this->order,
             'placeholder' => $this->placeholder,
             'defaultChoiceId' => $this->default_choice_id,
+            'profileKey' => $this->profile_key,
             'choices' => $this->whenLoaded('choices', fn () => $this->choices->map(fn ($choice) => [
                 'id' => $choice->id,
                 'label' => $choice->label,

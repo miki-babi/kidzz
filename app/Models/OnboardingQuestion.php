@@ -17,6 +17,7 @@ class OnboardingQuestion extends Model
         'order',
         'placeholder',
         'default_choice_id',
+        'profile_key',
     ];
 
     protected function casts(): array

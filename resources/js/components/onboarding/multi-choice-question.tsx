@@ -1,14 +1,17 @@
 import type { OnboardingQuestion } from '@/types/onboarding';
+import { personalizeOnboardingText } from '@/lib/personalize-onboarding-text';
 
 interface MultiChoiceQuestionProps {
     question: OnboardingQuestion;
     value?: number[];
+    childName: string;
     onChange: (choiceIds: number[]) => void;
 }
 
 export default function MultiChoiceQuestion({
     question,
     value = [],
+    childName,
     onChange,
 }: MultiChoiceQuestionProps) {
     const toggleChoice = (choiceId: number) => {
@@ -22,7 +25,7 @@ export default function MultiChoiceQuestion({
     return (
         <div className="min-w-0 space-y-3">
             <p className="font-bold break-words text-neutral-700 dark:text-zinc-300">
-                {question.question}
+                {personalizeOnboardingText(question.question, childName)}
             </p>
             <div className="space-y-2">
                 {question.choices.map((choice) => (

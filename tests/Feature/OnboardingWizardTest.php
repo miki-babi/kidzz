@@ -42,6 +42,7 @@ class OnboardingWizardTest extends TestCase
             'type' => OnboardingQuestionType::Text,
             'is_required' => true,
             'order' => 1,
+            'profile_key' => 'child_name',
         ]);
 
         $choiceQuestion = OnboardingQuestion::query()->create([
@@ -69,6 +70,7 @@ class OnboardingWizardTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('onboarding')
                 ->has('steps', 1)
+                ->where('childNameQuestionId', $question->id)
                 ->where('steps.0.stepId', 1)
                 ->has('steps.0.questions', 2)
                 ->where('steps.0.questions.0.id', $question->id)
@@ -90,6 +92,7 @@ class OnboardingWizardTest extends TestCase
             'type' => OnboardingQuestionType::Text,
             'is_required' => true,
             'order' => 1,
+            'profile_key' => 'child_name',
         ]);
 
         $choiceQuestion = OnboardingQuestion::query()->create([
@@ -139,6 +142,107 @@ class OnboardingWizardTest extends TestCase
             'child_name' => 'Alex',
             'age' => 5,
         ]);
+    }
+
+    public function test_onboarding_store_persists_gender_from_profile_question(): void
+    {
+        $user = User::factory()->create([
+            'onboarded' => false,
+        ]);
+
+        $textQuestion = OnboardingQuestion::query()->create([
+            'step_id' => 0,
+            'question' => 'What is your child\'s name?',
+            'type' => OnboardingQuestionType::Text,
+            'is_required' => true,
+            'order' => 0,
+            'profile_key' => 'child_name',
+        ]);
+
+        $genderQuestion = OnboardingQuestion::query()->create([
+            'step_id' => 0,
+            'question' => 'Gender',
+            'type' => OnboardingQuestionType::SingleChoice,
+            'is_required' => true,
+            'order' => 1,
+            'profile_key' => 'gender',
+        ]);
+
+        $femaleChoice = $genderQuestion->choices()->create([
+            'label' => 'Female',
+            'value' => 'female',
+            'order' => 1,
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('onboarding.store'), [
+                'answers' => [
+                    [
+                        'question_id' => $textQuestion->id,
+                        'value' => 'Sara',
+                    ],
+                    [
+                        'question_id' => $genderQuestion->id,
+                        'choice_id' => $femaleChoice->id,
+                    ],
+                ],
+            ])
+            ->assertRedirect(route('dashboard'));
+
+        $this->assertDatabaseHas('user_profiles', [
+            'user_id' => $user->id,
+            'child_name' => 'Sara',
+            'gender' => 'female',
+        ]);
+    }
+
+    public function test_onboarding_page_returns_gender_question_for_welcome_screen(): void
+    {
+        $user = User::factory()->create([
+            'onboarded' => false,
+        ]);
+
+        OnboardingQuestion::query()->create([
+            'step_id' => 0,
+            'question' => 'What is your child\'s name?',
+            'type' => OnboardingQuestionType::Text,
+            'is_required' => true,
+            'order' => 0,
+            'profile_key' => 'child_name',
+        ]);
+
+        $genderQuestion = OnboardingQuestion::query()->create([
+            'step_id' => 0,
+            'question' => 'Gender',
+            'type' => OnboardingQuestionType::SingleChoice,
+            'is_required' => true,
+            'order' => 1,
+            'profile_key' => 'gender',
+        ]);
+
+        $maleChoice = $genderQuestion->choices()->create([
+            'label' => 'Male',
+            'value' => 'male',
+            'order' => 0,
+        ]);
+
+        $femaleChoice = $genderQuestion->choices()->create([
+            'label' => 'Female',
+            'value' => 'female',
+            'order' => 1,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('onboarding'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('onboarding')
+                ->where('genderQuestion.id', $genderQuestion->id)
+                ->where('genderQuestion.choices.0.id', $maleChoice->id)
+                ->where('genderQuestion.choices.0.value', 'male')
+                ->where('genderQuestion.choices.1.id', $femaleChoice->id)
+                ->where('genderQuestion.choices.1.value', 'female'),
+            );
     }
 
     public function test_onboarding_store_seeds_skill_scores_and_game_queue(): void
@@ -227,6 +331,7 @@ class OnboardingWizardTest extends TestCase
             'type' => OnboardingQuestionType::Text,
             'is_required' => true,
             'order' => 1,
+            'profile_key' => 'child_name',
         ]);
 
         $this->actingAs($user)
