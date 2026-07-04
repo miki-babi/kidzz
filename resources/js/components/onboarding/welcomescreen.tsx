@@ -49,9 +49,7 @@ export default function WelcomeScreen({
                 </div>
 
                 <p className="mb-6 text-lg leading-relaxed text-neutral-500 sm:mb-8 sm:text-xl dark:text-zinc-400">
-                    {trimmedName
-                        ? subtitleKey
-                        : t('onboarding_subtitle')}
+                    {subtitleKey}
                 </p>
 
                 <div className="mb-6 space-y-6 text-left">
