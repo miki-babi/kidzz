@@ -22,7 +22,7 @@ class OnboardingQuestionForm
                 TextInput::make('step_id')
                     ->required()
                     ->numeric()
-                    ->minValue(1),
+                    ->minValue(0),
                 Select::make('type')
                     ->options(collect(OnboardingQuestionType::cases())->mapWithKeys(
                         fn (OnboardingQuestionType $type): array => [$type->value => $type->label()],
@@ -39,6 +39,11 @@ class OnboardingQuestionForm
                     ->placeholder('Select an option...')
                     ->maxLength(255)
                     ->columnSpanFull(),
+                TextInput::make('profile_key')
+                    ->label('Profile field key')
+                    ->placeholder('child_name')
+                    ->maxLength(255)
+                    ->helperText('Maps answers to user profile fields. Use step_id 0 for hidden profile questions.'),
                 Select::make('default_choice_id')
                     ->label('Default choice')
                     ->options(function (?OnboardingQuestion $record): array {

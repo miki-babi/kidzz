@@ -18,6 +18,7 @@ export interface OnboardingQuestion {
     order: number;
     placeholder: string | null;
     defaultChoiceId: number | null;
+    profileKey: string | null;
     choices: OnboardingChoice[];
 }
 

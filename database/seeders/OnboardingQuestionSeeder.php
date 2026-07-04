@@ -16,10 +16,37 @@ class OnboardingQuestionSeeder extends Seeder
     {
         OnboardingQuestion::query()->delete();
 
+        $this->seedProfileQuestion();
         $this->seedSectionACommunication();
         $this->seedSectionBSensoryProcessing();
         $this->seedSectionCFineMotor();
         $this->seedSectionDCognitiveRoutines();
+    }
+
+    private function seedProfileQuestion(): void
+    {
+        OnboardingQuestion::query()->create([
+            'step_id' => 0,
+            'question' => 'What is your child\'s name?',
+            'type' => OnboardingQuestionType::Text,
+            'is_required' => true,
+            'order' => 0,
+            'profile_key' => 'child_name',
+        ]);
+
+        $genderQuestion = OnboardingQuestion::query()->create([
+            'step_id' => 0,
+            'question' => 'Gender',
+            'type' => OnboardingQuestionType::SingleChoice,
+            'is_required' => true,
+            'order' => 1,
+            'profile_key' => 'gender',
+        ]);
+
+        $genderQuestion->choices()->createMany([
+            ['label' => 'Male', 'value' => 'male', 'order' => 0],
+            ['label' => 'Female', 'value' => 'female', 'order' => 1],
+        ]);
     }
 
     private function seedSectionACommunication(): void

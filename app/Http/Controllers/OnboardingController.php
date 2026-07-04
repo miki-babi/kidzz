@@ -36,6 +36,7 @@ class OnboardingController extends Controller
         }
 
         $steps = OnboardingQuestion::query()
+            ->where('step_id', '>', 0)
             ->with(['choices' => fn ($query) => $query->orderBy('order')])
             ->orderBy('step_id')
             ->orderBy('order')
@@ -47,8 +48,25 @@ class OnboardingController extends Controller
             ])
             ->values();
 
+        $childNameQuestionId = OnboardingQuestion::query()
+            ->where('profile_key', 'child_name')
+            ->value('id');
+
+        $genderQuestion = OnboardingQuestion::query()
+            ->with(['choices' => fn ($query) => $query->orderBy('order')])
+            ->where('profile_key', 'gender')
+            ->first();
+
         return Inertia::render('onboarding', [
             'steps' => OnboardingStepResource::collection($steps)->resolve(),
+            'childNameQuestionId' => $childNameQuestionId,
+            'genderQuestion' => $genderQuestion === null ? null : [
+                'id' => $genderQuestion->id,
+                'choices' => $genderQuestion->choices->map(fn ($choice) => [
+                    'id' => $choice->id,
+                    'value' => $choice->value,
+                ])->values()->all(),
+            ],
         ]);
     }
 
@@ -157,6 +175,12 @@ class OnboardingController extends Controller
             return;
         }
 
+        if ($question->profile_key === 'child_name' && $value !== null) {
+            $profileData['child_name'] = $value;
+
+            return;
+        }
+
         if ($question->type === OnboardingQuestionType::Text && str_contains(strtolower($question->question), 'name')) {
             $profileData['child_name'] = $value;
 
@@ -173,25 +197,25 @@ class OnboardingController extends Controller
             return;
         }
 
-        if ($question->question === 'Age range') {
+        if ($question->profile_key === 'age' || $question->question === 'Age range') {
             $profileData['age'] = (int) $choice->value;
 
             return;
         }
 
-        if ($question->question === 'Gender (optional)') {
+        if ($question->profile_key === 'gender' || $question->question === 'Gender (optional)') {
             $profileData['gender'] = $choice->value;
 
             return;
         }
 
-        if (str_contains(strtolower($question->question), 'evaluated')) {
+        if ($question->profile_key === 'evaluated_status' || str_contains(strtolower($question->question), 'evaluated')) {
             $profileData['evaluated_status'] = $choice->label;
 
             return;
         }
 
-        if (str_contains(strtolower($question->question), 'communicate')) {
+        if ($question->profile_key === 'speech_level' || str_contains(strtolower($question->question), 'communicate')) {
             $profileData['speech_level'] = $choice->label;
         }
     }

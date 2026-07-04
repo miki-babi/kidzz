@@ -6,6 +6,11 @@ import StepScreen from '@/components/onboarding/step-screen';
 import WelcomeScreen from '@/components/onboarding/welcomescreen';
 import LanguageSwitcher from '@/components/languageSwitcher';
 import { Spinner } from '@/components/ui/spinner';
+import {
+    translateGenderAware,
+    type ChildGender,
+    type GenderQuestion,
+} from '@/lib/onboarding-gender';
 import { store } from '@/routes/onboarding';
 import type {
     OnboardingAnswers,
@@ -14,11 +19,19 @@ import type {
 
 interface OnboardingProps {
     steps: OnboardingStep[];
+    childNameQuestionId: number | null;
+    genderQuestion: GenderQuestion | null;
 }
 
-function buildSubmissionPayload(answers: OnboardingAnswers) {
-    return Object.entries(answers).map(([questionId, answer]) => {
-        const payload: {
+function buildSubmissionPayload(
+    answers: OnboardingAnswers,
+    childName: string,
+    childNameQuestionId: number | null,
+    childGender: ChildGender | null,
+    genderQuestion: GenderQuestion | null,
+) {
+    const payload = Object.entries(answers).map(([questionId, answer]) => {
+        const item: {
             question_id: number;
             choice_id?: number;
             choice_ids?: number[];
@@ -28,31 +41,84 @@ function buildSubmissionPayload(answers: OnboardingAnswers) {
         };
 
         if (answer.choiceId !== undefined) {
-            payload.choice_id = answer.choiceId;
+            item.choice_id = answer.choiceId;
         }
 
         if (answer.choiceIds !== undefined) {
-            payload.choice_ids = answer.choiceIds;
+            item.choice_ids = answer.choiceIds;
         }
 
         if (answer.value !== undefined) {
-            payload.value = answer.value;
+            item.value = answer.value;
         }
 
-        return payload;
+        return item;
     });
+
+    const trimmedName = childName.trim();
+
+    if (childNameQuestionId !== null && trimmedName !== '') {
+        const existingIndex = payload.findIndex(
+            (item) => item.question_id === childNameQuestionId,
+        );
+
+        if (existingIndex >= 0) {
+            payload[existingIndex].value = trimmedName;
+        } else {
+            payload.push({
+                question_id: childNameQuestionId,
+                value: trimmedName,
+            });
+        }
+    }
+
+    if (genderQuestion !== null && childGender !== null) {
+        const genderChoice = genderQuestion.choices.find(
+            (choice) => choice.value === childGender,
+        );
+
+        if (genderChoice !== undefined) {
+            const existingIndex = payload.findIndex(
+                (item) => item.question_id === genderQuestion.id,
+            );
+
+            if (existingIndex >= 0) {
+                payload[existingIndex].choice_id = genderChoice.id;
+            } else {
+                payload.push({
+                    question_id: genderQuestion.id,
+                    choice_id: genderChoice.id,
+                });
+            }
+        }
+    }
+
+    return payload;
 }
 
 const STEP_TRANSITION_MS = 600;
 
-export default function Onboarding({ steps }: OnboardingProps) {
+const STEP_INTRO_KEYS: Record<number, string> = {
+    1: 'onboarding_step_intro_1',
+    2: 'onboarding_step_intro_2',
+    3: 'onboarding_step_intro_3',
+    4: 'onboarding_step_intro_4',
+};
+
+export default function Onboarding({
+    steps,
+    childNameQuestionId,
+    genderQuestion,
+}: OnboardingProps) {
     const [currentScreen, setCurrentScreen] = useState(1);
+    const [childName, setChildName] = useState('');
+    const [childGender, setChildGender] = useState<ChildGender | null>(null);
     const [answers, setAnswers] = useState<OnboardingAnswers>({});
     const [processing, setProcessing] = useState(false);
     const [transitioning, setTransitioning] = useState(false);
     const transitionTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
     const mainRef = useRef<HTMLElement>(null);
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
 
     useEffect(() => {
         return () => {
@@ -75,6 +141,9 @@ export default function Onboarding({ steps }: OnboardingProps) {
     const progress = (currentScreen / totalScreens) * 100;
     const isStepScreen =
         currentScreen > 1 && currentScreen < totalScreens;
+    const currentStep = isStepScreen
+        ? sortedSteps[currentScreen - 2]
+        : undefined;
 
     const updateAnswer = (
         questionId: number,
@@ -86,8 +155,15 @@ export default function Onboarding({ steps }: OnboardingProps) {
         }));
     };
 
+    const canLeaveWelcome =
+        childName.trim() !== '' && childGender !== null;
+
     const nextScreen = () => {
         if (transitioning || currentScreen >= totalScreens) {
+            return;
+        }
+
+        if (currentScreen === 1 && !canLeaveWelcome) {
             return;
         }
 
@@ -109,18 +185,34 @@ export default function Onboarding({ steps }: OnboardingProps) {
         setProcessing(true);
 
         router.post(store.url(), {
-            answers: buildSubmissionPayload(answers),
+            answers: buildSubmissionPayload(
+                answers,
+                childName,
+                childNameQuestionId,
+                childGender,
+                genderQuestion,
+            ),
         });
     };
 
     const renderScreen = () => {
         if (currentScreen === 1) {
-            return <WelcomeScreen onNext={nextScreen} />;
+            return (
+                <WelcomeScreen
+                    childName={childName}
+                    childGender={childGender}
+                    onChildNameChange={setChildName}
+                    onChildGenderChange={setChildGender}
+                    onNext={nextScreen}
+                />
+            );
         }
 
         if (currentScreen === totalScreens) {
             return (
                 <CompleteScreen
+                    childName={childName}
+                    childGender={childGender}
                     onSubmit={handleSubmit}
                     processing={processing}
                 />
@@ -137,6 +229,7 @@ export default function Onboarding({ steps }: OnboardingProps) {
             <StepScreen
                 step={step}
                 answers={answers}
+                childName={childName}
                 onAnswerChange={updateAnswer}
                 onNext={nextScreen}
                 onPrev={prevScreen}
@@ -169,6 +262,21 @@ export default function Onboarding({ steps }: OnboardingProps) {
                                         style={{ width: `${progress}%` }}
                                     />
                                 </div>
+                                {currentStep &&
+                                    STEP_INTRO_KEYS[currentStep.stepId] &&
+                                    childName.trim() !== '' && (
+                                        <p className="mt-3 text-sm font-medium text-neutral-600 dark:text-zinc-400">
+                                            {translateGenderAware(
+                                                t,
+                                                STEP_INTRO_KEYS[
+                                                    currentStep!.stepId
+                                                ],
+                                                childGender,
+                                                i18n.language,
+                                                { name: childName.trim() },
+                                            )}
+                                        </p>
+                                    )}
                             </div>
                             <LanguageSwitcher variant="light" className="shrink-0" />
                         </div>

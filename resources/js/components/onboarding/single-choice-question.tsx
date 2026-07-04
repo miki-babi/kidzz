@@ -6,22 +6,26 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { personalizeOnboardingText } from '@/lib/personalize-onboarding-text';
 import type { OnboardingQuestion } from '@/types/onboarding';
 
 interface SingleChoiceQuestionProps {
     question: OnboardingQuestion;
     value?: number;
+    childName: string;
     onChange: (choiceId: number) => void;
 }
 
 export default function SingleChoiceQuestion({
     question,
     value,
+    childName,
     onChange,
 }: SingleChoiceQuestionProps) {
     const { t } = useTranslation();
     const placeholder =
         question.placeholder ?? t('onboarding_select_option');
+    const label = personalizeOnboardingText(question.question, childName);
 
     return (
         <div className="min-w-0 space-y-3">
@@ -29,7 +33,7 @@ export default function SingleChoiceQuestion({
                 htmlFor={`question-${question.id}`}
                 className="block font-bold break-words text-neutral-700 dark:text-zinc-300"
             >
-                {question.question}
+                {label}
             </label>
             <Select
                 value={value !== undefined ? String(value) : undefined}
