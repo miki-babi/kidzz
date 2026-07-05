@@ -1,4 +1,11 @@
-import { createContext, useContext, type ReactNode } from 'react';
+import {
+    createContext,
+    useContext,
+    useState,
+    type Dispatch,
+    type ReactNode,
+    type SetStateAction,
+} from 'react';
 
 export interface GamePlayData {
     id: number;
@@ -9,7 +16,17 @@ export interface GamePlayData {
     hint_used: boolean;
 }
 
+interface GameCompletionContextValue {
+    nextGameRoute: string | null;
+    queueResolved: boolean;
+    setNextGameRoute: Dispatch<SetStateAction<string | null>>;
+    setQueueResolved: Dispatch<SetStateAction<boolean>>;
+}
+
 const GamePlayContext = createContext<GamePlayData | null>(null);
+const GameCompletionContext = createContext<GameCompletionContextValue | null>(
+    null,
+);
 
 export function GamePlayProvider({
     game,
@@ -18,9 +35,21 @@ export function GamePlayProvider({
     game: GamePlayData;
     children: ReactNode;
 }) {
+    const [nextGameRoute, setNextGameRoute] = useState<string | null>(null);
+    const [queueResolved, setQueueResolved] = useState(false);
+
     return (
         <GamePlayContext.Provider value={game}>
-            {children}
+            <GameCompletionContext.Provider
+                value={{
+                    nextGameRoute,
+                    queueResolved,
+                    setNextGameRoute,
+                    setQueueResolved,
+                }}
+            >
+                {children}
+            </GameCompletionContext.Provider>
         </GamePlayContext.Provider>
     );
 }
@@ -37,4 +66,16 @@ export function useGamePlay(): GamePlayData {
 
 export function useOptionalGamePlay(): GamePlayData | null {
     return useContext(GamePlayContext);
+}
+
+export function useGameCompletionState(): GameCompletionContextValue {
+    const context = useContext(GameCompletionContext);
+
+    if (context === null) {
+        throw new Error(
+            'useGameCompletionState must be used within GamePlayProvider',
+        );
+    }
+
+    return context;
 }

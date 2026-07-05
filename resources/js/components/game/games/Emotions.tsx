@@ -1,14 +1,13 @@
-import { router } from '@inertiajs/react';
 import { useState, useEffect, useCallback } from 'react';
 import { useGamePlay } from '@/components/game/game-play-context';
 import { GameShell } from '@/components/game/GameShell';
 import type { CheckResult } from '@/components/game/GameShell';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
+import { useGameCompletion } from '@/hooks/use-game-completion';
 import { useGameHint } from '@/hooks/use-game-hint';
 import { playPop, playSuccess, playWrong, speak } from '@/lib/feedback';
 import { markLastFailedGame, clearLastFailedGame } from '@/lib/game-session';
-import { elapsedGameSeconds, useGameStartTime } from '@/lib/game-timing';
-import { completeGame } from '@/lib/store';
+import { useGameStartTime } from '@/lib/game-timing';
 
 const FACES = [
     { key: 'happy', emoji: '🙂', name: 'happy' },
@@ -38,6 +37,13 @@ export function Emotions() {
     const [shake, setShake] = useState<string | null>(null);
     const [won, setWon] = useState(false);
     const startTime = useGameStartTime();
+    const complete = useGameCompletion(
+        'emotions',
+        'social',
+        hintCount,
+        retryCount,
+        startTime,
+    );
     const target = ROUNDS[round];
     const targetIndex = FACES.findIndex((face) => face.key === target);
 
@@ -75,14 +81,7 @@ export function Emotions() {
 
     const handleNext = useCallback(() => {
         if (round + 1 >= ROUNDS.length) {
-            const duration = elapsedGameSeconds(startTime.current);
-            completeGame('emotions', 'social', 100);
-            router.post('/games/emotions/result', {
-                score: 100,
-                duration,
-                hint_count: hintCount,
-                retry_count: retryCount,
-            });
+            complete(100);
             clearLastFailedGame();
             setTimeout(() => setWon(true), 400);
         } else {

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { dashboard, login } from '@/routes';
 import { register } from '@/routes';
-import LanguageSwitcher from './languageSwitcher';
+import LanguageSwitcher from './language-switcher';
 
 export default function LandingHeader() {
     const { auth } = usePage().props;

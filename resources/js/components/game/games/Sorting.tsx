@@ -1,12 +1,11 @@
-import { router } from '@inertiajs/react';
 import { useState, useEffect } from 'react';
 import { GameShell } from '@/components/game/GameShell';
 import type { CheckResult } from '@/components/game/GameShell';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
+import { useGameCompletion } from '@/hooks/use-game-completion';
 import { useGameHint } from '@/hooks/use-game-hint';
 import { playPop, playSuccess, playWrong, speak } from '@/lib/feedback';
-import { elapsedGameSeconds, useGameStartTime } from '@/lib/game-timing';
-import { completeGame } from '@/lib/store';
+import { useGameStartTime } from '@/lib/game-timing';
 
 interface Item {
     key: string;
@@ -42,6 +41,13 @@ export function Sorting() {
     const [checkResult] = useState<CheckResult>('idle');
     const [won, setWon] = useState(false);
     const startTime = useGameStartTime();
+    const complete = useGameCompletion(
+        'sorting',
+        'sorting',
+        hintCount,
+        retryCount,
+        startTime,
+    );
 
     useEffect(() => {
         speak('Put the food in the right basket');
@@ -62,14 +68,7 @@ export function Sorting() {
             setSelected(null);
 
             if (next.length >= ITEMS.length) {
-                const duration = elapsedGameSeconds(startTime.current);
-                completeGame('sorting', 'sorting', 100);
-                router.post('/games/sorting/result', {
-                    score: 100,
-                    duration,
-                    hint_count: hintCount,
-                    retry_count: retryCount,
-                });
+                complete(100);
                 setTimeout(() => setWon(true), 500);
             }
         } else {

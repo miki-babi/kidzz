@@ -1,14 +1,13 @@
-import { router } from '@inertiajs/react';
 import { useState, useEffect, useCallback } from 'react';
 import { useGamePlay } from '@/components/game/game-play-context';
 import { GameShell } from '@/components/game/GameShell';
 import type { CheckResult } from '@/components/game/GameShell';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
+import { useGameCompletion } from '@/hooks/use-game-completion';
 import { useGameHint } from '@/hooks/use-game-hint';
 import { playPop, playSuccess, playWrong, speak } from '@/lib/feedback';
 import { clearLastFailedGame, markLastFailedGame } from '@/lib/game-session';
-import { elapsedGameSeconds, useGameStartTime } from '@/lib/game-timing';
-import { completeGame } from '@/lib/store';
+import { useGameStartTime } from '@/lib/game-timing';
 
 interface Round {
     weather: string;
@@ -59,6 +58,13 @@ export function Dressing() {
     const [shake, setShake] = useState<string | null>(null);
     const [won, setWon] = useState(false);
     const startTime = useGameStartTime();
+    const complete = useGameCompletion(
+        'dressing',
+        'dressing',
+        hintCount,
+        retryCount,
+        startTime,
+    );
     const r = ROUNDS[round];
     const answerIndex = r.choices.findIndex((choice) => choice.key === r.answer);
 
@@ -96,14 +102,7 @@ export function Dressing() {
 
     const handleNext = useCallback(() => {
         if (round + 1 >= ROUNDS.length) {
-            const duration = elapsedGameSeconds(startTime.current);
-            completeGame('dressing', 'dressing', 100);
-            router.post('/games/dressing/result', {
-                score: 100,
-                duration,
-                hint_count: hintCount,
-                retry_count: retryCount,
-            });
+            complete(100);
             clearLastFailedGame();
             setTimeout(() => setWon(true), 400);
         } else {

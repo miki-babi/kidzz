@@ -22,33 +22,65 @@ class UserGameQueueService
      */
     public function generateQueue(User $user, Collection $games): void
     {
-        $pendingCount = UserGameQueue::query()
+        $queueEntries = UserGameQueue::query()
             ->where('user_id', $user->id)
-            ->where('status', GameQueueStatus::Pending)
+            ->get()
+            ->keyBy('game_id');
+
+        $pendingCount = $queueEntries
+            ->filter(fn (UserGameQueue $entry): bool => $entry->status === GameQueueStatus::Pending)
             ->count();
 
         if ($pendingCount >= self::QUEUE_SIZE) {
             return;
         }
 
-        $excludeGameIds = $this->excludedGameIds($user);
+        $allQueuedGameIds = $queueEntries
+            ->keys()
+            ->map(fn (int|string $gameId): int => (int) $gameId)
+            ->all();
+        $pendingGameIds = $queueEntries
+            ->filter(fn (UserGameQueue $entry): bool => $entry->status === GameQueueStatus::Pending)
+            ->keys()
+            ->map(fn (int|string $gameId): int => (int) $gameId)
+            ->all();
         $userScores = $this->skillScoreService->scoresBySkillId($user);
-
-        $rankedGames = $this->recommendationEngine->rankGames(
-            $user,
-            $games,
-            $userScores,
-            $excludeGameIds,
-        );
-
         $slotsToFill = self::QUEUE_SIZE - $pendingCount;
         $nextPosition = (int) UserGameQueue::query()
             ->where('user_id', $user->id)
             ->where('status', GameQueueStatus::Pending)
             ->max('position');
 
+        $rankedGames = $this->recommendationEngine->rankGames(
+            $user,
+            $games,
+            $userScores,
+            $allQueuedGameIds,
+        );
+
+        if ($rankedGames->isEmpty()) {
+            $rankedGames = $this->recommendationEngine->rankGames(
+                $user,
+                $games,
+                $userScores,
+                $pendingGameIds,
+            );
+        }
+
         foreach ($rankedGames->take($slotsToFill) as $game) {
             $nextPosition++;
+
+            $existingEntry = $queueEntries->get($game->id);
+
+            if ($existingEntry instanceof UserGameQueue) {
+                $existingEntry->update([
+                    'position' => $nextPosition,
+                    'status' => GameQueueStatus::Pending,
+                    'completed_at' => null,
+                ]);
+
+                continue;
+            }
 
             UserGameQueue::query()->create([
                 'user_id' => $user->id,
@@ -56,8 +88,6 @@ class UserGameQueueService
                 'position' => $nextPosition,
                 'status' => GameQueueStatus::Pending,
             ]);
-
-            $excludeGameIds[] = $game->id;
         }
     }
 
@@ -88,14 +118,8 @@ class UserGameQueueService
             ->filter();
     }
 
-    /**
-     * @return list<int>
-     */
-    private function excludedGameIds(User $user): array
+    public function firstPendingGame(User $user): ?Game
     {
-        return UserGameQueue::query()
-            ->where('user_id', $user->id)
-            ->pluck('game_id')
-            ->all();
+        return $this->pendingGames($user)->first();
     }
 }

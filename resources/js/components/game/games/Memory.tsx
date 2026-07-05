@@ -1,12 +1,11 @@
-import { router } from '@inertiajs/react';
 import { useState, useEffect } from 'react';
 import { GameShell } from '@/components/game/GameShell';
 import type { CheckResult } from '@/components/game/GameShell';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
+import { useGameCompletion } from '@/hooks/use-game-completion';
 import { useGameHint } from '@/hooks/use-game-hint';
 import { playPop, playSuccess, playWrong, speak } from '@/lib/feedback';
-import { elapsedGameSeconds, useGameStartTime } from '@/lib/game-timing';
-import { completeGame } from '@/lib/store';
+import { useGameStartTime } from '@/lib/game-timing';
 
 const FACES = ['🐶', '🐱', '🐵'];
 const DEFAULT_HINT = 'Flip two cards and remember where matching faces are.';
@@ -40,6 +39,13 @@ export function Memory() {
     const [checkResult] = useState<CheckResult>('idle');
     const [won, setWon] = useState(false);
     const startTime = useGameStartTime();
+    const complete = useGameCompletion(
+        'memory',
+        'memory',
+        hintCount,
+        retryCount,
+        startTime,
+    );
 
     useEffect(() => {
         speak('Find the matching pairs');
@@ -65,14 +71,7 @@ export function Memory() {
                 setFlipped([]);
 
                 if (nd.length >= FACES.length) {
-                    const duration = elapsedGameSeconds(startTime.current);
-                    completeGame('memory', 'memory', 100);
-                    router.post('/games/memory/result', {
-                        score: 100,
-                        duration,
-                        hint_count: hintCount,
-                        retry_count: retryCount,
-                    });
+                    complete(100);
                     setTimeout(() => setWon(true), 500);
                 }
             } else {

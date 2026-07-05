@@ -33,8 +33,14 @@ class GameController extends Controller
                 ->where('is_active', true)
                 ->exists();
 
-        $recommendedCategory = 'Recommended';
         $catalog = $this->gameCatalogPayload($games, $hasActiveAccount, $user);
+        $recommendedCategory = collect($catalog['recommended_game_ids'])
+            ->map(fn (int $id): ?string => $games->firstWhere('id', $id)?->category)
+            ->filter()
+            ->countBy()
+            ->sortDesc()
+            ->keys()
+            ->first() ?? 'Recommended';
 
         Log::info('Games page loaded.', [
             'user_id' => $user?->id,
@@ -202,6 +208,10 @@ class GameController extends Controller
 
             $this->userGameQueueService->generateQueue($user, $games);
         });
+
+        $nextGame = $this->userGameQueueService->firstPendingGame($user);
+
+        Inertia::flash('next_game_route', $nextGame?->routePath);
 
         return Inertia::back();
     }

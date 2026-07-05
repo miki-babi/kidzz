@@ -1,17 +1,18 @@
-import { router } from '@inertiajs/react';
 import { useState, useEffect, useRef } from 'react';
+import { useGamePlay } from '@/components/game/game-play-context';
 import { GameShell } from '@/components/game/GameShell';
 import type { CheckResult } from '@/components/game/GameShell';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
+import { useGameCompletion } from '@/hooks/use-game-completion';
 import { useGameHint } from '@/hooks/use-game-hint';
 import { playPop, speak } from '@/lib/feedback';
-import { elapsedGameSeconds, useGameStartTime } from '@/lib/game-timing';
-import { completeGame } from '@/lib/store';
+import { useGameStartTime } from '@/lib/game-timing';
 
 const TARGET = 5;
 const DEFAULT_HINT = 'Keep tapping the moving star until all stars are filled.';
 
 export function TapStar() {
+    useGamePlay();
     const { hintText, hintVisible, openHint, closeHint, hintCount, retryCount } =
         useGameHint(DEFAULT_HINT);
     const [count, setCount] = useState(0);
@@ -19,6 +20,13 @@ export function TapStar() {
     const [checkResult] = useState<CheckResult>('idle');
     const [won, setWon] = useState(false);
     const startTime = useGameStartTime();
+    const complete = useGameCompletion(
+        'tap-star',
+        'attention',
+        hintCount,
+        retryCount,
+        startTime,
+    );
     const sparkRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -44,14 +52,7 @@ export function TapStar() {
         setPos({ x: 15 + Math.random() * 70, y: 15 + Math.random() * 70 });
 
         if (next >= TARGET) {
-            const duration = elapsedGameSeconds(startTime.current);
-            completeGame('tap-star', 'attention', 100);
-            router.post('/games/tap-star/result', {
-                score: 100,
-                duration,
-                hint_count: hintCount,
-                retry_count: retryCount,
-            });
+            complete(100);
             setWon(true);
         }
     }
