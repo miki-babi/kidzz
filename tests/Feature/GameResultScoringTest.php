@@ -67,11 +67,13 @@ class GameResultScoringTest extends TestCase
         ]);
 
         $this->actingAs($user)
+            ->from(route('games.show', $playedGame))
             ->post(route('games.result.store', $playedGame), [
                 'score' => 80,
                 'duration' => 120,
             ])
-            ->assertRedirect();
+            ->assertRedirect(route('games.show', $playedGame))
+            ->assertInertiaFlash('next_game_route', 'memory-cards');
 
         $this->assertDatabaseHas('scores', [
             'user_id' => $user->id,
@@ -112,6 +114,57 @@ class GameResultScoringTest extends TestCase
             'score_before' => 50,
             'score_after' => 58,
             'delta' => 8,
+        ]);
+    }
+
+    public function test_game_result_refills_queue_when_all_games_were_already_seen(): void
+    {
+        $user = User::factory()->create(['onboarded' => true]);
+        $skill = Skill::query()->create([
+            'name' => 'Attention',
+            'slug' => 'attention',
+            'category' => 'Cognitive',
+            'is_active' => true,
+        ]);
+
+        Score::query()->create([
+            'user_id' => $user->id,
+            'skill_id' => $skill->id,
+            'score' => 50,
+        ]);
+
+        $game = Game::query()->create([
+            'name' => 'Tap Star',
+            'routePath' => 'tap-star',
+            'status' => GameStatus::Active,
+            'target_skills' => [
+                ['skill_id' => $skill->id, 'score_range' => '40-70'],
+            ],
+            'skill_awards' => [
+                ['skill_id' => $skill->id, 'award' => 5],
+            ],
+        ]);
+
+        UserGameQueue::query()->create([
+            'user_id' => $user->id,
+            'game_id' => $game->id,
+            'position' => 1,
+            'status' => GameQueueStatus::Pending,
+        ]);
+
+        $this->actingAs($user)
+            ->from(route('games.show', $game))
+            ->post(route('games.result.store', $game), [
+                'score' => 100,
+                'duration' => 45,
+            ])
+            ->assertRedirect(route('games.show', $game))
+            ->assertInertiaFlash('next_game_route', 'tap-star');
+
+        $this->assertDatabaseHas('user_game_queues', [
+            'user_id' => $user->id,
+            'game_id' => $game->id,
+            'status' => GameQueueStatus::Pending->value,
         ]);
     }
 

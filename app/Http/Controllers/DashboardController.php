@@ -23,8 +23,14 @@ class DashboardController extends Controller
                 ->exists();
 
         // Align with Games page configuration
-        $recommendedCategory = 'Recommended';
         $catalog = $this->gameCatalogPayload($games, $hasActiveAccount, $user);
+        $recommendedCategory = collect($catalog['recommended_game_ids'])
+            ->map(fn (int $id): ?string => $games->firstWhere('id', $id)?->category)
+            ->filter()
+            ->countBy()
+            ->sortDesc()
+            ->keys()
+            ->first() ?? 'Recommended';
 
         Log::info('Dashboard loaded with unified catalog.', [
             'user_id' => $user?->id,

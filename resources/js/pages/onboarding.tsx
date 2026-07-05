@@ -3,8 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import CompleteScreen from '@/components/onboarding/complete-screen';
 import StepScreen from '@/components/onboarding/step-screen';
-import WelcomeScreen from '@/components/onboarding/welcomescreen';
-import LanguageSwitcher from '@/components/languageSwitcher';
+import WelcomeScreen from '@/components/onboarding/welcome-screen';
+import LanguageSwitcher from '@/components/language-switcher';
 import { Spinner } from '@/components/ui/spinner';
 import {
     translateGenderAware,
@@ -293,14 +293,10 @@ export default function Onboarding({
                             : 'items-center justify-center py-4'
                     }`}
                 >
-                    <div
-                        className={`w-full max-w-2xl min-w-0 ${
-                            isStepScreen ? '' : 'mx-auto'
-                        }`}
-                    >
+                    <div className="mx-auto w-full max-w-2xl min-w-0">
                         {transitioning ? (
                             <div
-                                className="flex w-full flex-col items-center justify-center gap-4 rounded-3xl border border-neutral-100 bg-white p-10 shadow-xl sm:rounded-[40px] dark:border-zinc-800 dark:bg-zinc-900"
+                                className="flex w-full flex-col items-center justify-center gap-4 py-10"
                                 role="status"
                                 aria-live="polite"
                             >

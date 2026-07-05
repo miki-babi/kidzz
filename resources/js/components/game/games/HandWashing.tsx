@@ -1,12 +1,11 @@
-import { router } from '@inertiajs/react';
 import { useState, useEffect } from 'react';
 import { GameShell } from '@/components/game/GameShell';
 import type { CheckResult } from '@/components/game/GameShell';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
+import { useGameCompletion } from '@/hooks/use-game-completion';
 import { useGameHint } from '@/hooks/use-game-hint';
 import { playPop, playSuccess, speak } from '@/lib/feedback';
-import { elapsedGameSeconds, useGameStartTime } from '@/lib/game-timing';
-import { completeGame } from '@/lib/store';
+import { useGameStartTime } from '@/lib/game-timing';
 
 interface Scene {
     voice: string;
@@ -31,6 +30,13 @@ export function HandWashing() {
     const [checkResult] = useState<CheckResult>('idle');
     const [won, setWon] = useState(false);
     const startTime = useGameStartTime();
+    const complete = useGameCompletion(
+        'handwashing',
+        'hygiene',
+        hintCount,
+        retryCount,
+        startTime,
+    );
     const scene = SCENES[step];
 
     useEffect(() => {
@@ -43,14 +49,7 @@ export function HandWashing() {
         playSuccess();
 
         if (step + 1 >= SCENES.length) {
-            const duration = elapsedGameSeconds(startTime.current);
-            completeGame('handwashing', 'hygiene', 100);
-            router.post('/games/handwashing/result', {
-                score: 100,
-                duration,
-                hint_count: hintCount,
-                retry_count: retryCount,
-            });
+            complete(100);
             setTimeout(() => setWon(true), 500);
         } else {
             setTimeout(() => setStep(step + 1), 400);

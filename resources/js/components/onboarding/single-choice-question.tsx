@@ -41,7 +41,7 @@ export default function SingleChoiceQuestion({
             >
                 <SelectTrigger
                     id={`question-${question.id}`}
-                    className="h-12 w-full min-w-0 rounded-2xl border-2 border-neutral-200 bg-white px-4 text-left text-base font-bold text-neutral-900 shadow-none focus-visible:border-red-600 focus-visible:ring-red-600/20 data-[placeholder]:text-neutral-400 data-[size=default]:h-12 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus-visible:border-red-500 dark:data-[placeholder]:text-zinc-500 [&_[data-slot=select-value]]:line-clamp-1 [&_[data-slot=select-value]]:min-w-0 [&_[data-slot=select-value]]:flex-1 [&_[data-slot=select-value]]:truncate"
+                    className="h-auto min-h-12 w-full min-w-0 items-start rounded-2xl border-2 border-neutral-200 bg-white px-4 py-3 text-left text-base leading-snug font-bold whitespace-normal text-neutral-900 shadow-none focus-visible:border-red-600 focus-visible:ring-2 focus-visible:ring-red-600/20 focus-visible:ring-offset-0 data-[size=default]:h-auto data-[size=sm]:h-auto data-[placeholder]:text-neutral-400 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus-visible:border-red-500 dark:data-[placeholder]:text-zinc-500 [&_[data-slot=select-value]]:line-clamp-none [&_[data-slot=select-value]]:min-w-0 [&_[data-slot=select-value]]:flex-1 [&_[data-slot=select-value]]:items-start [&_[data-slot=select-value]]:whitespace-normal [&_[data-slot=select-value]]:break-words [&_[data-slot=select-value]]:text-left [&_svg]:mt-1"
                 >
                     <SelectValue placeholder={placeholder} />
                 </SelectTrigger>
@@ -50,7 +50,7 @@ export default function SingleChoiceQuestion({
                         <SelectItem
                             key={choice.id}
                             value={String(choice.id)}
-                            className="py-3 text-base font-bold"
+                            className="py-3 text-base leading-snug font-bold whitespace-normal break-words"
                         >
                             {choice.label}
                         </SelectItem>

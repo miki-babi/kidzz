@@ -78,6 +78,11 @@
     --color-duo-bg: #fafafa;
     --color-duo-text: #3c3c3c;
     --color-duo-textlight: #777777;
+    --color-duo-shadow: #c4c4c4;
+    --color-duo-surface: #f7f7f8;
+    --color-duo-yellowlight: #fff3c7;
+    --color-duo-greenlight: #f6fff0;
+    --color-duo-redlight: #fff5f5;
 }
 
 :root {

@@ -1,9 +1,10 @@
 import { Head, router } from '@inertiajs/react';
 import { CreditCard, ShieldCheck, Sparkles } from 'lucide-react';
 import type { FormEvent } from 'react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Footer from '@/components/footer';
 import LandingHeader from '@/components/landing-header';
+import { store as payStore } from '@/routes/pay';
 
 interface Props {
     game?: {
@@ -15,7 +16,7 @@ interface Props {
     price: number;
 }
 
-export default function DemoPayment({ game, price }: Props) {
+export default function DemoPayment({ price }: Props) {
     const [form, setForm] = useState({
         cardholder_name: '',
         email: '',
@@ -25,44 +26,13 @@ export default function DemoPayment({ game, price }: Props) {
     });
     const [submitting, setSubmitting] = useState(false);
 
-    useEffect(() => {
-        console.log('[DemoPayment] page loaded', {
-            game,
-            price,
-        });
-    }, [game, price]);
-
     const submit = (event: FormEvent<HTMLFormElement>): void => {
         event.preventDefault();
-        console.log('[DemoPayment] submit clicked');
-        console.log('[DemoPayment] submit payload snapshot', {
-            route: '/pay',
-            hasGameContext: Boolean(game),
-            form,
-        });
         setSubmitting(true);
 
-        router.post('/pay', form, {
+        router.post(payStore.url(), form, {
             preserveScroll: true,
-            onStart: () => {
-                console.log('[DemoPayment] inertia post started', {
-                    route: '/pay',
-                });
-            },
-            onSuccess: () => {
-                console.log(
-                    '[DemoPayment] inertia post success, redirect expected',
-                    { route: '/pay' },
-                );
-            },
-            onError: (errors) => {
-                console.log(
-                    '[DemoPayment] inertia post validation error',
-                    errors,
-                );
-            },
             onFinish: () => {
-                console.log('[DemoPayment] inertia post finished');
                 setSubmitting(false);
             },
         });
@@ -71,7 +41,7 @@ export default function DemoPayment({ game, price }: Props) {
     return (
         <>
             <Head title="Payment" />
-            <div className="min-h-screen bg-[#FAFAFA] text-[#1b1b18] antialiased dark:bg-[#09090b] dark:text-[#f4f4f5]">
+            <div className="min-h-screen bg-duo-bg text-neutral-900 antialiased dark:bg-zinc-950 dark:text-zinc-100">
                 <LandingHeader />
 
                 <main className="mx-auto max-w-4xl px-6 py-12 lg:px-8">
@@ -86,9 +56,8 @@ export default function DemoPayment({ game, price }: Props) {
                                 games
                             </h1>
                             <p className="max-w-2xl text-sm leading-relaxed text-white/85">
-                                This is a demo payment page for demo purposes.
-                                Filling out the form and submitting it will mark
-                                the account as paid and unlock every game.
+                                This is a demo payment page. Submitting the form
+                                marks the account as paid and unlocks every game.
                             </p>
                         </div>
 
@@ -204,8 +173,8 @@ export default function DemoPayment({ game, price }: Props) {
                                             Unlock status
                                         </p>
                                         <p className="text-xs text-neutral-500">
-                                            Submission marks the whole account
-                                            as premium.
+                                            Submission marks the whole account as
+                                            premium.
                                         </p>
                                     </div>
                                 </div>
@@ -214,15 +183,6 @@ export default function DemoPayment({ game, price }: Props) {
                             <button
                                 type="submit"
                                 disabled={submitting}
-                                onClick={() => {
-                                    console.log(
-                                        '[DemoPayment] pay button clicked',
-                                        {
-                                            game,
-                                            form,
-                                        },
-                                    );
-                                }}
                                 className="inline-flex items-center justify-center rounded-full bg-red-600 px-6 py-3 text-sm font-black text-white shadow-lg shadow-red-500/20 transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-70"
                             >
                                 {submitting

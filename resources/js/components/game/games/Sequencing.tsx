@@ -1,15 +1,15 @@
-import { router } from '@inertiajs/react';
 import { useState, useEffect, useCallback } from 'react';
 import type { CSSProperties } from 'react';
 import { useGamePlay } from '@/components/game/game-play-context';
 import { GameShell } from '@/components/game/GameShell';
 import type { CheckResult } from '@/components/game/GameShell';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
+import { useGameCompletion } from '@/hooks/use-game-completion';
 import { useGameHint } from '@/hooks/use-game-hint';
 import { playPop, playSuccess, playWrong, speak } from '@/lib/feedback';
 import { clearLastFailedGame, markLastFailedGame } from '@/lib/game-session';
-import { elapsedGameSeconds, useGameStartTime } from '@/lib/game-timing';
-import { completeGame } from '@/lib/store';
+import { useGameStartTime } from '@/lib/game-timing';
+import { shuffle } from '@/lib/shuffle';
 
 /* ─────────────────────────────────────────────
    Duolingo-style Sequential Ordering
@@ -32,10 +32,6 @@ const STEPS: Step[] = [
     { key: 'brush', emoji: '😬', label: 'Brush Teeth' },
     { key: 'rinse', emoji: '🚿', label: 'Rinse' },
 ];
-
-function shuffle<T>(a: T[]): T[] {
-    return [...a].sort(() => Math.random() - 0.5);
-}
 
 const DEFAULT_HINT = 'Tap the same cards in order from 1 to 4.';
 const HINT_CARD_HEIGHT = 80;
@@ -63,6 +59,13 @@ export function Sequencing() {
     const [won, setWon] = useState(false);
     const [hintReplayKey, setHintReplayKey] = useState(0);
     const startTime = useGameStartTime();
+    const complete = useGameCompletion(
+        'sequencing',
+        'sequencing',
+        hintCount,
+        retryCount,
+        startTime,
+    );
 
     useEffect(() => {
         speak('Put the steps in the right order');
@@ -101,14 +104,7 @@ export function Sequencing() {
         if (allCorrect) {
             playSuccess();
             setCheckResult('correct');
-            const duration = elapsedGameSeconds(startTime.current);
-            completeGame('sequencing', 'sequencing', 100);
-            router.post('/games/sequencing/result', {
-                score: 100,
-                duration,
-                hint_count: hintCount,
-                retry_count: retryCount,
-            });
+            complete(100);
             clearLastFailedGame();
             setTimeout(() => setWon(true), 500);
         } else {
@@ -116,7 +112,7 @@ export function Sequencing() {
             setCheckResult('incorrect');
             markLastFailedGame(game.routePath, game.name);
         }
-    }, [hintCount, retryCount, order, startTime, game.routePath, game.name]);
+    }, [complete, order, game.routePath, game.name]);
 
     const handleRetry = useCallback(() => {
         setOrder([]);

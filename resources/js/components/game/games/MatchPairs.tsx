@@ -1,14 +1,14 @@
-import { router } from '@inertiajs/react';
 import { useState, useEffect, useCallback } from 'react';
 import { useGamePlay } from '@/components/game/game-play-context';
 import { GameShell } from '@/components/game/GameShell';
 import type { CheckResult } from '@/components/game/GameShell';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
+import { useGameCompletion } from '@/hooks/use-game-completion';
 import { useGameHint } from '@/hooks/use-game-hint';
 import { playPop, playSuccess, playWrong, speak } from '@/lib/feedback';
 import { clearLastFailedGame, markLastFailedGame } from '@/lib/game-session';
-import { elapsedGameSeconds, useGameStartTime } from '@/lib/game-timing';
-import { completeGame } from '@/lib/store';
+import { useGameStartTime } from '@/lib/game-timing';
+import { shuffle } from '@/lib/shuffle';
 import type { SkillId } from '@/lib/worlds';
 
 interface MatchItem {
@@ -24,10 +24,6 @@ interface MatchPairsProps {
     title: string;
     instruction: string;
     items: MatchItem[];
-}
-
-function shuffle<T>(arr: T[]): T[] {
-    return [...arr].sort(() => Math.random() - 0.5);
 }
 
 export function MatchPairs({
@@ -54,6 +50,13 @@ export function MatchPairs({
     const [wrong, setWrong] = useState<string | null>(null);
     const [won, setWon] = useState(false);
     const startTime = useGameStartTime();
+    const complete = useGameCompletion(
+        gameId,
+        skill,
+        hintCount,
+        retryCount,
+        startTime,
+    );
     const demoItem = items[0];
 
     useEffect(() => {
@@ -103,14 +106,7 @@ export function MatchPairs({
                 setSelected(null);
 
                 if (next.length >= items.length) {
-                    const duration = elapsedGameSeconds(startTime.current);
-                    completeGame(gameId, skill, 100);
-                    router.post(`/games/${gameId}/result`, {
-                        score: 100,
-                        duration,
-                        hint_count: hintCount,
-                        retry_count: retryCount,
-                    });
+                    complete(100);
                     clearLastFailedGame();
                     setTimeout(() => setWon(true), 500);
                 }

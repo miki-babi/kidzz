@@ -1,12 +1,11 @@
-import { router } from '@inertiajs/react';
 import { useState, useEffect } from 'react';
 import { GameShell } from '@/components/game/GameShell';
 import type { CheckResult } from '@/components/game/GameShell';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
+import { useGameCompletion } from '@/hooks/use-game-completion';
 import { useGameHint } from '@/hooks/use-game-hint';
 import { playPop, playSuccess, playWrong, speak } from '@/lib/feedback';
-import { elapsedGameSeconds, useGameStartTime } from '@/lib/game-timing';
-import { completeGame } from '@/lib/store';
+import { useGameStartTime } from '@/lib/game-timing';
 
 const CHOICES = [
     { key: 'water', emoji: '💧', correct: true },
@@ -31,6 +30,13 @@ export function CauseEffect() {
     const [checkResult] = useState<CheckResult>('idle');
     const [won, setWon] = useState(false);
     const startTime = useGameStartTime();
+    const complete = useGameCompletion(
+        'cause-effect',
+        'cause-effect',
+        hintCount,
+        retryCount,
+        startTime,
+    );
 
     useEffect(() => {
         speak('The plant is sad. What does it need?');
@@ -42,14 +48,7 @@ export function CauseEffect() {
             resetMissStreak();
             setPlant('🌱');
             setTimeout(() => setPlant('🌻'), 500);
-            const duration = elapsedGameSeconds(startTime.current);
-            completeGame('cause-effect', 'cause-effect', 100);
-            router.post('/games/cause-effect/result', {
-                score: 100,
-                duration,
-                hint_count: hintCount,
-                retry_count: retryCount,
-            });
+            complete(100);
             setTimeout(() => setWon(true), 1100);
         } else {
             playWrong();
