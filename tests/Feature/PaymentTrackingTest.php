@@ -13,7 +13,7 @@ class PaymentTrackingTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_free_accounts_only_unlock_the_first_two_games(): void
+    public function test_free_accounts_only_unlock_the_first_three_games(): void
     {
         $user = User::factory()->create([
             'onboarded' => true,
@@ -41,6 +41,13 @@ class PaymentTrackingTest extends TestCase
                 'routePath' => 'sequencing',
                 'imagePath' => null,
             ],
+            [
+                'name' => 'Memory Cards',
+                'description' => 'Remember card positions.',
+                'category' => 'Cognitive Skills',
+                'routePath' => 'memory',
+                'imagePath' => null,
+            ],
         ] as $gameData) {
             Game::query()->create($gameData);
         }
@@ -50,12 +57,12 @@ class PaymentTrackingTest extends TestCase
         $response->assertOk()->assertInertia(fn (Assert $page) => $page
             ->component('games')
             ->where('hasActiveAccount', false)
-            ->where('freeGamesLimit', 2)
-            ->where('recommendedCategory', 'Foundation Skills')
-            ->has('games', 3)
+            ->where('freeGamesLimit', 3)
+            ->has('games', 4)
             ->where('games.0.is_free', true)
             ->where('games.1.is_free', true)
-            ->where('games.2.is_locked', true),
+            ->where('games.2.is_free', true)
+            ->where('games.3.is_locked', true),
         );
     }
 

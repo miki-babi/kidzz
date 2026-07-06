@@ -16,7 +16,7 @@ abstract class Controller
      * @param  Collection<int, Game>  $games
      * @return array{games: Collection<int, array<string, mixed>>, recommended_game_ids: array<int, int>}
      */
-    protected function gameCatalogPayload(Collection $games, bool $hasActiveAccount, ?User $user = null, int $freeGamesLimit = 2): array
+    protected function gameCatalogPayload(Collection $games, bool $hasActiveAccount, ?User $user = null, int $freeGamesLimit = 3): array
     {
         $orderedGames = $games->values();
         $recommendedGames = $this->resolveRecommendedGames($orderedGames, $user);
