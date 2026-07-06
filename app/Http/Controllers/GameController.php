@@ -46,7 +46,7 @@ class GameController extends Controller
             'user_id' => $user?->id,
             'games_count' => $games->count(),
             'has_active_account' => $hasActiveAccount,
-            'free_games_limit' => 2,
+            'free_games_limit' => 3,
             'recommended_category' => $recommendedCategory,
             'recommended_game_ids' => $catalog['recommended_game_ids'],
         ]);
@@ -54,7 +54,7 @@ class GameController extends Controller
         return Inertia::render('games', [
             'games' => $catalog['games'],
             'hasActiveAccount' => $hasActiveAccount,
-            'freeGamesLimit' => 2,
+            'freeGamesLimit' => 3,
             'recommendedCategory' => $recommendedCategory,
             'demoPrice' => 9.99,
         ]);

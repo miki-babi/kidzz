@@ -47,7 +47,7 @@ class DashboardTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('dashboard')
                 ->where('hasActiveAccount', false)
-                ->where('freeGamesLimit', 2),
+                ->where('freeGamesLimit', 3),
             );
     }
 
@@ -69,7 +69,7 @@ class DashboardTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('dashboard')
                 ->where('hasActiveAccount', true)
-                ->where('freeGamesLimit', 2),
+                ->where('freeGamesLimit', 3),
             );
     }
 
@@ -120,7 +120,9 @@ class DashboardTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('dashboard')
                 ->where('games.0.id', $recommendedGame->id)
-                ->where('games.0.category', 'Recommended'),
+                ->where('games.0.category', 'Recommended')
+                ->where('queuedGames.0.id', $recommendedGame->id)
+                ->where('queuedGames.0.routePath', 'queued-game'),
             );
     }
 }

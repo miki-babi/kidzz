@@ -22,7 +22,7 @@ type Props = {
     onLockedClick?: () => void;
 };
 
-function getGameEmoji(name: string): string {
+export function getGameEmoji(name: string): string {
     const emojiMap: Record<string, string> = {
         'Brush Teeth': '🪥',
         'Hand Washing': '🧼',
