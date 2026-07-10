@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { RotateLandscapeOverlay } from '@/components/kid/rotate-landscape-overlay';
+import { useKidOrientation } from '@/hooks/use-kid-orientation';
 
 /* ─────────────────────────────────────────────
    Duolingo Three-Tier Lesson Shell
@@ -77,6 +79,7 @@ export function GameShell({
     const [resultVisible, setResultVisible] = useState(false);
     const missStreakRef = useRef(0);
     const previousCheckResultRef = useRef<CheckResult>(checkResult);
+    const { isPortrait } = useKidOrientation('landscape');
 
     useEffect(() => {
         if (checkResult === 'idle') {
@@ -285,6 +288,8 @@ export function GameShell({
                     </div>
                 )}
             </div>
+
+            <RotateLandscapeOverlay active={isPortrait} />
         </div>
     );
 }

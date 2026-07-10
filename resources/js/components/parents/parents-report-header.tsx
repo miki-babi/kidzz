@@ -1,16 +1,49 @@
+import { Link, router } from '@inertiajs/react';
+import { LogOut, Settings } from 'lucide-react';
+import { logout } from '@/routes';
+import { edit as editProfile } from '@/routes/profile';
+
 interface ParentsReportHeaderProps {
     childName: string | null;
 }
 
 export function ParentsReportHeader({ childName }: ParentsReportHeaderProps) {
+    const handleLogout = () => {
+        router.flushAll();
+    };
+
     return (
-        <div className="border-b-2 border-duo-border pb-4">
-            <h1 className="text-4xl font-black tracking-tight text-duo-text">
-                {childName ? `${childName}'s Progress` : 'Child Progress'}
-            </h1>
-            <p className="mt-1 text-sm font-bold text-duo-textlight">
-                Skill journey from initial assessment through game play
-            </p>
+        <div className="flex flex-col gap-4 border-b-2 border-duo-border pb-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <h1 className="text-4xl font-black tracking-tight text-duo-text">
+                    {childName ? `${childName}'s Progress` : 'Child Progress'}
+                </h1>
+                <p className="mt-1 text-sm font-bold text-duo-textlight">
+                    Skill journey from initial assessment through game play
+                </p>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
+                <Link
+                    href={editProfile()}
+                    prefetch
+                    className="inline-flex items-center gap-2 rounded-xl border-2 border-[#E5E5E5] bg-white px-3 py-2 text-sm font-bold text-[#777777] shadow-[0_2px_0_#C4C4C4] transition-all hover:border-[#1CB0F6] hover:text-[#1CB0F6] active:translate-y-0.5 active:shadow-none"
+                >
+                    <Settings className="size-4" />
+                    Settings
+                </Link>
+                <Link
+                    href={logout()}
+                    method="post"
+                    as="button"
+                    onClick={handleLogout}
+                    data-test="logout-button"
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-xl border-2 border-[#E5E5E5] bg-white px-3 py-2 text-sm font-bold text-[#777777] shadow-[0_2px_0_#C4C4C4] transition-all hover:border-[#FF4B4B] hover:text-[#FF4B4B] active:translate-y-0.5 active:shadow-none"
+                >
+                    <LogOut className="size-4" />
+                    Log out
+                </Link>
+            </div>
         </div>
     );
 }

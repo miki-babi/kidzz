@@ -10,7 +10,7 @@ interface QueuedGameCardProps {
     onLockedClick?: (game: GameCardData) => void;
 }
 
-const positionLabels = ['Up next', 'Next', 'Later'] as const;
+const positionLabels = ['Up next', 'Next'] as const;
 
 export function QueuedGameCard({
     game,
@@ -125,7 +125,7 @@ export function QueuedGamesSection({
                         Your Adventure Queue
                     </h2>
                     <p className="mt-1 text-sm font-medium text-duo-textlight">
-                        Three games picked just for you
+                        Swipe to pick your next game
                     </p>
                 </div>
                 <span className="rounded-full border-2 border-duo-border bg-white px-3 py-1 text-xs font-black tracking-wider text-duo-textlight uppercase">
@@ -133,14 +133,18 @@ export function QueuedGamesSection({
                 </span>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5">
+            <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 no-scrollbar sm:gap-5">
                 {queuedGames.map((game, index) => (
-                    <QueuedGameCard
+                    <div
                         key={game.id}
-                        game={game}
-                        position={index + 1}
-                        onLockedClick={onLockedClick}
-                    />
+                        className="w-[min(280px,78vw)] shrink-0 snap-center sm:w-[min(300px,40vw)]"
+                    >
+                        <QueuedGameCard
+                            game={game}
+                            position={index + 1}
+                            onLockedClick={onLockedClick}
+                        />
+                    </div>
                 ))}
             </div>
         </section>

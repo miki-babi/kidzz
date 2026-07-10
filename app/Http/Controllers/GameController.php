@@ -33,7 +33,7 @@ class GameController extends Controller
                 ->where('is_active', true)
                 ->exists();
 
-        $catalog = $this->gameCatalogPayload($games, $hasActiveAccount, $user);
+        $catalog = $this->gameCatalogPayload($games, $user);
         $recommendedCategory = collect($catalog['recommended_game_ids'])
             ->map(fn (int $id): ?string => $games->firstWhere('id', $id)?->category)
             ->filter()
@@ -46,17 +46,25 @@ class GameController extends Controller
             'user_id' => $user?->id,
             'games_count' => $games->count(),
             'has_active_account' => $hasActiveAccount,
-            'free_games_limit' => 3,
             'recommended_category' => $recommendedCategory,
             'recommended_game_ids' => $catalog['recommended_game_ids'],
         ]);
 
+        $queueProgress = [
+            'completed' => 0,
+            'total' => 0,
+        ];
+
+        if ($user !== null) {
+            $queueProgress = $this->userGameQueueService->queueProgress($user);
+        }
+
         return Inertia::render('games', [
             'games' => $catalog['games'],
             'hasActiveAccount' => $hasActiveAccount,
-            'freeGamesLimit' => 3,
             'recommendedCategory' => $recommendedCategory,
             'demoPrice' => 9.99,
+            'queueProgress' => $queueProgress,
         ]);
     }
 

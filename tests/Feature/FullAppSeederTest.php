@@ -49,7 +49,7 @@ class FullAppSeederTest extends TestCase
         if (Schema::hasTable('diagnoses')) {
             $this->assertGreaterThan(0, Diagnosis::query()->where('user_id', $premiumUser->id)->count());
         }
-        $this->assertSame(10, OnboardingQuestion::query()->count());
+        $this->assertSame(12, OnboardingQuestion::query()->count());
         $this->assertGreaterThan(0, OnboardingChoiceScore::query()->count());
         $this->assertSame(
             OnboardingQuestion::query()->count(),

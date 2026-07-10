@@ -35,7 +35,7 @@ class DashboardTest extends TestCase
         $response->assertOk();
     }
 
-    public function test_dashboard_exposes_locked_games_for_free_accounts(): void
+    public function test_dashboard_exposes_unlocked_games_for_all_accounts(): void
     {
         $user = User::factory()->create([
             'onboarded' => true,
@@ -47,7 +47,7 @@ class DashboardTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('dashboard')
                 ->where('hasActiveAccount', false)
-                ->where('freeGamesLimit', 3),
+                ->missing('freeGamesLimit'),
             );
     }
 
@@ -69,7 +69,7 @@ class DashboardTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('dashboard')
                 ->where('hasActiveAccount', true)
-                ->where('freeGamesLimit', 3),
+                ->missing('freeGamesLimit'),
             );
     }
 
@@ -123,6 +123,46 @@ class DashboardTest extends TestCase
                 ->where('games.0.category', 'Recommended')
                 ->where('queuedGames.0.id', $recommendedGame->id)
                 ->where('queuedGames.0.routePath', 'queued-game'),
+            );
+    }
+
+    public function test_dashboard_exposes_queue_progress_and_categories(): void
+    {
+        $user = User::factory()->create([
+            'onboarded' => true,
+        ]);
+
+        $routineGame = Game::query()->create([
+            'name' => 'Brush Teeth',
+            'routePath' => 'brush-teeth',
+            'status' => GameStatus::Active,
+            'category' => 'Daily Routine',
+        ]);
+
+        Game::query()->create([
+            'name' => 'Match Colors',
+            'routePath' => 'match-colors',
+            'status' => GameStatus::Active,
+            'category' => 'Sensory Space',
+        ]);
+
+        UserGameQueue::query()->create([
+            'user_id' => $user->id,
+            'game_id' => $routineGame->id,
+            'position' => 1,
+            'status' => GameQueueStatus::Completed,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('dashboard')
+                ->where('queueProgress.completed', 1)
+                ->where('queueProgress.total', 2)
+                ->has('categories', 2)
+                ->where('categories.0.name', fn (string $name) => in_array($name, ['Daily Routine', 'Sensory Space'], true))
+                ->where('categories', fn ($categories) => collect($categories)->pluck('name')->sort()->values()->all() === ['Daily Routine', 'Sensory Space']),
             );
     }
 }

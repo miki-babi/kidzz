@@ -11,6 +11,7 @@ use App\Models\OnboardingChoiceScore;
 use App\Models\OnboardingQuestion;
 use App\Models\Skill;
 use App\Models\User;
+use App\Models\UserGameQueue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -287,6 +288,15 @@ class OnboardingWizardTest extends TestCase
             ],
         ]);
 
+        Game::query()->create([
+            'name' => 'Second Game',
+            'routePath' => 'second-game',
+            'status' => GameStatus::Active,
+            'target_skills' => [
+                ['skill_id' => $skill->id, 'score_range' => '20-40'],
+            ],
+        ]);
+
         $this->actingAs($user)
             ->post(route('onboarding.store'), [
                 'answers' => [
@@ -313,10 +323,13 @@ class OnboardingWizardTest extends TestCase
             'delta' => 40,
         ]);
 
-        $this->assertDatabaseHas('user_game_queues', [
-            'user_id' => $user->id,
-            'status' => GameQueueStatus::Pending->value,
-        ]);
+        $this->assertSame(
+            2,
+            UserGameQueue::query()
+                ->where('user_id', $user->id)
+                ->where('status', GameQueueStatus::Pending)
+                ->count(),
+        );
     }
 
     public function test_onboarding_store_validates_required_questions(): void

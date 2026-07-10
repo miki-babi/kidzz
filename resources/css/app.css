@@ -83,6 +83,15 @@
     --color-duo-yellowlight: #fff3c7;
     --color-duo-greenlight: #f6fff0;
     --color-duo-redlight: #fff5f5;
+
+    /* Kid landscape category accents */
+    --color-kid-sky: #7ec8f5;
+    --color-kid-sky-deep: #5bb4eb;
+    --color-kid-cat-blue: #1cb0f6;
+    --color-kid-cat-purple: #9b6bff;
+    --color-kid-cat-magenta: #c44dff;
+    --color-kid-cat-orange: #ff9600;
+    --color-kid-cat-green: #58cc02;
 }
 
 :root {
@@ -750,6 +759,37 @@
     @apply mx-auto w-full max-w-5xl px-4 sm:px-6;
 }
 
+@utility kid-sky-bg {
+    background:
+        radial-gradient(
+            ellipse 40% 30% at 15% 20%,
+            rgba(255, 255, 255, 0.55) 0%,
+            transparent 70%
+        ),
+        radial-gradient(
+            ellipse 35% 25% at 85% 15%,
+            rgba(255, 255, 255, 0.45) 0%,
+            transparent 70%
+        ),
+        radial-gradient(
+            ellipse 50% 35% at 50% 80%,
+            rgba(255, 255, 255, 0.35) 0%,
+            transparent 70%
+        ),
+        linear-gradient(180deg, #9fd4f8 0%, #7ec8f5 45%, #6bbef0 100%);
+}
+
+@utility kid-village-bg {
+    background-color: #c4a574;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+@utility kid-page-container {
+    @apply mx-auto flex h-full w-full max-w-6xl flex-1 flex-col px-4 sm:px-6 lg:px-8;
+}
+
 .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
@@ -757,4 +797,44 @@
 
 .no-scrollbar::-webkit-scrollbar {
     display: none;
+}
+
+.rotate-landscape-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    background: linear-gradient(180deg, #9fd4f8 0%, #7ec8f5 100%);
+    color: #1a4a6b;
+    padding: 2rem;
+    text-align: center;
+}
+
+@media (orientation: portrait) {
+    .rotate-landscape-overlay.is-active {
+        display: flex;
+    }
+}
+
+.rotate-landscape-icon {
+    width: 4.5rem;
+    height: 4.5rem;
+    border: 4px solid #1a4a6b;
+    border-radius: 0.75rem;
+    animation: rotate-device-hint 1.6s ease-in-out infinite;
+}
+
+@keyframes rotate-device-hint {
+    0%,
+    100% {
+        transform: rotate(0deg);
+    }
+    40%,
+    60% {
+        transform: rotate(90deg);
+    }
 }

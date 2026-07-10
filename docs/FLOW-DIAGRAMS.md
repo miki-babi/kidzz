@@ -12,7 +12,7 @@ Code-backed flow maps for **Kids**, **Parents**, **Admin**, and **Scoring/Recomm
 |---------|---------------|---------|
 | **Game score** | `game_scores.score` | Best session result (0–100) per user/game |
 | **Skill score** | `scores.score` | Cumulative skill points — drives recommendations and parent progress |
-| **Queue** | `user_game_queues` | Up to 3 pending recommended games per user |
+| **Queue** | `user_game_queues` | All eligible pending recommended games per user, ordered by rank |
 | **History** | `game_histories` + `skill_score_histories` | Per-session audit trail |
 
 ---
@@ -73,8 +73,8 @@ flowchart TD
 ### Key branches
 
 - **Onboarding gate:** `EnsureOnboarded` middleware redirects to `/onboarding` if `!user.onboarded`
-- **Paywall:** First 2 catalog games free; rest locked unless `payment_trackings` has active premium
-- **Recommended games:** Top 3 from `user_game_queues` (pending), refilled via `UserGameQueueService::generateQueue`
+- **Paywall:** Demo payment still exists; catalog games are not locked by a free-tier limit
+- **Recommended games:** All pending rows from `user_game_queues`, rebuilt via `UserGameQueueService::generateQueue`
 - **Client-only (not server):** `localStorage` XP in `store.ts`; failed-game banner in `game-session.ts`
 
 ### Key files
@@ -187,7 +187,7 @@ flowchart TD
     Regressions --> GameResult2["storeResult\napplyGameRegressions + adjustedScore"]
     HintsTab --> GameShow["GameController@show → games/show.tsx"]
 
-    RecoEngine --> QueueService["UserGameQueueService::generateQueue\nMax 3 pending slots"]
+    RecoEngine --> QueueService["UserGameQueueService::generateQueue\nFull ranked pending rebuild"]
     QueueService --> KidCatalog["Dashboard / Games Recommended section"]
 
     GamesRes --> DeleteCascade["Delete game → cascades\ngame_scores, game_histories\nskill_score_histories, user_game_queues"]
@@ -246,7 +246,7 @@ sequenceDiagram
     OnboardingController->>UserGameQueueService: generateQueue()
     UserGameQueueService->>SkillScoreService: scoresBySkillId()
     UserGameQueueService->>GameRecommendationEngine: rankGames(user, games, scores, excludeIds)
-    UserGameQueueService->>DB: WRITE user_game_queues (up to 3 pending)
+    UserGameQueueService->>DB: WRITE user_game_queues (all eligible pending)
 
     Note over Browser,DB: Game session
     Browser->>GameController: POST /games/{game}/hint-used (optional)
@@ -303,15 +303,15 @@ flowchart TD
 
     UpdateScoresR --> PersistHist["persistSkillScoreHistories\naward + regression rows"]
     PersistHist --> MarkDone["markCompleted on user_game_queues"]
-    MarkDone --> GenQueue["generateQueue if pending less than 3"]
+    MarkDone --> GenQueue["generateQueue rebuilds all pending by rank"]
 
     GenQueue --> Rank["GameRecommendationEngine::rankGames"]
     Rank --> FilterActive["Filter: status = Active"]
     FilterActive --> FilterAge["Filter: min_age/max_age vs profile.age"]
-    FilterAge --> FilterExclude["Exclude: all ever-queued game IDs"]
+    FilterAge --> FilterExclude["Exclude: completed game IDs"]
     FilterExclude --> MatchScore["matchScore per game target_skills"]
     MatchScore --> SortDesc["Sort by fit score descending"]
-    SortDesc --> FillSlots["Insert up to 3 - pendingCount queue rows"]
+    SortDesc --> FillSlots["Replace pending with all ranked games"]
     FillSlots --> DashboardReco["Dashboard/Games show Recommended"]
 ```
 
@@ -405,9 +405,9 @@ flowchart LR
 
 1. **Single user model** — No role split; parents and kids share one account/session.
 2. **Two score systems** — `game_scores` (performance %) vs `scores` (skill totals for recommendation).
-3. **Queue size = 3** — Games never re-queued once in `user_game_queues` (pending or completed).
+3. **Full ranked queue** — Pending queue includes every eligible game, rebuilt and re-ranked after each session; completed games are excluded until the catalog is exhausted (then recycled).
 4. **Binary game scoring** — Client sends `score: 100` on win; no partial scoring in production games.
-5. **Paywall** — First 2 catalog positions free; premium via demo payment only.
+5. **No free-tier lock** — Catalog games are unlocked; demo payment / premium tracking may still exist for account status.
 6. **Admin status filter** — `GameStatus::Active` applies to recommendations, not the full catalog.
 7. **routePath must match React** — Admin can create games without a matching frontend component → "Game Not Found".
 8. **Parents page mix** — Timeline/skills are server-driven; Focus/Accuracy/Weekly chart use hardcoded demo data.
