@@ -6,11 +6,16 @@ use App\Enums\GameQueueStatus;
 use App\Models\Game;
 use App\Models\UserGameQueue;
 use App\Services\UserGameQueueService;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 
 class DashboardController extends Controller
 {
+    public function __construct(
+        private UserGameQueueService $userGameQueueService,
+    ) {}
+
     public function index()
     {
         $games = Game::query()
@@ -25,8 +30,7 @@ class DashboardController extends Controller
                 ->where('is_active', true)
                 ->exists();
 
-        // Align with Games page configuration
-        $catalog = $this->gameCatalogPayload($games, $hasActiveAccount, $user);
+        $catalog = $this->gameCatalogPayload($games, $user);
         $recommendedCategory = collect($catalog['recommended_game_ids'])
             ->map(fn (int $id): ?string => $games->firstWhere('id', $id)?->category)
             ->filter()
@@ -40,6 +44,11 @@ class DashboardController extends Controller
             'pending_count' => 0,
             'completed_count' => 0,
             'total_count' => 0,
+        ];
+
+        $queueProgress = [
+            'completed' => 0,
+            'total' => 0,
         ];
 
         if ($user !== null) {
@@ -68,16 +77,34 @@ class DashboardController extends Controller
                     ->count(),
                 'total_count' => $queueEntries->count(),
             ];
+
+            $queueProgress = $this->userGameQueueService->queueProgress($user);
         }
 
         $profile = $user?->userProfile()->first();
-        $queuedGames = $catalog['games']->take(UserGameQueueService::QUEUE_SIZE)->values();
+        $queuedGames = $catalog['games']
+            ->filter(fn (array $game): bool => ($game['category'] ?? null) === 'Recommended')
+            ->values();
+
+        $categories = $games
+            ->groupBy(fn (Game $game): string => $game->category ?? 'Other')
+            ->map(function ($group, string $name): array {
+                /** @var Collection<int, Game> $group */
+                $cover = $group->first(fn (Game $game): bool => filled($game->thumbnail));
+
+                return [
+                    'name' => $name,
+                    'count' => $group->count(),
+                    'imagePath' => $cover?->thumbnail,
+                ];
+            })
+            ->values()
+            ->all();
 
         Log::info('Dashboard loaded with unified catalog.', [
             'user_id' => $user?->id,
             'games_count' => $games->count(),
             'has_active_account' => $hasActiveAccount,
-            'free_games_limit' => 3,
             'recommended_category' => $recommendedCategory,
             'recommended_game_ids' => $catalog['recommended_game_ids'] ?? [],
             'game_queue' => $queueSnapshot,
@@ -88,9 +115,10 @@ class DashboardController extends Controller
             'queuedGames' => $queuedGames,
             'games' => $catalog['games'],
             'hasActiveAccount' => $hasActiveAccount,
-            'freeGamesLimit' => 3,
             'recommendedCategory' => $recommendedCategory,
             'demoPrice' => 9.99,
+            'queueProgress' => $queueProgress,
+            'categories' => $categories,
         ]);
     }
 }

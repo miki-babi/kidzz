@@ -43,7 +43,7 @@ export function GameListSection({
             />
 
             {visibleGames.length > 0 ? (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
                     {visibleGames.map((game) => (
                         <GameCard
                             key={game.id}

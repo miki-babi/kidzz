@@ -16,7 +16,7 @@ abstract class Controller
      * @param  Collection<int, Game>  $games
      * @return array{games: Collection<int, array<string, mixed>>, recommended_game_ids: array<int, int>}
      */
-    protected function gameCatalogPayload(Collection $games, bool $hasActiveAccount, ?User $user = null, int $freeGamesLimit = 3): array
+    protected function gameCatalogPayload(Collection $games, ?User $user = null): array
     {
         $orderedGames = $games->values();
         $recommendedGames = $this->resolveRecommendedGames($orderedGames, $user);
@@ -31,11 +31,11 @@ abstract class Controller
             ->map(fn (Game $game): array => $this->gameCardPayload($game, 'Recommended', $user))
             ->concat($remainingGames->map(fn (Game $game): array => $this->gameCardPayload($game, $game->category ?? 'Other', $user)))
             ->values()
-            ->map(function (array $game, int $index) use ($hasActiveAccount, $freeGamesLimit): array {
+            ->map(function (array $game): array {
                 return [
                     ...$game,
-                    'is_free' => $hasActiveAccount || $index < $freeGamesLimit,
-                    'is_locked' => ! $hasActiveAccount && $index >= $freeGamesLimit,
+                    'is_free' => true,
+                    'is_locked' => false,
                 ];
             });
 
@@ -54,7 +54,6 @@ abstract class Controller
         if ($user === null) {
             return $games
                 ->sortBy(fn (Game $game): int => crc32($game->routePath ?: (string) $game->id))
-                ->take(UserGameQueueService::QUEUE_SIZE)
                 ->values();
         }
 
@@ -67,14 +66,13 @@ abstract class Controller
         }
 
         if ($pendingGames->isNotEmpty()) {
-            return $pendingGames->take(UserGameQueueService::QUEUE_SIZE)->values();
+            return $pendingGames->values();
         }
 
         $userScores = app(SkillScoreService::class)->scoresBySkillId($user);
 
         return app(GameRecommendationEngine::class)
             ->rankGames($user, $games, $userScores)
-            ->take(UserGameQueueService::QUEUE_SIZE)
             ->values();
     }
 

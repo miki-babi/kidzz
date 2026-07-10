@@ -9,16 +9,37 @@ import {
 interface UseGameListOptions {
     games: GameCardData[];
     recommendedCategory: string;
+    initialCategory?: string | null;
 }
 
-export function useGameList({ games, recommendedCategory }: UseGameListOptions) {
-    const [activeCategory, setActiveCategory] = useState(recommendedCategory);
+function categoryFromUrl(url: string): string | null {
+    const query = url.includes('?') ? url.split('?')[1] : '';
+    if (!query) {
+        return null;
+    }
+
+    return new URLSearchParams(query).get('category');
+}
+
+export function useGameList({
+    games,
+    recommendedCategory,
+    initialCategory = null,
+}: UseGameListOptions) {
+    const page = usePage();
+
+    const [activeCategory, setActiveCategory] = useState(
+        () =>
+            initialCategory ??
+            categoryFromUrl(page.url) ??
+            recommendedCategory,
+    );
     const [selectedGame, setSelectedGame] = useState<GameCardData | null>(null);
     const [lastFailedGame, setLastFailedGame] = useState<LastFailedGame | null>(
         null,
     );
 
-    const { flash } = usePage().props as {
+    const { flash } = page.props as {
         flash?: { status?: string };
     };
 
@@ -34,6 +55,14 @@ export function useGameList({ games, recommendedCategory }: UseGameListOptions) 
             ),
         [games, activeCategory],
     );
+
+    useEffect(() => {
+        const fromUrl = categoryFromUrl(page.url);
+
+        if (fromUrl) {
+            setActiveCategory(fromUrl);
+        }
+    }, [page.url]);
 
     useEffect(() => {
         setLastFailedGame(getLastFailedGame());

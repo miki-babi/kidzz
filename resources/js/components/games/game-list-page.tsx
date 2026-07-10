@@ -15,6 +15,7 @@ export interface GameListPageProps {
     showCategoryIcons?: boolean;
     unlockModalVariant?: 'marketing' | 'compact';
     wrapInMain?: boolean;
+    initialCategory?: string | null;
 }
 
 export function GameListPage({
@@ -25,6 +26,7 @@ export function GameListPage({
     showCategoryIcons = false,
     unlockModalVariant = 'marketing',
     wrapInMain = false,
+    initialCategory = null,
 }: GameListPageProps) {
     const {
         activeCategory,
@@ -34,10 +36,10 @@ export function GameListPage({
         lastFailedGame,
         categories,
         visibleGames,
-    } = useGameList({ games, recommendedCategory });
+    } = useGameList({ games, recommendedCategory, initialCategory });
 
     const content = (
-        <div className="page-container flex flex-col gap-5 sm:gap-8">
+        <div className="flex flex-col gap-4 sm:gap-5">
             {header}
             <GameListSection
                 categories={categories}
@@ -69,7 +71,9 @@ export function GameListPage({
                     <section className="py-6 sm:py-10">{content}</section>
                 </main>
             ) : (
-                content
+                <div className="flex min-h-0 flex-1 flex-col px-4 py-2 sm:px-6 lg:px-8">
+                    {content}
+                </div>
             )}
 
             {selectedGame && (

@@ -99,6 +99,22 @@ class GameResultScoringTest extends TestCase
             'status' => GameQueueStatus::Pending->value,
         ]);
 
+        $this->assertSame(
+            1,
+            UserGameQueue::query()
+                ->where('user_id', $user->id)
+                ->where('status', GameQueueStatus::Pending)
+                ->count(),
+        );
+
+        $this->assertSame(
+            1,
+            UserGameQueue::query()
+                ->where('user_id', $user->id)
+                ->where('status', GameQueueStatus::Completed)
+                ->count(),
+        );
+
         $history = GameHistory::query()->where('user_id', $user->id)->first();
 
         $this->assertNotNull($history);
@@ -114,6 +130,77 @@ class GameResultScoringTest extends TestCase
             'score_before' => 50,
             'score_after' => 58,
             'delta' => 8,
+        ]);
+    }
+
+    public function test_game_result_queues_all_remaining_eligible_games_by_rank(): void
+    {
+        $user = User::factory()->create(['onboarded' => true]);
+        $skill = Skill::query()->create([
+            'name' => 'Communication',
+            'slug' => 'communication-full-queue',
+            'category' => 'Communication',
+            'is_active' => true,
+        ]);
+
+        Score::query()->create([
+            'user_id' => $user->id,
+            'skill_id' => $skill->id,
+            'score' => 55,
+        ]);
+
+        $playedGame = Game::query()->create([
+            'name' => 'Played First',
+            'routePath' => 'played-first',
+            'status' => GameStatus::Active,
+            'target_skills' => [
+                ['skill_id' => $skill->id, 'score_range' => '50-60'],
+            ],
+            'skill_awards' => [
+                ['skill_id' => $skill->id, 'award' => 5],
+            ],
+        ]);
+
+        $bestFit = Game::query()->create([
+            'name' => 'Best Fit',
+            'routePath' => 'best-fit',
+            'status' => GameStatus::Active,
+            'target_skills' => [
+                ['skill_id' => $skill->id, 'score_range' => '50-60'],
+            ],
+        ]);
+
+        $weakerFit = Game::query()->create([
+            'name' => 'Weaker Fit',
+            'routePath' => 'weaker-fit',
+            'status' => GameStatus::Active,
+            'target_skills' => [
+                ['skill_id' => $skill->id, 'score_range' => '80-90'],
+            ],
+        ]);
+
+        $this->actingAs($user)
+            ->from(route('games.show', $playedGame))
+            ->post(route('games.result.store', $playedGame), [
+                'score' => 100,
+                'duration' => 60,
+            ])
+            ->assertRedirect(route('games.show', $playedGame))
+            ->assertInertiaFlash('next_game_route', 'best-fit');
+
+        $pending = UserGameQueue::query()
+            ->where('user_id', $user->id)
+            ->where('status', GameQueueStatus::Pending)
+            ->orderBy('position')
+            ->get();
+
+        $this->assertCount(2, $pending);
+        $this->assertSame($bestFit->id, $pending[0]->game_id);
+        $this->assertSame($weakerFit->id, $pending[1]->game_id);
+        $this->assertDatabaseHas('user_game_queues', [
+            'user_id' => $user->id,
+            'game_id' => $playedGame->id,
+            'status' => GameQueueStatus::Completed->value,
         ]);
     }
 
