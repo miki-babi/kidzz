@@ -16,8 +16,10 @@ export default function AppKidLayout({ children }: AppLayoutProps) {
     return (
         <div
             className={cn(
-                'relative flex min-h-dvh w-full flex-col',
-                isDashboard ? 'kid-village-bg' : 'kid-sky-bg',
+                'relative flex w-full flex-col',
+                isDashboard
+                    ? 'h-dvh overflow-hidden kid-village-bg'
+                    : 'min-h-dvh kid-sky-bg',
             )}
             style={
                 isDashboard
@@ -29,7 +31,12 @@ export default function AppKidLayout({ children }: AppLayoutProps) {
         >
             <KidTopBar onFamilyClick={() => setFamilyGateOpen(true)} />
 
-            <main className="flex min-h-0 w-full flex-1 flex-col pb-4">
+            <main
+                className={cn(
+                    'flex min-h-0 w-full flex-1 flex-col',
+                    !isDashboard && 'pb-4',
+                )}
+            >
                 {children}
             </main>
 

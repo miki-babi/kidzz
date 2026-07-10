@@ -57,9 +57,9 @@ function buildCategoriesFromGames(games: GameCardData[]): CategoryCardData[] {
 }
 
 export default function Dashboard({
-    queuedGames,
-    categories: serverCategories,
-    games,
+    queuedGames = [],
+    categories: serverCategories = [],
+    games = [],
 }: DashboardProps) {
     const categories =
         serverCategories.length > 0
@@ -72,36 +72,41 @@ export default function Dashboard({
         <>
             <Head title="Dashboard" />
 
-            <div className="flex min-h-0 w-full flex-1 snap-x snap-mandatory items-end gap-3 overflow-x-auto overscroll-x-contain pt-[38dvh] pr-4 pb-6 no-scrollbar scroll-pl-6 pl-6 sm:gap-4 sm:scroll-pl-8 sm:pt-[40dvh] sm:pr-6 sm:pb-8 sm:pl-8 lg:gap-5 lg:scroll-pl-10 lg:pr-8 lg:pb-10 lg:pl-10">
-                {showQueuedGames
-                    ? queuedGames.map((game, index) => (
-                          <div
-                              key={game.id}
-                              className="flex h-[min(260px,42dvh)] w-[calc(100vw-3.5rem)] shrink-0 snap-start sm:h-[min(280px,44dvh)] sm:w-[calc((100vw-4.5rem-1rem)/2)] lg:w-[calc((100vw-5.5rem-2.5rem)/3)]"
-                          >
-                              <GameHeroCard
-                                  game={game}
-                                  position={index + 1}
-                                  total={queuedGames.length}
-                              />
-                          </div>
-                      ))
-                    : categories.map((category) => (
-                          <div
-                              key={category.name}
-                              className="flex h-[min(260px,42dvh)] w-[calc(100vw-3.5rem)] shrink-0 snap-start sm:h-[min(280px,44dvh)] sm:w-[calc((100vw-4.5rem-1rem)/2)] lg:w-[calc((100vw-5.5rem-2.5rem)/3)]"
-                          >
-                              <CategoryHeroCard category={category} />
-                          </div>
-                      ))}
+            <div className="flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden">
+                {/* Keeps cards at waistline without stacking viewport units */}
+                <div className="min-h-0 flex-[1.15]" aria-hidden />
 
-                {!showQueuedGames && categories.length === 0 && (
-                    <div className="flex flex-1 items-center justify-center rounded-[2rem] bg-white/40 px-6 py-12 text-center">
-                        <p className="text-lg font-extrabold text-[#1a4a6b]">
-                            Games are coming soon!
-                        </p>
-                    </div>
-                )}
+                <div className="flex h-[42%] max-h-[280px] min-h-[180px] w-full shrink-0 snap-x snap-mandatory items-stretch gap-3 overflow-x-auto overscroll-x-contain pr-4 pb-4 no-scrollbar scroll-pl-6 pl-6 sm:max-h-[320px] sm:gap-4 sm:scroll-pl-8 sm:pr-6 sm:pb-6 sm:pl-8 lg:max-h-[360px] lg:gap-5 lg:scroll-pl-10 lg:pr-8 lg:pb-8 lg:pl-10">
+                    {showQueuedGames
+                        ? queuedGames.map((game, index) => (
+                              <div
+                                  key={game.id}
+                                  className="flex h-full w-[calc(100vw-3.5rem)] shrink-0 snap-start sm:w-[calc((100vw-4.5rem-1rem)/2)] lg:w-[calc((100vw-5.5rem-2.5rem)/3)]"
+                              >
+                                  <GameHeroCard
+                                      game={game}
+                                      position={index + 1}
+                                      total={queuedGames.length}
+                                  />
+                              </div>
+                          ))
+                        : categories.map((category) => (
+                              <div
+                                  key={category.name}
+                                  className="flex h-full w-[calc(100vw-3.5rem)] shrink-0 snap-start sm:w-[calc((100vw-4.5rem-1rem)/2)] lg:w-[calc((100vw-5.5rem-2.5rem)/3)]"
+                              >
+                                  <CategoryHeroCard category={category} />
+                              </div>
+                          ))}
+
+                    {!showQueuedGames && categories.length === 0 && (
+                        <div className="flex h-full flex-1 items-center justify-center rounded-[2rem] bg-white/40 px-6 text-center">
+                            <p className="text-lg font-extrabold text-[#1a4a6b]">
+                                Games are coming soon!
+                            </p>
+                        </div>
+                    )}
+                </div>
             </div>
         </>
     );
