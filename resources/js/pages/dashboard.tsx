@@ -76,7 +76,7 @@ export default function Dashboard({
                 {/* Keeps cards at waistline without stacking viewport units */}
                 <div className="min-h-0 flex-[1.15]" aria-hidden />
 
-                <div className="flex h-[42%] max-h-[280px] min-h-[180px] w-full shrink-0 snap-x snap-mandatory items-stretch gap-3 overflow-x-auto overscroll-x-contain pr-4 pb-4 no-scrollbar scroll-pl-6 pl-6 sm:max-h-[320px] sm:gap-4 sm:scroll-pl-8 sm:pr-6 sm:pb-6 sm:pl-8 lg:max-h-[360px] lg:gap-5 lg:scroll-pl-10 lg:pr-8 lg:pb-8 lg:pl-10">
+                <div className="flex h-[52%] pt-2 max-h-[280px] min-h-[180px] w-full shrink-0 snap-x snap-mandatory items-stretch gap-3 overflow-x-auto overscroll-x-contain pr-4 pb-4 no-scrollbar scroll-pl-6 pl-6 sm:max-h-[320px] sm:gap-4 sm:scroll-pl-8 sm:pr-6 sm:pb-6 sm:pl-8 lg:max-h-[360px] lg:gap-5 lg:scroll-pl-10 lg:pr-8 lg:pb-8 lg:pl-10">
                     {showQueuedGames
                         ? queuedGames.map((game, index) => (
                               <div
