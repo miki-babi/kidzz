@@ -1,7 +1,7 @@
 import { Link, router } from '@inertiajs/react';
-import { LogOut, Settings } from 'lucide-react';
-import { logout } from '@/routes';
-import { edit as editProfile } from '@/routes/profile';
+import { Home, LogOut, Shield } from 'lucide-react';
+import { dashboard, logout } from '@/routes';
+import { edit as parentsControls } from '@/routes/parents/controls';
 
 interface ParentsReportHeaderProps {
     childName: string | null;
@@ -23,14 +23,22 @@ export function ParentsReportHeader({ childName }: ParentsReportHeaderProps) {
                 </p>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
                 <Link
-                    href={editProfile()}
+                    href={parentsControls.url()}
+                    prefetch
+                    className="inline-flex items-center gap-2 rounded-xl border-2 border-[#E5E5E5] bg-white px-3 py-2 text-sm font-bold text-[#777777] shadow-[0_2px_0_#C4C4C4] transition-all hover:border-[#CE82FF] hover:text-[#CE82FF] active:translate-y-0.5 active:shadow-none"
+                >
+                    <Shield className="size-4" />
+                    Controls
+                </Link>
+                <Link
+                    href={dashboard.url()}
                     prefetch
                     className="inline-flex items-center gap-2 rounded-xl border-2 border-[#E5E5E5] bg-white px-3 py-2 text-sm font-bold text-[#777777] shadow-[0_2px_0_#C4C4C4] transition-all hover:border-[#1CB0F6] hover:text-[#1CB0F6] active:translate-y-0.5 active:shadow-none"
                 >
-                    <Settings className="size-4" />
-                    Settings
+                    <Home className="size-4" />
+                    Kids Dashboard
                 </Link>
                 <Link
                     href={logout()}

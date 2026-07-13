@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Game;
 use App\Models\GameHistory;
 use App\Models\GameScore;
+use App\Services\ParentalControlService;
 use App\Services\SkillScoreService;
 use App\Services\UserGameQueueService;
 use Illuminate\Http\Request;
@@ -17,6 +18,7 @@ class GameController extends Controller
     public function __construct(
         private SkillScoreService $skillScoreService,
         private UserGameQueueService $userGameQueueService,
+        private ParentalControlService $parentalControlService,
     ) {}
 
     public function index()
@@ -65,12 +67,25 @@ class GameController extends Controller
             'recommendedCategory' => $recommendedCategory,
             'demoPrice' => 9.99,
             'queueProgress' => $queueProgress,
+            'play_access' => $user !== null
+                ? $this->parentalControlService->statusFor($user)
+                : null,
         ]);
     }
 
     public function show(Game $game)
     {
         $user = request()->user();
+
+        if ($user !== null) {
+            $playAccess = $this->parentalControlService->statusFor($user);
+
+            if (! $playAccess['allowed']) {
+                Inertia::flash('play_blocked_reason', $playAccess['reason']);
+
+                return to_route('dashboard');
+            }
+        }
 
         $hintUsed = false;
 

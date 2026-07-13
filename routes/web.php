@@ -5,6 +5,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemoPaymentController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\OnboardingController;
+use App\Http\Controllers\ParentalControlsController;
 use App\Http\Controllers\ParentsController;
 use App\Http\Controllers\PaymentTrackingController;
 use App\Http\Middleware\EnsureOnboarded;
@@ -55,6 +56,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::middleware([EnsureOnboarded::class])->group(function () {
         Route::get('/parents', [ParentsController::class, 'index'])->name('parents.index');
+        Route::get('/parents/controls', [ParentalControlsController::class, 'edit'])->name('parents.controls.edit');
+        Route::put('/parents/controls', [ParentalControlsController::class, 'update'])->name('parents.controls.update');
 
         Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/games', [GameController::class, 'index'])->name('games');

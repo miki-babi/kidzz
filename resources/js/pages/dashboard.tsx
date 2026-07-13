@@ -5,6 +5,8 @@ import {
     type CategoryCardData,
 } from '@/components/dashboard/category-hero-card';
 import { GameHeroCard } from '@/components/dashboard/game-hero-card';
+import { PlayBlockedBanner } from '@/components/kid/play-blocked-banner';
+import type { PlayAccess } from '@/types/play-access';
 
 interface QueueProgress {
     completed: number;
@@ -24,6 +26,7 @@ interface DashboardProps {
     demoPrice: number;
     queueProgress: QueueProgress;
     categories: DashboardCategory[];
+    play_access?: PlayAccess | null;
 }
 
 function buildCategoriesFromGames(games: GameCardData[]): CategoryCardData[] {
@@ -60,6 +63,7 @@ export default function Dashboard({
     queuedGames = [],
     categories: serverCategories = [],
     games = [],
+    play_access = null,
 }: DashboardProps) {
     const categories =
         serverCategories.length > 0
@@ -67,12 +71,17 @@ export default function Dashboard({
             : buildCategoriesFromGames(games);
 
     const showQueuedGames = queuedGames.length > 0;
+    const playAllowed = play_access?.allowed !== false;
 
     return (
         <>
             <Head title="Dashboard" />
 
             <div className="flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden">
+                {play_access && !play_access.allowed && (
+                    <PlayBlockedBanner playAccess={play_access} />
+                )}
+
                 {/* Keeps cards at waistline without stacking viewport units */}
                 <div className="min-h-0 flex-[1.15]" aria-hidden />
 
@@ -87,6 +96,7 @@ export default function Dashboard({
                                       game={game}
                                       position={index + 1}
                                       total={queuedGames.length}
+                                      playAllowed={playAllowed}
                                   />
                               </div>
                           ))
@@ -95,7 +105,10 @@ export default function Dashboard({
                                   key={category.name}
                                   className="flex h-full w-[calc(100vw-3.5rem)] shrink-0 snap-start sm:w-[calc((100vw-4.5rem-1rem)/2)] lg:w-[calc((100vw-5.5rem-2.5rem)/3)]"
                               >
-                                  <CategoryHeroCard category={category} />
+                                  <CategoryHeroCard
+                                      category={category}
+                                      playAllowed={playAllowed}
+                                  />
                               </div>
                           ))}
 

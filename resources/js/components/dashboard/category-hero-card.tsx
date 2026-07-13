@@ -10,19 +10,23 @@ export type CategoryCardData = {
 
 type CategoryHeroCardProps = {
     category: CategoryCardData;
+    playAllowed?: boolean;
 };
 
-export function CategoryHeroCard({ category }: CategoryHeroCardProps) {
+export function CategoryHeroCard({
+    category,
+    playAllowed = true,
+}: CategoryHeroCardProps) {
     const color = getCategoryColor(category.name);
     const icon = getCategoryIcon(category.name);
     const href = games.url({ query: { category: category.name } });
     const label = category.count === 1 ? '1 Game' : `${category.count} Games`;
 
-    return (
-        <Link
-            href={href}
-            className="group flex h-full min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden rounded-[1.75rem] bg-white shadow-[0_8px_0_rgba(0,0,0,0.12)] transition-transform active:translate-y-1 active:shadow-[0_4px_0_rgba(0,0,0,0.12)] sm:rounded-[2rem]"
-        >
+    const className =
+        'group flex h-full min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden rounded-[1.75rem] bg-white shadow-[0_8px_0_rgba(0,0,0,0.12)] sm:rounded-[2rem]';
+
+    const content = (
+        <>
             <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-gradient-to-b from-white to-[#F5F8FC]">
                 {category.imagePath ? (
                     <img
@@ -51,6 +55,23 @@ export function CategoryHeroCard({ category }: CategoryHeroCardProps) {
                     {label}
                 </p>
             </div>
+        </>
+    );
+
+    if (!playAllowed) {
+        return (
+            <div className={`${className} cursor-not-allowed opacity-80`} aria-disabled>
+                {content}
+            </div>
+        );
+    }
+
+    return (
+        <Link
+            href={href}
+            className={`${className} transition-transform active:translate-y-1 active:shadow-[0_4px_0_rgba(0,0,0,0.12)]`}
+        >
+            {content}
         </Link>
     );
 }

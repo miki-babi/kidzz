@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\GameQueueStatus;
 use App\Models\Game;
 use App\Models\UserGameQueue;
+use App\Services\ParentalControlService;
 use App\Services\UserGameQueueService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
@@ -14,6 +15,7 @@ class DashboardController extends Controller
 {
     public function __construct(
         private UserGameQueueService $userGameQueueService,
+        private ParentalControlService $parentalControlService,
     ) {}
 
     public function index()
@@ -119,6 +121,9 @@ class DashboardController extends Controller
             'demoPrice' => 9.99,
             'queueProgress' => $queueProgress,
             'categories' => $categories,
+            'play_access' => $user !== null
+                ? $this->parentalControlService->statusFor($user)
+                : null,
         ]);
     }
 }

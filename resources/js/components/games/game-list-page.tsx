@@ -16,6 +16,7 @@ export interface GameListPageProps {
     unlockModalVariant?: 'marketing' | 'compact';
     wrapInMain?: boolean;
     initialCategory?: string | null;
+    suppressLockedModal?: boolean;
 }
 
 export function GameListPage({
@@ -27,6 +28,7 @@ export function GameListPage({
     unlockModalVariant = 'marketing',
     wrapInMain = false,
     initialCategory = null,
+    suppressLockedModal = false,
 }: GameListPageProps) {
     const {
         activeCategory,
@@ -48,7 +50,9 @@ export function GameListPage({
                 visibleGames={visibleGames}
                 lastFailedGame={lastFailedGame}
                 onCategoryChange={setActiveCategory}
-                onLockedClick={setSelectedGame}
+                onLockedClick={
+                    suppressLockedModal ? undefined : setSelectedGame
+                }
                 showCategoryIcons={showCategoryIcons}
                 emptyState={
                     showCategoryIcons ? (
@@ -76,7 +80,7 @@ export function GameListPage({
                 </div>
             )}
 
-            {selectedGame && (
+            {selectedGame && !suppressLockedModal && (
                 <PremiumUnlockModal
                     game={selectedGame}
                     demoPrice={demoPrice}
