@@ -2,17 +2,20 @@
 
 namespace App\Filament\Resources\Games\Schemas;
 
+use App\Enums\GameEngine;
 use App\Enums\GameLevel;
 use App\Enums\GameStatus;
 use App\Models\Skill;
 use App\Rules\NumericRangeString;
 use App\Rules\TargetSkillScores;
+use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
@@ -38,6 +41,14 @@ class GameForm
                                     ->required()
                                     ->unique(ignoreRecord: true)
                                     ->maxLength(255),
+                                Select::make('engine')
+                                    ->label('Game engine')
+                                    ->options(collect(GameEngine::cases())->mapWithKeys(
+                                        fn (GameEngine $engine): array => [$engine->value => $engine->label()],
+                                    )->all())
+                                    ->default(GameEngine::React->value)
+                                    ->required()
+                                    ->live(),
                                 FileUpload::make('imagePath')
                                     ->label('Thumbnail')
                                     ->image()
@@ -73,6 +84,143 @@ class GameForm
                                     ->gte('min_age')
                                     ->nullable(),
                             ]),
+                        Tab::make('Matching')
+                            ->visible(fn (Get $get): bool => $get('engine') === GameEngine::Matching->value)
+                            ->schema([
+                                TextInput::make('matching_config.instruction')
+                                    ->label('Instruction')
+                                    ->required(fn (Get $get): bool => $get('engine') === GameEngine::Matching->value)
+                                    ->default('Drag the matching piece')
+                                    ->maxLength(255),
+                                Select::make('matching_config.skill')
+                                    ->label('Skill')
+                                    ->options(fn (): array => Skill::query()
+                                        ->where('is_active', true)
+                                        ->orderBy('name')
+                                        ->pluck('name', 'slug')
+                                        ->all())
+                                    ->searchable()
+                                    ->preload()
+                                    ->default('matching')
+                                    ->required(fn (Get $get): bool => $get('engine') === GameEngine::Matching->value),
+                                Repeater::make('matching_config.rounds')
+                                    ->label('Rounds')
+                                    ->schema([
+                                        Fieldset::make('Center (drag source)')
+                                            ->schema([
+                                                TextInput::make('center.label')
+                                                    ->label('Label')
+                                                    ->required()
+                                                    ->maxLength(255),
+                                                Select::make('center.type')
+                                                    ->label('Type')
+                                                    ->options([
+                                                        'image' => 'Image',
+                                                        'color' => 'Color',
+                                                    ])
+                                                    ->default('image')
+                                                    ->required()
+                                                    ->live(),
+                                                FileUpload::make('center.asset')
+                                                    ->label('Image / SVG')
+                                                    ->disk('public')
+                                                    ->directory('games/matching')
+                                                    ->visibility('public')
+                                                    ->acceptedFileTypes([
+                                                        'image/png',
+                                                        'image/jpeg',
+                                                        'image/webp',
+                                                        'image/svg+xml',
+                                                    ])
+                                                    ->visible(fn (Get $get): bool => $get('center.type') === 'image')
+                                                    ->required(fn (Get $get): bool => $get('center.type') === 'image'),
+                                                ColorPicker::make('center.color')
+                                                    ->label('Color')
+                                                    ->visible(fn (Get $get): bool => $get('center.type') === 'color')
+                                                    ->required(fn (Get $get): bool => $get('center.type') === 'color'),
+                                            ])
+                                            ->columns(2)
+                                            ->columnSpanFull(),
+                                        Repeater::make('choices')
+                                            ->label('Right-side choices')
+                                            ->schema([
+                                                TextInput::make('key')
+                                                    ->label('Key')
+                                                    ->required()
+                                                    ->maxLength(64)
+                                                    ->distinct()
+                                                    ->live(onBlur: true),
+                                                TextInput::make('label')
+                                                    ->label('Label')
+                                                    ->required()
+                                                    ->maxLength(255)
+                                                    ->live(onBlur: true),
+                                                Select::make('type')
+                                                    ->label('Type')
+                                                    ->options([
+                                                        'image' => 'Image',
+                                                        'color' => 'Color',
+                                                    ])
+                                                    ->default('image')
+                                                    ->required()
+                                                    ->live(),
+                                                FileUpload::make('asset')
+                                                    ->label('Image / SVG')
+                                                    ->disk('public')
+                                                    ->directory('games/matching')
+                                                    ->visibility('public')
+                                                    ->acceptedFileTypes([
+                                                        'image/png',
+                                                        'image/jpeg',
+                                                        'image/webp',
+                                                        'image/svg+xml',
+                                                    ])
+                                                    ->visible(fn (Get $get): bool => $get('type') === 'image')
+                                                    ->required(fn (Get $get): bool => $get('type') === 'image'),
+                                                ColorPicker::make('color')
+                                                    ->label('Color')
+                                                    ->visible(fn (Get $get): bool => $get('type') === 'color')
+                                                    ->required(fn (Get $get): bool => $get('type') === 'color'),
+                                            ])
+                                            ->columns(2)
+                                            ->minItems(2)
+                                            ->addActionLabel('Add choice')
+                                            ->reorderable()
+                                            ->live()
+                                            ->itemLabel(fn (array $state): ?string => $state['label'] ?? $state['key'] ?? null)
+                                            ->columnSpanFull(),
+                                        Select::make('correct_key')
+                                            ->label('Correct choice')
+                                            ->options(function (Get $get): array {
+                                                $options = [];
+
+                                                foreach ($get('choices') ?? [] as $choice) {
+                                                    if (! is_array($choice)) {
+                                                        continue;
+                                                    }
+
+                                                    $key = (string) ($choice['key'] ?? '');
+
+                                                    if ($key === '') {
+                                                        continue;
+                                                    }
+
+                                                    $options[$key] = (string) ($choice['label'] ?? $key);
+                                                }
+
+                                                return $options;
+                                            })
+                                            ->required()
+                                            ->searchable(),
+                                    ])
+                                    ->minItems(fn (Get $get): int => $get('engine') === GameEngine::Matching->value ? 1 : 0)
+                                    ->addActionLabel('Add round')
+                                    ->reorderable()
+                                    ->collapsible()
+                                    ->itemLabel(fn (array $state): ?string => $state['center']['label'] ?? 'Round')
+                                    ->columnSpanFull(),
+                            ])
+                            ->columns(2),
                         Tab::make('Target Skills')
                             ->schema([
                                 Repeater::make('target_skills')

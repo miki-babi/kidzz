@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\GameEngine;
 use App\Enums\GameLevel;
 use App\Enums\GameStatus;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -16,6 +17,7 @@ class Game extends Model
         'description',
         'category',
         'routePath',
+        'engine',
         'imagePath',
         'status',
         'level',
@@ -31,12 +33,14 @@ class Game extends Model
         'learning_objectives',
         'sensory_characteristics',
         'gameplay',
+        'matching_config',
     ];
 
     protected function casts(): array
     {
         return [
             'status' => GameStatus::class,
+            'engine' => GameEngine::class,
             'level' => GameLevel::class,
             'min_age' => 'integer',
             'max_age' => 'integer',
@@ -50,6 +54,7 @@ class Game extends Model
             'learning_objectives' => 'array',
             'sensory_characteristics' => 'array',
             'gameplay' => 'array',
+            'matching_config' => 'array',
         ];
     }
 

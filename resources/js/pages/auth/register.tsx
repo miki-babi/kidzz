@@ -1,5 +1,6 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, router } from '@inertiajs/react';
 import { Sparkles } from 'lucide-react';
+import { useEffect } from 'react';
 import InputError from '@/components/input-error';
 import GoogleAuthButton from '@/components/google-auth-button';
 import PasswordInput from '@/components/password-input';
@@ -15,7 +16,84 @@ type Props = {
     passwordRules: string;
 };
 
+function readCookie(name: string): string | null {
+    const match = document.cookie.match(
+        new RegExp('(?:^|; )' + name.replace(/([.$?*|{}()[\]\\/+^])/g, '\\$1') + '=([^;]*)'),
+    );
+
+    return match ? decodeURIComponent(match[1]) : null;
+}
+
 export default function Register({ passwordRules }: Props) {
+    useEffect(() => {
+        // #region agent log
+        fetch('http://127.0.0.1:7606/ingest/26a063ca-4d9c-45a2-b4f6-949f5be0979c', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Debug-Session-Id': '4b7a78',
+            },
+            body: JSON.stringify({
+                sessionId: '4b7a78',
+                runId: 'pre-fix',
+                hypothesisId: 'A-C',
+                location: 'register.tsx:mount',
+                message: 'register page mount cookie/origin snapshot',
+                data: {
+                    href: window.location.href,
+                    origin: window.location.origin,
+                    protocol: window.location.protocol,
+                    hasXsrfCookie: Boolean(readCookie('XSRF-TOKEN')),
+                    xsrfCookieLen: readCookie('XSRF-TOKEN')?.length ?? 0,
+                    cookieKeys: document.cookie
+                        .split(';')
+                        .map((part) => part.trim().split('=')[0])
+                        .filter(Boolean),
+                },
+                timestamp: Date.now(),
+            }),
+        }).catch(() => {});
+        // #endregion
+
+        const remove = router.on('before', (event) => {
+            const visit = event.detail.visit;
+            if (visit.method !== 'post' || !String(visit.url).includes('register')) {
+                return;
+            }
+
+            // #region agent log
+            fetch('http://127.0.0.1:7606/ingest/26a063ca-4d9c-45a2-b4f6-949f5be0979c', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Debug-Session-Id': '4b7a78',
+                },
+                body: JSON.stringify({
+                    sessionId: '4b7a78',
+                    runId: 'pre-fix',
+                    hypothesisId: 'A-C',
+                    location: 'register.tsx:before-post',
+                    message: 'inertia about to POST register',
+                    data: {
+                        href: window.location.href,
+                        visitUrl: String(visit.url),
+                        hasXsrfCookie: Boolean(readCookie('XSRF-TOKEN')),
+                        xsrfCookieLen: readCookie('XSRF-TOKEN')?.length ?? 0,
+                        headerKeys: Object.keys(visit.headers ?? {}),
+                        hasXsrfHeader: Boolean(
+                            visit.headers?.['X-XSRF-TOKEN'] ??
+                                visit.headers?.['x-xsrf-token'],
+                        ),
+                    },
+                    timestamp: Date.now(),
+                }),
+            }).catch(() => {});
+            // #endregion
+        });
+
+        return remove;
+    }, []);
+
     return (
         <>
             <Head title="Register" />
