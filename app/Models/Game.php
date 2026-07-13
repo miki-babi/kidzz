@@ -34,6 +34,7 @@ class Game extends Model
         'sensory_characteristics',
         'gameplay',
         'matching_config',
+        'voice_config',
     ];
 
     protected function casts(): array
@@ -55,6 +56,7 @@ class Game extends Model
             'sensory_characteristics' => 'array',
             'gameplay' => 'array',
             'matching_config' => 'array',
+            'voice_config' => 'array',
         ];
     }
 

@@ -10,6 +10,17 @@ import type {Dispatch, ReactNode, SetStateAction} from 'react';
 
 export type GameEngine = 'react' | 'matching';
 
+export type LocalizedAudio = {
+    en: string | null;
+    am: string | null;
+};
+
+export interface GameVoicePayload {
+    instruction: LocalizedAudio;
+    success: LocalizedAudio;
+    prompts: Record<string, LocalizedAudio>;
+}
+
 export interface MatchingPlayFace {
     label: string;
     type: 'image' | 'color' | string;
@@ -25,6 +36,7 @@ export interface MatchingPlayRound {
     center: MatchingPlayFace;
     choices: MatchingPlayChoice[];
     correct_key: string;
+    voice?: LocalizedAudio | null;
 }
 
 export interface MatchingPlayConfig {
@@ -42,6 +54,7 @@ export interface GamePlayData {
     has_hints: boolean;
     hint_used: boolean;
     matching?: MatchingPlayConfig | null;
+    voice?: GameVoicePayload | null;
 }
 
 interface GameCompletionContextValue {

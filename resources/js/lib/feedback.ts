@@ -1,11 +1,43 @@
 // Lightweight voice + sound feedback using Web APIs (no assets needed).
 
+let currentClip: HTMLAudioElement | null = null;
+
+export function playAudioUrl(url: string): void {
+    if (typeof window === 'undefined') {
+        return;
+    }
+
+    try {
+        window.speechSynthesis?.cancel();
+    } catch {
+        /* ignore */
+    }
+
+    if (currentClip) {
+        currentClip.pause();
+        currentClip.src = '';
+        currentClip = null;
+    }
+
+    const audio = new Audio(url);
+    currentClip = audio;
+    void audio.play().catch(() => {
+        /* autoplay / decode errors — ignore */
+    });
+}
+
 export function speak(text: string) {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
         return;
     }
 
     try {
+        if (currentClip) {
+            currentClip.pause();
+            currentClip.src = '';
+            currentClip = null;
+        }
+
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
         u.rate = 0.9;
@@ -16,6 +48,23 @@ export function speak(text: string) {
         /* ignore */
     }
 }
+
+export function speakPrompt(
+    voice: { prompts: Record<string, string> } | null | undefined,
+    key: string,
+    fallbackText: string,
+): void {
+    const url = voice?.prompts[key];
+
+    if (url) {
+        playAudioUrl(url);
+
+        return;
+    }
+
+    speak(fallbackText);
+}
+
 
 let ctx: AudioContext | null = null;
 function audio(): AudioContext | null {

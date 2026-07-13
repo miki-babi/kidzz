@@ -6,7 +6,8 @@ import type { CheckResult } from '@/components/game/GameShell';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
 import { useGameCompletion } from '@/hooks/use-game-completion';
 import { useGameHint } from '@/hooks/use-game-hint';
-import { playPop, playSuccess, playWrong, speak } from '@/lib/feedback';
+import { useGameVoice } from '@/hooks/use-game-voice';
+import { playPop, playSuccess, playWrong } from '@/lib/feedback';
 import { clearLastFailedGame, markLastFailedGame } from '@/lib/game-session';
 import { useGameStartTime } from '@/lib/game-timing';
 import { shuffle } from '@/lib/shuffle';
@@ -52,6 +53,7 @@ export function Sequencing() {
         hintCount,
         retryCount,
     } = useGameHint(DEFAULT_HINT);
+    const { instruction } = useGameVoice();
     const [pool] = useState(() => shuffle(STEPS));
     const [order, setOrder] = useState<string[]>([]);
     const [checkResult, setCheckResult] = useState<CheckResult>('idle');
@@ -68,8 +70,8 @@ export function Sequencing() {
     );
 
     useEffect(() => {
-        speak('Put the steps in the right order');
-    }, []);
+        instruction('Put the steps in the right order');
+    }, [instruction]);
 
     const tap = useCallback(
         (step: Step) => {

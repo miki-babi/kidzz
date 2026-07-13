@@ -212,12 +212,67 @@ class GameForm
                                             })
                                             ->required()
                                             ->searchable(),
+                                        self::voiceFileUpload('voice.en')
+                                            ->label('Round voice (English)')
+                                            ->helperText('Played when this round starts if the UI language is English.'),
+                                        self::voiceFileUpload('voice.am')
+                                            ->label('Round voice (Amharic)')
+                                            ->helperText('Played when this round starts if the UI language is Amharic. Falls back to English if empty.'),
                                     ])
                                     ->minItems(fn (Get $get): int => $get('engine') === GameEngine::Matching->value ? 1 : 0)
                                     ->addActionLabel('Add round')
                                     ->reorderable()
                                     ->collapsible()
                                     ->itemLabel(fn (array $state): ?string => $state['center']['label'] ?? 'Round')
+                                    ->columnSpanFull(),
+                            ])
+                            ->columns(2),
+                        Tab::make('Voice')
+                            ->schema([
+                                self::voiceFileUpload('voice_config.instruction.en')
+                                    ->label('Instruction (English)')
+                                    ->helperText('Main instruction when UI language is English and no prompt clip matches.'),
+                                self::voiceFileUpload('voice_config.instruction.am')
+                                    ->label('Instruction (Amharic)')
+                                    ->helperText('Main instruction when UI language is Amharic. Falls back to English if empty.'),
+                                self::voiceFileUpload('voice_config.success.en')
+                                    ->label('Success (English)')
+                                    ->helperText('Celebration overlay when UI language is English.'),
+                                self::voiceFileUpload('voice_config.success.am')
+                                    ->label('Success (Amharic)')
+                                    ->helperText('Celebration overlay when UI language is Amharic. Falls back to English if empty.'),
+                                Repeater::make('voice_config.prompts')
+                                    ->label('Letter / prompt clips')
+                                    ->helperText(fn (Get $get): string => match ((string) $get('routePath')) {
+                                        'trace-english' => 'Pick each letter and upload its pronunciation audio.',
+                                        'trace-amharic' => 'Pick each fidel and upload its pronunciation audio.',
+                                        default => 'Pick a prompt key for this game and upload one audio clip.',
+                                    })
+                                    ->schema([
+                                        Select::make('key')
+                                            ->label('Letter / key')
+                                            ->options(fn (Get $get): array => self::promptKeyOptions((string) $get('routePath')))
+                                            ->required()
+                                            ->distinct()
+                                            ->searchable()
+                                            ->native(false)
+                                            ->helperText('Keys come from the letters/rounds used by this game.'),
+                                        TextInput::make('label')
+                                            ->label('Label')
+                                            ->maxLength(255)
+                                            ->helperText('Admin helper, e.g. “Letter A” or “ሀ”.'),
+                                        self::voiceFileUpload('file')
+                                            ->label('Audio')
+                                            ->helperText('Single pronunciation clip for this letter/prompt.')
+                                            ->required()
+                                            ->columnSpanFull(),
+                                    ])
+                                    ->columns(2)
+                                    ->addActionLabel('Add letter / prompt clip')
+                                    ->reorderable()
+                                    ->collapsible()
+                                    ->defaultItems(0)
+                                    ->itemLabel(fn (array $state): ?string => $state['label'] ?? $state['key'] ?? null)
                                     ->columnSpanFull(),
                             ])
                             ->columns(2),
@@ -395,6 +450,89 @@ class GameForm
                     ])
                     ->columnSpanFull(),
             ]);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private static function promptKeyOptions(string $routePath): array
+    {
+        return match ($routePath) {
+            'trace-english' => [
+                'A' => 'A',
+                'B' => 'B',
+                'C' => 'C',
+                'D' => 'D',
+            ],
+            'trace-amharic' => [
+                'ha' => 'ሀ (ha)',
+                'la' => 'ለ (la)',
+                'ta' => 'ጠ (ta)',
+                'ba' => 'በ (ba)',
+            ],
+            'emotions' => [
+                'happy' => 'Happy',
+                'sad' => 'Sad',
+                'angry' => 'Angry',
+            ],
+            'handwashing' => [
+                'water' => 'Water',
+                'soap' => 'Soap',
+                'rub' => 'Rub',
+                'rinse' => 'Rinse',
+                'dry' => 'Dry',
+            ],
+            'dressing' => [
+                'sunny' => 'Sunny',
+                'cold' => 'Cold',
+            ],
+            'patterns' => [
+                'round-0' => 'Round 1',
+                'round-1' => 'Round 2',
+                'round-2' => 'Round 3',
+            ],
+            default => [
+                'A' => 'A',
+                'B' => 'B',
+                'C' => 'C',
+                'D' => 'D',
+                'ha' => 'ሀ (ha)',
+                'la' => 'ለ (la)',
+                'ta' => 'ጠ (ta)',
+                'ba' => 'በ (ba)',
+            ],
+        };
+    }
+
+    private static function voiceFileUpload(string $name): FileUpload
+    {
+        return FileUpload::make($name)
+            ->disk('public')
+            ->directory('games/voice')
+            ->visibility('public')
+            // Browsers/OS often report WAV/M4A with legacy aliases, not just audio/wav.
+            ->acceptedFileTypes([
+                'audio/mpeg',
+                'audio/mp3',
+                'audio/wav',
+                'audio/x-wav',
+                'audio/wave',
+                'audio/ogg',
+                'audio/mp4',
+                'audio/x-m4a',
+                'audio/aac',
+                'audio/webm',
+            ])
+            ->mimeTypeMap([
+                'wav' => 'audio/x-wav',
+                'wave' => 'audio/wave',
+                'mp3' => 'audio/mpeg',
+                'm4a' => 'audio/mp4',
+                'aac' => 'audio/aac',
+                'ogg' => 'audio/ogg',
+                'webm' => 'audio/webm',
+            ])
+            ->maxSize(10240);
     }
 
     private static function keyValueRepeater(string $name, string $addActionLabel): Repeater

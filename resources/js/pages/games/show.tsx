@@ -11,6 +11,8 @@ import { Patterns } from '@/components/game/games/Patterns';
 import { Sequencing } from '@/components/game/games/Sequencing';
 import { Sorting } from '@/components/game/games/Sorting';
 import { TapStar } from '@/components/game/games/TapStar';
+import { TraceAmharic } from '@/components/game/games/TraceAmharic';
+import { TraceEnglish } from '@/components/game/games/TraceEnglish';
 
 const GAME_COMPONENTS: Record<string, ComponentType> = {
     'tap-star': TapStar,
@@ -22,6 +24,8 @@ const GAME_COMPONENTS: Record<string, ComponentType> = {
     emotions: Emotions,
     handwashing: HandWashing,
     dressing: Dressing,
+    'trace-english': TraceEnglish,
+    'trace-amharic': TraceAmharic,
 };
 
 export default function GameShow({

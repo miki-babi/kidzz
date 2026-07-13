@@ -5,13 +5,15 @@ import type { CheckResult } from '@/components/game/GameShell';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
 import { useGameCompletion } from '@/hooks/use-game-completion';
 import { useGameHint } from '@/hooks/use-game-hint';
-import { playPop, playSuccess, playWrong, speak } from '@/lib/feedback';
+import { useGameVoice } from '@/hooks/use-game-voice';
+import { playPop, playSuccess, playWrong } from '@/lib/feedback';
 import { clearLastFailedGame, markLastFailedGame } from '@/lib/game-session';
 import { useGameStartTime } from '@/lib/game-timing';
 
 interface Round {
     weather: string;
     label: string;
+    voiceKey: string;
     answer: string;
     choices: { key: string; emoji: string }[];
 }
@@ -20,6 +22,7 @@ const ROUNDS: Round[] = [
     {
         weather: '☀️',
         label: 'It is sunny and hot',
+        voiceKey: 'sunny',
         answer: 'tshirt',
         choices: [
             { key: 'tshirt', emoji: '👕' },
@@ -30,6 +33,7 @@ const ROUNDS: Round[] = [
     {
         weather: '❄️',
         label: 'It is cold and snowy',
+        voiceKey: 'cold',
         answer: 'jacket',
         choices: [
             { key: 'tshirt', emoji: '👕' },
@@ -52,6 +56,7 @@ export function Dressing() {
         hintCount,
         retryCount,
     } = useGameHint(DEFAULT_HINT);
+    const { promptOrInstruction } = useGameVoice();
     const [round, setRound] = useState(0);
     const [selected, setSelected] = useState<string | null>(null);
     const [checkResult, setCheckResult] = useState<CheckResult>('idle');
@@ -69,8 +74,8 @@ export function Dressing() {
     const answerIndex = r.choices.findIndex((choice) => choice.key === r.answer);
 
     useEffect(() => {
-        speak(`${r.label}. What should we wear?`);
-    }, [r.label]);
+        promptOrInstruction(r.voiceKey, `${r.label}. What should we wear?`);
+    }, [r.label, r.voiceKey, promptOrInstruction]);
 
     const pick = useCallback((key: string) => {
         playPop();

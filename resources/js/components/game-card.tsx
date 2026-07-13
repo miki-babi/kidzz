@@ -35,6 +35,8 @@ export function getGameEmoji(name: string): string {
         Sequencing: '🧩',
         'Cause & Effect': '⚡',
         CauseEffect: '⚡',
+        'Trace Letters': '✏️',
+        'Trace Fidel': '✏️',
     };
 
     for (const [key, emoji] of Object.entries(emojiMap)) {

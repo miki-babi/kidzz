@@ -8,7 +8,8 @@ import { MatchingGameShell } from '@/components/game/MatchingGameShell';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
 import { useGameCompletion } from '@/hooks/use-game-completion';
 import { useGameHint } from '@/hooks/use-game-hint';
-import { speak } from '@/lib/feedback';
+import { useGameVoice } from '@/hooks/use-game-voice';
+import { playAudioUrl, speak } from '@/lib/feedback';
 import { clearLastFailedGame, markLastFailedGame } from '@/lib/game-session';
 import { useGameStartTime } from '@/lib/game-timing';
 import type { SkillId } from '@/lib/worlds';
@@ -29,6 +30,7 @@ export interface AuthoredMatchRound {
     center: MatchFace;
     choices: MatchChoiceFace[];
     correctKey: string;
+    voice?: { en: string | null; am: string | null } | null;
 }
 
 interface MatchPairsProps {
@@ -85,6 +87,7 @@ export function MatchPairs({
     } = useGameHint(
         'Drag the piece from the middle onto the matching circle on the right.',
     );
+    const { voice, resolveClip } = useGameVoice();
     const [roundIndex, setRoundIndex] = useState(0);
     const [completedRounds, setCompletedRounds] = useState(0);
     const [locked, setLocked] = useState(false);
@@ -100,14 +103,41 @@ export function MatchPairs({
     );
 
     const round = rounds[roundIndex];
+    const roundVoiceUrl =
+        resolveClip(round?.voice)
+        || resolveClip(voice?.prompts[`round-${roundIndex}`])
+        || resolveClip(voice?.prompts[round?.correctKey ?? ''])
+        || null;
 
     useEffect(() => {
         if (!round) {
             return;
         }
 
+        // Round clip wins alone — never also play instruction audio.
+        if (roundVoiceUrl) {
+            playAudioUrl(roundVoiceUrl);
+
+            return;
+        }
+
+        const instructionUrl = resolveClip(voice?.instruction);
+
+        if (instructionUrl) {
+            playAudioUrl(instructionUrl);
+
+            return;
+        }
+
         speak(instruction);
-    }, [roundIndex, instruction, round]);
+    }, [
+        roundIndex,
+        roundVoiceUrl,
+        voice?.instruction,
+        instruction,
+        round,
+        resolveClip,
+    ]);
 
     const handleCorrect = useCallback(() => {
         if (!round || locked) {
