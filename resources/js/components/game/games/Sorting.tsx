@@ -4,7 +4,8 @@ import type { CheckResult } from '@/components/game/GameShell';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
 import { useGameCompletion } from '@/hooks/use-game-completion';
 import { useGameHint } from '@/hooks/use-game-hint';
-import { playPop, playSuccess, playWrong, speak } from '@/lib/feedback';
+import { useGameVoice } from '@/hooks/use-game-voice';
+import { playPop, playSuccess, playWrong } from '@/lib/feedback';
 import { useGameStartTime } from '@/lib/game-timing';
 
 interface Item {
@@ -34,6 +35,7 @@ export function Sorting() {
         hintCount,
         retryCount,
     } = useGameHint(DEFAULT_HINT);
+    const { instruction } = useGameVoice();
     const [done, setDone] = useState<string[]>([]);
     const [selected, setSelected] = useState<Item | null>(null);
     const [glow, setGlow] = useState<string | null>(null);
@@ -50,8 +52,8 @@ export function Sorting() {
     );
 
     useEffect(() => {
-        speak('Put the food in the right basket');
-    }, []);
+        instruction('Put the food in the right basket');
+    }, [instruction]);
 
     function drop(cat: 'fruit' | 'veg') {
         if (!selected) {

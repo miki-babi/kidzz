@@ -4,21 +4,23 @@ import type { CheckResult } from '@/components/game/GameShell';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
 import { useGameCompletion } from '@/hooks/use-game-completion';
 import { useGameHint } from '@/hooks/use-game-hint';
-import { playPop, playSuccess, speak } from '@/lib/feedback';
+import { useGameVoice } from '@/hooks/use-game-voice';
+import { playPop, playSuccess } from '@/lib/feedback';
 import { useGameStartTime } from '@/lib/game-timing';
 
 interface Scene {
+    key: string;
     voice: string;
     action: string; // emoji button
     visual: string;
 }
 
 const SCENES: Scene[] = [
-    { voice: 'Turn on the water', action: '🚰', visual: '🚰' },
-    { voice: 'Use the soap', action: '🧼', visual: '🫧' },
-    { voice: 'Rub your hands together', action: '👐', visual: '🤲' },
-    { voice: 'Rinse your hands', action: '💧', visual: '💦' },
-    { voice: 'Dry your hands', action: '🧻', visual: '✨' },
+    { key: 'water', voice: 'Turn on the water', action: '🚰', visual: '🚰' },
+    { key: 'soap', voice: 'Use the soap', action: '🧼', visual: '🫧' },
+    { key: 'rub', voice: 'Rub your hands together', action: '👐', visual: '🤲' },
+    { key: 'rinse', voice: 'Rinse your hands', action: '💧', visual: '💦' },
+    { key: 'dry', voice: 'Dry your hands', action: '🧻', visual: '✨' },
 ];
 const DEFAULT_HINT =
     'Follow each step in order: water, soap, rub, rinse, then dry.';
@@ -26,6 +28,7 @@ const DEFAULT_HINT =
 export function HandWashing() {
     const { hintText, hintVisible, openHint, closeHint, hintCount, retryCount } =
         useGameHint(DEFAULT_HINT);
+    const { promptOrInstruction } = useGameVoice();
     const [step, setStep] = useState(0);
     const [checkResult] = useState<CheckResult>('idle');
     const [won, setWon] = useState(false);
@@ -41,9 +44,9 @@ export function HandWashing() {
 
     useEffect(() => {
         if (scene) {
-            speak(scene.voice);
+            promptOrInstruction(scene.key, scene.voice);
         }
-    }, [step, scene]);
+    }, [step, scene, promptOrInstruction]);
 
     function tap() {
         playSuccess();

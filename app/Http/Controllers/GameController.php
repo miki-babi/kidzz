@@ -10,6 +10,7 @@ use App\Services\ParentalControlService;
 use App\Services\SkillScoreService;
 use App\Services\UserGameQueueService;
 use App\Support\MatchingConfigPresenter;
+use App\Support\VoiceConfigPresenter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -115,6 +116,7 @@ class GameController extends Controller
                 'matching' => $engine === GameEngine::Matching
                     ? MatchingConfigPresenter::toPlayPayload($game->matching_config)
                     : null,
+                'voice' => VoiceConfigPresenter::toPlayPayload($game->voice_config),
             ],
         ]);
     }

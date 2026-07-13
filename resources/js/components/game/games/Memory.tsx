@@ -4,7 +4,8 @@ import type { CheckResult } from '@/components/game/GameShell';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
 import { useGameCompletion } from '@/hooks/use-game-completion';
 import { useGameHint } from '@/hooks/use-game-hint';
-import { playPop, playSuccess, playWrong, speak } from '@/lib/feedback';
+import { useGameVoice } from '@/hooks/use-game-voice';
+import { playPop, playSuccess, playWrong } from '@/lib/feedback';
 import { useGameStartTime } from '@/lib/game-timing';
 
 const FACES = ['🐶', '🐱', '🐵'];
@@ -32,6 +33,7 @@ export function Memory() {
         hintCount,
         retryCount,
     } = useGameHint(DEFAULT_HINT);
+    const { instruction } = useGameVoice();
     const [cards] = useState(build);
     const [flipped, setFlipped] = useState<number[]>([]);
     const [done, setDone] = useState<string[]>([]);
@@ -48,8 +50,8 @@ export function Memory() {
     );
 
     useEffect(() => {
-        speak('Find the matching pairs');
-    }, []);
+        instruction('Find the matching pairs');
+    }, [instruction]);
 
     function flip(card: Card) {
         if (busy || flipped.includes(card.id) || done.includes(card.face)) {

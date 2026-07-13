@@ -5,7 +5,8 @@ import type { CheckResult } from '@/components/game/GameShell';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
 import { useGameCompletion } from '@/hooks/use-game-completion';
 import { useGameHint } from '@/hooks/use-game-hint';
-import { playPop, playSuccess, playWrong, speak } from '@/lib/feedback';
+import { useGameVoice } from '@/hooks/use-game-voice';
+import { playPop, playSuccess, playWrong } from '@/lib/feedback';
 import { clearLastFailedGame, markLastFailedGame } from '@/lib/game-session';
 import { useGameStartTime } from '@/lib/game-timing';
 
@@ -61,6 +62,7 @@ export function Patterns() {
         hintCount,
         retryCount,
     } = useGameHint(DEFAULT_HINT);
+    const { promptOrInstruction } = useGameVoice();
     const [round, setRound] = useState(0);
     const [selected, setSelected] = useState<string | null>(null);
     const [checkResult, setCheckResult] = useState<CheckResult>('idle');
@@ -78,8 +80,8 @@ export function Patterns() {
     const answerIndex = r.choices.findIndex((choice) => choice === r.answer);
 
     useEffect(() => {
-        speak('What comes next?');
-    }, [round]);
+        promptOrInstruction(`round-${round}`, 'What comes next?');
+    }, [round, promptOrInstruction]);
 
     const pick = useCallback((c: string) => {
         playPop();

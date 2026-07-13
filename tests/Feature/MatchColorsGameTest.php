@@ -71,6 +71,73 @@ class MatchColorsGameTest extends TestCase
                 ->where('game.matching.rounds.0.correct_key', 'red')
                 ->where('game.matching.rounds.0.center.color', '#ef4444')
                 ->where('game.matching.rounds.0.choices.0.key', 'red')
+                ->where('game.matching.rounds.0.voice.en', null)
+                ->where('game.matching.rounds.0.voice.am', null)
+            );
+    }
+
+    public function test_matching_game_resolves_round_voice_urls(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create(['onboarded' => true]);
+        $voiceEn = 'games/voice/round-red-en.mp3';
+        $voiceAm = 'games/voice/round-red-am.mp3';
+        Storage::disk('public')->put($voiceEn, 'fake-audio');
+        Storage::disk('public')->put($voiceAm, 'fake-audio');
+
+        $game = Game::query()->create([
+            'name' => 'Match Colors',
+            'routePath' => 'match-colors',
+            'engine' => GameEngine::Matching,
+            'status' => GameStatus::Active,
+            'matching_config' => [
+                'instruction' => 'Drag the matching color',
+                'skill' => 'matching',
+                'rounds' => [
+                    [
+                        'center' => [
+                            'label' => 'Red',
+                            'type' => 'color',
+                            'color' => '#ef4444',
+                        ],
+                        'choices' => [
+                            [
+                                'key' => 'red',
+                                'label' => 'Red',
+                                'type' => 'color',
+                                'color' => '#ef4444',
+                            ],
+                            [
+                                'key' => 'blue',
+                                'label' => 'Blue',
+                                'type' => 'color',
+                                'color' => '#3b82f6',
+                            ],
+                        ],
+                        'correct_key' => 'red',
+                        'voice' => [
+                            'en' => $voiceEn,
+                            'am' => $voiceAm,
+                        ],
+                    ],
+                ],
+            ],
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('games.show', $game))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('games/show')
+                ->where(
+                    'game.matching.rounds.0.voice.en',
+                    Storage::disk('public')->url($voiceEn),
+                )
+                ->where(
+                    'game.matching.rounds.0.voice.am',
+                    Storage::disk('public')->url($voiceAm),
+                )
             );
     }
 

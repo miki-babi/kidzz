@@ -1,7 +1,8 @@
 import { Link } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import { useGameCompletionState } from '@/components/game/game-play-context';
-import { playCheer, speak } from '@/lib/feedback';
+import { useGameVoice } from '@/hooks/use-game-voice';
+import { playCheer } from '@/lib/feedback';
 import { show as gamesShow } from '@/routes/games';
 
 interface RewardOverlayProps {
@@ -13,14 +14,15 @@ interface RewardOverlayProps {
 export function RewardOverlay({ stars, gameRoute }: RewardOverlayProps) {
     const [show, setShow] = useState(false);
     const { nextGameRoute, queueResolved } = useGameCompletionState();
+    const { success } = useGameVoice();
 
     useEffect(() => {
         const timer = setTimeout(() => setShow(true), 300);
         playCheer();
-        speak('Great job!');
+        success('Great job!');
 
         return () => clearTimeout(timer);
-    }, []);
+    }, [success]);
 
     const continueHref =
         queueResolved && nextGameRoute

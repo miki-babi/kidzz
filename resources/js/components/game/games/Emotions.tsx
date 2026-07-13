@@ -5,7 +5,8 @@ import type { CheckResult } from '@/components/game/GameShell';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
 import { useGameCompletion } from '@/hooks/use-game-completion';
 import { useGameHint } from '@/hooks/use-game-hint';
-import { playPop, playSuccess, playWrong, speak } from '@/lib/feedback';
+import { useGameVoice } from '@/hooks/use-game-voice';
+import { playPop, playSuccess, playWrong } from '@/lib/feedback';
 import { markLastFailedGame, clearLastFailedGame } from '@/lib/game-session';
 import { useGameStartTime } from '@/lib/game-timing';
 
@@ -31,6 +32,7 @@ export function Emotions() {
         hintCount,
         retryCount,
     } = useGameHint(DEFAULT_HINT);
+    const { promptOrInstruction } = useGameVoice();
     const [round, setRound] = useState(0);
     const [selected, setSelected] = useState<string | null>(null);
     const [checkResult, setCheckResult] = useState<CheckResult>('idle');
@@ -48,8 +50,8 @@ export function Emotions() {
     const targetIndex = FACES.findIndex((face) => face.key === target);
 
     useEffect(() => {
-        speak(`Tap the ${target} face`);
-    }, [target]);
+        promptOrInstruction(target, `Tap the ${target} face`);
+    }, [target, promptOrInstruction]);
 
     const pick = useCallback((key: string) => {
         playPop();

@@ -41,6 +41,7 @@ export function DynamicMatchingGame() {
             ...toMatchFace(choice),
         })),
         correctKey: round.correct_key,
+        voice: round.voice ?? null,
     }));
 
     return (

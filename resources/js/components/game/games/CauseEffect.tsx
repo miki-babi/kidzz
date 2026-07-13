@@ -4,7 +4,8 @@ import type { CheckResult } from '@/components/game/GameShell';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
 import { useGameCompletion } from '@/hooks/use-game-completion';
 import { useGameHint } from '@/hooks/use-game-hint';
-import { playPop, playSuccess, playWrong, speak } from '@/lib/feedback';
+import { useGameVoice } from '@/hooks/use-game-voice';
+import { playPop, playSuccess, playWrong } from '@/lib/feedback';
 import { useGameStartTime } from '@/lib/game-timing';
 
 const CHOICES = [
@@ -25,6 +26,7 @@ export function CauseEffect() {
         hintCount,
         retryCount,
     } = useGameHint(DEFAULT_HINT);
+    const { instruction } = useGameVoice();
     const [plant, setPlant] = useState('🥀');
     const [shake, setShake] = useState<string | null>(null);
     const [checkResult] = useState<CheckResult>('idle');
@@ -39,8 +41,8 @@ export function CauseEffect() {
     );
 
     useEffect(() => {
-        speak('The plant is sad. What does it need?');
-    }, []);
+        instruction('The plant is sad. What does it need?');
+    }, [instruction]);
 
     function pick(c: (typeof CHOICES)[number]) {
         if (c.correct) {

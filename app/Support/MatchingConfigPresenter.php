@@ -14,7 +14,8 @@ class MatchingConfigPresenter
      *     rounds: list<array{
      *         center: array{label: string, type: string, color: string|null, asset_url: string|null},
      *         choices: list<array{key: string, label: string, type: string, color: string|null, asset_url: string|null}>,
-     *         correct_key: string
+     *         correct_key: string,
+     *         voice: array{en: string|null, am: string|null}
      *     }>
      * }|null
      */
@@ -58,7 +59,7 @@ class MatchingConfigPresenter
                     'label' => (string) ($choice['label'] ?? $key),
                     'type' => (string) ($choice['type'] ?? 'image'),
                     'color' => isset($choice['color']) ? (string) $choice['color'] : null,
-                    'asset_url' => self::resolveAssetUrl($choice['asset'] ?? null),
+                    'asset_url' => self::resolvePublicUrl($choice['asset'] ?? null),
                 ];
             }
 
@@ -77,10 +78,11 @@ class MatchingConfigPresenter
                     'label' => (string) ($center['label'] ?? 'Match'),
                     'type' => (string) ($center['type'] ?? 'image'),
                     'color' => isset($center['color']) ? (string) $center['color'] : null,
-                    'asset_url' => self::resolveAssetUrl($center['asset'] ?? null),
+                    'asset_url' => self::resolvePublicUrl($center['asset'] ?? null),
                 ],
                 'choices' => $choices,
                 'correct_key' => $correctKey,
+                'voice' => VoiceConfigPresenter::resolveLocalizedAudio($round['voice'] ?? null),
             ];
         }
 
@@ -95,8 +97,12 @@ class MatchingConfigPresenter
         ];
     }
 
-    private static function resolveAssetUrl(mixed $path): ?string
+    private static function resolvePublicUrl(mixed $path): ?string
     {
+        if (is_array($path)) {
+            $path = $path[0] ?? null;
+        }
+
         if (! is_string($path) || $path === '') {
             return null;
         }

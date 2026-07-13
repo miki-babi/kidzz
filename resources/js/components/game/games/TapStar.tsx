@@ -5,7 +5,8 @@ import type { CheckResult } from '@/components/game/GameShell';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
 import { useGameCompletion } from '@/hooks/use-game-completion';
 import { useGameHint } from '@/hooks/use-game-hint';
-import { playPop, speak } from '@/lib/feedback';
+import { useGameVoice } from '@/hooks/use-game-voice';
+import { playPop } from '@/lib/feedback';
 import { useGameStartTime } from '@/lib/game-timing';
 
 const TARGET = 5;
@@ -15,6 +16,7 @@ export function TapStar() {
     useGamePlay();
     const { hintText, hintVisible, openHint, closeHint, hintCount, retryCount } =
         useGameHint(DEFAULT_HINT);
+    const { instruction } = useGameVoice();
     const [count, setCount] = useState(0);
     const [pos, setPos] = useState({ x: 50, y: 50 });
     const [checkResult] = useState<CheckResult>('idle');
@@ -30,8 +32,8 @@ export function TapStar() {
     const sparkRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        speak('Tap the star');
-    }, []);
+        instruction('Tap the star');
+    }, [instruction]);
 
     useEffect(() => {
         if (won) {

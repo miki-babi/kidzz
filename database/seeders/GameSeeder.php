@@ -432,6 +432,86 @@ class GameSeeder extends Seeder
                     ],
                 ),
             ],
+            [
+                'name' => 'Trace Letters',
+                'description' => 'Trace A, B, C, and D by following the green dots.',
+                'category' => 'Communication Skill',
+                'routePath' => 'trace-english',
+                'imagePath' => 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=600',
+                'metadata' => $this->gameMetadata(
+                    level: 1,
+                    minAge: 3,
+                    maxAge: 8,
+                    targetSkills: [
+                        'language' => '5-25',
+                        'attention' => '5-20',
+                    ],
+                    skillAwards: [
+                        'language' => 6,
+                        'attention' => 3,
+                    ],
+                    skillRegressions: [
+                        'language' => 1,
+                    ],
+                    hints: [
+                        'Follow the green dots in order along each stroke.',
+                        'Finish one stroke before starting the next.',
+                    ],
+                    learningObjectives: [
+                        'Letter Formation',
+                        'Fine Motor Control',
+                    ],
+                    sensory: [
+                        'sound_intensity' => 'low',
+                        'visual_stimulation' => 'medium',
+                    ],
+                    gameplay: [
+                        'average_session_duration_minutes' => '5',
+                        'number_of_rounds' => '4',
+                        'play_style' => 'guided',
+                    ],
+                ),
+            ],
+            [
+                'name' => 'Trace Fidel',
+                'description' => 'Trace ሀ, ለ, ጠ, and በ by following the green dots.',
+                'category' => 'Communication Skill',
+                'routePath' => 'trace-amharic',
+                'imagePath' => 'https://images.unsplash.com/photo-1456513086600-f7857adb3f63?w=600',
+                'metadata' => $this->gameMetadata(
+                    level: 1,
+                    minAge: 3,
+                    maxAge: 9,
+                    targetSkills: [
+                        'language' => '5-25',
+                        'attention' => '5-20',
+                    ],
+                    skillAwards: [
+                        'language' => 6,
+                        'attention' => 3,
+                    ],
+                    skillRegressions: [
+                        'language' => 1,
+                    ],
+                    hints: [
+                        'Follow the green dots in order along each stroke.',
+                        'Finish one stroke before starting the next.',
+                    ],
+                    learningObjectives: [
+                        'Fidel Formation',
+                        'Fine Motor Control',
+                    ],
+                    sensory: [
+                        'sound_intensity' => 'low',
+                        'visual_stimulation' => 'medium',
+                    ],
+                    gameplay: [
+                        'average_session_duration_minutes' => '5',
+                        'number_of_rounds' => '4',
+                        'play_style' => 'guided',
+                    ],
+                ),
+            ],
         ];
 
         foreach ($games as $game) {
