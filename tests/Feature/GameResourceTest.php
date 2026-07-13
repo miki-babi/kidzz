@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\GameEngine;
 use App\Enums\GameLevel;
 use App\Enums\GameStatus;
 use App\Filament\Resources\Games\Pages\CreateGame;
@@ -75,6 +76,8 @@ class GameResourceTest extends TestCase
                     ['objective' => 'Emotion Recognition'],
                     ['objective' => 'Social Understanding'],
                 ],
+                'skill_regressions' => [],
+                'hints' => [],
             ])
             ->call('create')
             ->assertHasNoFormErrors();
@@ -214,5 +217,89 @@ class GameResourceTest extends TestCase
             ])
             ->call('create')
             ->assertHasFormErrors(['routePath' => 'required']);
+    }
+
+    public function test_admin_can_create_matching_engine_game_with_color_and_image_items(): void
+    {
+        Storage::fake('public');
+
+        $admin = User::factory()->create([
+            'is_admin' => true,
+        ]);
+
+        $skill = Skill::query()->create([
+            'name' => 'Matching',
+            'slug' => 'matching',
+            'category' => 'Foundation',
+            'is_active' => true,
+        ]);
+
+        $assetPath = UploadedFile::fake()
+            ->image('apple.png')
+            ->store('games/matching', 'public');
+
+        $this->actingAs($admin);
+
+        Livewire::test(CreateGame::class)
+            ->fillForm([
+                'name' => 'Match Fruits',
+                'routePath' => 'match-fruits',
+                'engine' => GameEngine::Matching->value,
+                'status' => GameStatus::Active->value,
+                'level' => GameLevel::One->value,
+                'matching_config' => [
+                    'instruction' => 'Drag the matching fruit',
+                    'skill' => $skill->slug,
+                    'rounds' => [
+                        [
+                            'center' => [
+                                'label' => 'Apple outline',
+                                'type' => 'image',
+                                'asset' => [$assetPath],
+                            ],
+                            'choices' => [
+                                [
+                                    'key' => 'apple',
+                                    'label' => 'Apple',
+                                    'type' => 'image',
+                                    'asset' => [$assetPath],
+                                ],
+                                [
+                                    'key' => 'red',
+                                    'label' => 'Red',
+                                    'type' => 'color',
+                                    'color' => '#ef4444',
+                                ],
+                                [
+                                    'key' => 'blue',
+                                    'label' => 'Blue',
+                                    'type' => 'color',
+                                    'color' => '#3b82f6',
+                                ],
+                            ],
+                            'correct_key' => 'apple',
+                        ],
+                    ],
+                ],
+                'target_skills' => [],
+                'skill_awards' => [],
+                'skill_regressions' => [],
+                'hints' => [],
+                'sensory_characteristics' => [],
+                'gameplay' => [],
+                'learning_objectives' => [],
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $game = Game::query()->where('routePath', 'match-fruits')->first();
+
+        $this->assertNotNull($game);
+        $this->assertSame(GameEngine::Matching, $game->engine);
+        $this->assertSame('Drag the matching fruit', $game->matching_config['instruction']);
+        $this->assertSame('apple', $game->matching_config['rounds'][0]['correct_key']);
+        $this->assertSame($assetPath, $game->matching_config['rounds'][0]['center']['asset']);
+        $this->assertSame($assetPath, $game->matching_config['rounds'][0]['choices'][0]['asset']);
+        $this->assertSame('#ef4444', $game->matching_config['rounds'][0]['choices'][1]['color']);
     }
 }

@@ -1,19 +1,47 @@
 import {
     createContext,
     useContext,
-    useState,
-    type Dispatch,
-    type ReactNode,
-    type SetStateAction,
+    useState
+    
+    
+    
 } from 'react';
+import type {Dispatch, ReactNode, SetStateAction} from 'react';
+
+export type GameEngine = 'react' | 'matching';
+
+export interface MatchingPlayFace {
+    label: string;
+    type: 'image' | 'color' | string;
+    color: string | null;
+    asset_url: string | null;
+}
+
+export interface MatchingPlayChoice extends MatchingPlayFace {
+    key: string;
+}
+
+export interface MatchingPlayRound {
+    center: MatchingPlayFace;
+    choices: MatchingPlayChoice[];
+    correct_key: string;
+}
+
+export interface MatchingPlayConfig {
+    instruction: string;
+    skill: string;
+    rounds: MatchingPlayRound[];
+}
 
 export interface GamePlayData {
     id: number;
     routePath: string;
     name: string;
+    engine?: GameEngine;
     hints: unknown[];
     has_hints: boolean;
     hint_used: boolean;
+    matching?: MatchingPlayConfig | null;
 }
 
 interface GameCompletionContextValue {

@@ -1,36 +1,76 @@
-import { useState, useEffect, useCallback } from 'react';
+import { router } from '@inertiajs/react';
+import { useCallback, useEffect, useState } from 'react';
 import { useGamePlay } from '@/components/game/game-play-context';
-import { GameShell } from '@/components/game/GameShell';
-import type { CheckResult } from '@/components/game/GameShell';
+import { matchingShellLayout as layout } from '@/components/game/matching/matching-shell-layout';
+import { MatchingRound } from '@/components/game/matching/MatchingRound';
+import type { MatchingChoice } from '@/components/game/matching/MatchingRound';
+import { MatchingGameShell } from '@/components/game/MatchingGameShell';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
 import { useGameCompletion } from '@/hooks/use-game-completion';
 import { useGameHint } from '@/hooks/use-game-hint';
-import { playPop, playSuccess, playWrong, speak } from '@/lib/feedback';
+import { speak } from '@/lib/feedback';
 import { clearLastFailedGame, markLastFailedGame } from '@/lib/game-session';
 import { useGameStartTime } from '@/lib/game-timing';
-import { shuffle } from '@/lib/shuffle';
 import type { SkillId } from '@/lib/worlds';
+import { dashboard } from '@/routes';
 
-interface MatchItem {
-    key: string;
+export interface MatchFace {
     label: string;
     isColor?: boolean;
     color?: string;
+    assetUrl?: string | null;
+}
+
+export interface MatchChoiceFace extends MatchFace {
+    key: string;
+}
+
+export interface AuthoredMatchRound {
+    center: MatchFace;
+    choices: MatchChoiceFace[];
+    correctKey: string;
 }
 
 interface MatchPairsProps {
     gameId: string;
-    skill: SkillId;
-    title: string;
+    skill: SkillId | string;
     instruction: string;
-    items: MatchItem[];
+    rounds: AuthoredMatchRound[];
+}
+
+function renderFace(item: MatchFace, big = false) {
+    if (item.isColor && item.color) {
+        return (
+            <span
+                className={`block rounded-full ${big ? 'size-16 sm:size-20' : 'size-12 sm:size-14'}`}
+                style={{ backgroundColor: item.color }}
+            />
+        );
+    }
+
+    if (item.assetUrl) {
+        return (
+            <img
+                src={item.assetUrl}
+                alt={item.label}
+                className={`object-contain ${big ? 'size-16 sm:size-20' : 'size-12 sm:size-14'}`}
+                draggable={false}
+            />
+        );
+    }
+
+    return (
+        <span className={big ? 'text-4xl sm:text-5xl' : 'text-3xl sm:text-4xl'}>
+            {item.label}
+        </span>
+    );
 }
 
 export function MatchPairs({
     gameId,
     skill,
     instruction,
-    items,
+    rounds,
 }: MatchPairsProps) {
     const game = useGamePlay();
     const {
@@ -42,12 +82,13 @@ export function MatchPairs({
         resetMissStreak,
         hintCount,
         retryCount,
-    } = useGameHint('Find the matching pair on the bottom row.');
-    const [bottom] = useState(() => shuffle(items));
-    const [selected, setSelected] = useState<string | null>(null);
-    const [matched, setMatched] = useState<string[]>([]);
-    const [checkResult] = useState<CheckResult>('idle');
-    const [wrong, setWrong] = useState<string | null>(null);
+    } = useGameHint(
+        'Drag the piece from the middle onto the matching circle on the right.',
+    );
+    const [roundIndex, setRoundIndex] = useState(0);
+    const [completedRounds, setCompletedRounds] = useState(0);
+    const [locked, setLocked] = useState(false);
+    const [paused, setPaused] = useState(false);
     const [won, setWon] = useState(false);
     const startTime = useGameStartTime();
     const complete = useGameCompletion(
@@ -57,185 +98,126 @@ export function MatchPairs({
         retryCount,
         startTime,
     );
-    const demoItem = items[0];
+
+    const round = rounds[roundIndex];
 
     useEffect(() => {
-        speak(instruction);
-    }, [instruction]);
-
-    function renderFace(it: MatchItem, big = false) {
-        if (it.isColor) {
-            return (
-                <span
-                    className={`block rounded-full ${big ? 'size-16' : 'size-12'}`}
-                    style={{ backgroundColor: it.color }}
-                />
-            );
+        if (!round) {
+            return;
         }
 
-        return (
-            <span className={big ? 'text-4xl' : 'text-3xl'}>{it.label}</span>
-        );
+        speak(instruction);
+    }, [roundIndex, instruction, round]);
+
+    const handleCorrect = useCallback(() => {
+        if (!round || locked) {
+            return;
+        }
+
+        resetMissStreak();
+        setLocked(true);
+        const nextCompleted = completedRounds + 1;
+        setCompletedRounds(nextCompleted);
+
+        window.setTimeout(() => {
+            if (nextCompleted >= rounds.length) {
+                complete(100);
+                clearLastFailedGame();
+                setWon(true);
+
+                return;
+            }
+
+            setRoundIndex((index) => index + 1);
+            setLocked(false);
+        }, 450);
+    }, [
+        round,
+        locked,
+        completedRounds,
+        rounds.length,
+        complete,
+        resetMissStreak,
+    ]);
+
+    const handleIncorrect = useCallback(() => {
+        registerMiss();
+        markLastFailedGame(game.routePath, game.name);
+    }, [registerMiss, game.routePath, game.name]);
+
+    const handleExit = useCallback(() => {
+        router.visit(dashboard.url());
+    }, []);
+
+    if (!round) {
+        return null;
     }
 
-    const tapTop = useCallback(
-        (key: string) => {
-            const isDone = matched.includes(key);
-
-            if (isDone || checkResult !== 'idle') {
-                return;
-            }
-
-            playPop();
-            setSelected(key);
-        },
-        [matched, checkResult],
-    );
-
-    const tapBottom = useCallback(
-        (it: MatchItem) => {
-            if (matched.includes(it.key) || won || checkResult !== 'idle') {
-                return;
-            }
-
-            if (selected === it.key) {
-                playSuccess();
-                resetMissStreak();
-                const next = [...matched, it.key];
-                setMatched(next);
-                setSelected(null);
-
-                if (next.length >= items.length) {
-                    complete(100);
-                    clearLastFailedGame();
-                    setTimeout(() => setWon(true), 500);
-                }
-            } else {
-                playWrong();
-                registerMiss();
-                setWrong(it.key);
-                markLastFailedGame(game.routePath, game.name);
-                setTimeout(() => setWrong(null), 400);
-            }
-        },
-        [
-            selected,
-            matched,
-            items.length,
-            gameId,
-            skill,
-            won,
-            checkResult,
-            startTime,
-            game.routePath,
-            game.name,
-            registerMiss,
-            resetMissStreak,
-            hintCount,
-            retryCount,
-        ],
-    );
+    const choices: MatchingChoice[] = round.choices.map((item) => ({
+        id: item.key,
+        render: () => renderFace(item),
+    }));
 
     return (
-        <GameShell
-            instruction={instruction}
-            mascot="🦉"
-            totalRounds={items.length}
-            currentRound={matched.length}
-            checkEnabled={true}
-            onCheck={() => {}}
-            checkResult={checkResult}
-            onNext={() => {}}
-            hintText={hintText}
-            hintContent={
-                demoItem ? (
-                    <div className="relative mx-auto w-full max-w-xs">
-                        <p className="mb-2 text-xs font-bold text-[#777777]">
-                            Demo: tap top, then matching bottom
-                        </p>
-                        <div className="space-y-2">
-                            <div className="flex justify-center">
-                                <div className="flex size-16 items-center justify-center rounded-xl border-2 border-[#1CB0F6] bg-[#DDF4FF]">
-                                    {renderFace(demoItem)}
-                                </div>
-                            </div>
-                            <div className="text-center text-xs font-black text-[#B8B8B8]">
-                                ↓
-                            </div>
-                            <div className="flex justify-center">
-                                <div className="flex size-16 items-center justify-center rounded-xl border-2 border-[#1CB0F6] bg-[#DDF4FF]">
-                                    {renderFace(demoItem)}
-                                </div>
-                            </div>
+        <MatchingGameShell
+            totalRounds={rounds.length}
+            currentRound={completedRounds}
+            paused={paused}
+            onPause={() => setPaused(true)}
+            onResume={() => setPaused(false)}
+            onExit={handleExit}
+            hint={
+                hintVisible ? (
+                    <div className="absolute top-20 right-4 left-4 z-30 mx-auto max-w-lg rounded-2xl border-2 border-[#FFC800] bg-[#FFF8D6] px-4 py-3 sm:top-24">
+                        <div className="flex items-start justify-between gap-3">
+                            <p className="text-sm font-bold text-[#3C3C3C] sm:text-base">
+                                <span className="mr-1">💡</span>
+                                {hintText}
+                            </p>
+                            <button
+                                type="button"
+                                onClick={closeHint}
+                                aria-label="Close hint"
+                                className="shrink-0 text-sm font-black text-[#777777]"
+                            >
+                                ✕
+                            </button>
                         </div>
-
-                        <span className="hint-hand-demo hint-hand-swipe-down top-8 left-1/2">
-                            👆
-                        </span>
                     </div>
                 ) : null
             }
-            hintVisible={hintVisible}
-            onHintOpen={openHint}
-            onHintClose={closeHint}
         >
-            <div className="flex w-full max-w-xl flex-col gap-4 sm:gap-6">
-                {/* Top row - items to match */}
-                <div className="flex flex-wrap justify-center gap-3">
-                    {items.map((it) => {
-                        const isDone = matched.includes(it.key);
-                        const isSelected = selected === it.key;
+            {!hintVisible && (
+                <button
+                    type="button"
+                    onClick={openHint}
+                    aria-label="Show hint"
+                    className="absolute z-20 flex items-center justify-center rounded-full border-2 border-[#FFC800] bg-[#FFF8D6] text-xl transition-transform active:scale-95"
+                    style={{
+                        top: layout.hint.top,
+                        right: layout.hint.right,
+                        width: layout.hint.size,
+                        height: layout.hint.size,
+                    }}
+                >
+                    💡
+                </button>
+            )}
 
-                        return (
-                            <button
-                                key={it.key}
-                                onClick={() => tapTop(it.key)}
-                                className={`flex size-24 items-center justify-center rounded-2xl border-2 transition-all duration-150 active:scale-[0.95] ${
-                                    isDone
-                                        ? 'border-[#58CC02] bg-[#D7FFB8] opacity-40 shadow-[0_4px_0_#3F9100]'
-                                        : isSelected
-                                          ? 'border-[#1CB0F6] bg-[#DDF4FF] shadow-[0_4px_0_#0E7DB3]'
-                                          : 'border-[#E5E5E5] bg-white shadow-[0_4px_0_#D0D0D0] hover:-translate-y-0.5 hover:shadow-[0_6px_0_#D0D0D0]'
-                                }`}
-                            >
-                                {renderFace(it, true)}
-                            </button>
-                        );
-                    })}
-                </div>
-
-                {/* Divider */}
-                <div className="flex items-center gap-3">
-                    <div className="h-px flex-1 bg-[#E5E5E5]" />
-                    <span className="text-base font-bold text-[#777777]">
-                        Match below
-                    </span>
-                    <div className="h-px flex-1 bg-[#E5E5E5]" />
-                </div>
-
-                {/* Bottom row - shuffled choices */}
-                <div className="flex flex-wrap justify-center gap-3">
-                    {bottom.map((it) => {
-                        const isDone = matched.includes(it.key);
-
-                        return (
-                            <button
-                                key={it.key}
-                                onClick={() => tapBottom(it)}
-                                className={`flex size-24 items-center justify-center rounded-2xl border-2 transition-all duration-150 active:scale-[0.95] ${
-                                    isDone
-                                        ? 'border-[#58CC02] bg-[#D7FFB8] shadow-[0_4px_0_#3F9100]'
-                                        : 'border-[#E5E5E5] bg-white shadow-[0_4px_0_#D0D0D0] hover:-translate-y-0.5 hover:shadow-[0_6px_0_#D0D0D0]'
-                                } ${wrong === it.key ? 'animate-wiggle' : ''}`}
-                            >
-                                {renderFace(it)}
-                            </button>
-                        );
-                    })}
-                </div>
-            </div>
+            <MatchingRound
+                key={roundIndex}
+                target={{
+                    id: round.correctKey,
+                    render: () => renderFace(round.center, true),
+                }}
+                choices={choices}
+                correctId={round.correctKey}
+                onCorrect={handleCorrect}
+                onIncorrect={handleIncorrect}
+                locked={locked || paused}
+            />
 
             {won && <RewardOverlay stars={3} gameRoute={gameId} />}
-        </GameShell>
+        </MatchingGameShell>
     );
 }

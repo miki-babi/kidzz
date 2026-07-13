@@ -57,7 +57,13 @@ class GameSeeder extends Seeder
                 'description' => 'Match the colors together!',
                 'category' => 'Sensory Space',
                 'routePath' => 'match-colors',
+                'engine' => 'matching',
                 'imagePath' => 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?w=600',
+                'matching_config' => [
+                    'instruction' => 'Drag the matching color',
+                    'skill' => 'matching',
+                    'rounds' => $this->matchColorRounds(),
+                ],
                 'metadata' => $this->gameMetadata(
                     level: 1,
                     minAge: 3,
@@ -441,6 +447,55 @@ class GameSeeder extends Seeder
                 ],
             );
         }
+    }
+
+    /**
+     * @return list<array{
+     *     center: array{label: string, type: string, color: string},
+     *     choices: list<array{key: string, label: string, type: string, color: string}>,
+     *     correct_key: string
+     * }>
+     */
+    private function matchColorRounds(): array
+    {
+        $colors = [
+            ['key' => 'red', 'label' => 'Red', 'color' => '#ef4444'],
+            ['key' => 'blue', 'label' => 'Blue', 'color' => '#3b82f6'],
+            ['key' => 'green', 'label' => 'Green', 'color' => '#22c55e'],
+            ['key' => 'yellow', 'label' => 'Yellow', 'color' => '#eab308'],
+        ];
+
+        $rounds = [];
+
+        for ($index = 0; $index < 6; $index++) {
+            $target = $colors[$index % count($colors)];
+            $distractors = array_values(array_filter(
+                $colors,
+                fn (array $color): bool => $color['key'] !== $target['key'],
+            ));
+            $picked = array_slice($distractors, 0, 2);
+            $choices = [$target, ...$picked];
+
+            $rounds[] = [
+                'center' => [
+                    'label' => $target['label'],
+                    'type' => 'color',
+                    'color' => $target['color'],
+                ],
+                'choices' => array_map(
+                    fn (array $color): array => [
+                        'key' => $color['key'],
+                        'label' => $color['label'],
+                        'type' => 'color',
+                        'color' => $color['color'],
+                    ],
+                    $choices,
+                ),
+                'correct_key' => $target['key'],
+            ];
+        }
+
+        return $rounds;
     }
 
     /**

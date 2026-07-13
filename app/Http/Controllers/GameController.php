@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\GameEngine;
 use App\Models\Game;
 use App\Models\GameHistory;
 use App\Models\GameScore;
 use App\Services\ParentalControlService;
 use App\Services\SkillScoreService;
 use App\Services\UserGameQueueService;
+use App\Support\MatchingConfigPresenter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -96,6 +98,8 @@ class GameController extends Controller
                 ->value('hint_used');
         }
 
+        $engine = $game->engine ?? GameEngine::React;
+
         return Inertia::render('games/show', [
             'game' => [
                 'id' => $game->id,
@@ -103,10 +107,14 @@ class GameController extends Controller
                 'description' => $game->description,
                 'category' => $game->category,
                 'routePath' => $game->routePath,
+                'engine' => $engine->value,
                 'imagePath' => $game->thumbnail,
                 'hints' => is_array($game->hints) ? $game->hints : [],
                 'has_hints' => true,
                 'hint_used' => $hintUsed,
+                'matching' => $engine === GameEngine::Matching
+                    ? MatchingConfigPresenter::toPlayPayload($game->matching_config)
+                    : null,
             ],
         ]);
     }

@@ -3,9 +3,9 @@ import { GamePlayProvider } from '@/components/game/game-play-context';
 import type { GamePlayData } from '@/components/game/game-play-context';
 import { CauseEffect } from '@/components/game/games/CauseEffect';
 import { Dressing } from '@/components/game/games/Dressing';
+import { DynamicMatchingGame } from '@/components/game/games/DynamicMatchingGame';
 import { Emotions } from '@/components/game/games/Emotions';
 import { HandWashing } from '@/components/game/games/HandWashing';
-import { MatchColors } from '@/components/game/games/MatchColors';
 import { Memory } from '@/components/game/games/Memory';
 import { Patterns } from '@/components/game/games/Patterns';
 import { Sequencing } from '@/components/game/games/Sequencing';
@@ -14,7 +14,6 @@ import { TapStar } from '@/components/game/games/TapStar';
 
 const GAME_COMPONENTS: Record<string, ComponentType> = {
     'tap-star': TapStar,
-    'match-colors': MatchColors,
     sorting: Sorting,
     patterns: Patterns,
     memory: Memory,
@@ -25,7 +24,19 @@ const GAME_COMPONENTS: Record<string, ComponentType> = {
     dressing: Dressing,
 };
 
-export default function GameShow({ game }: { game: GamePlayData }): JSX.Element {
+export default function GameShow({
+    game,
+}: {
+    game: GamePlayData;
+}): JSX.Element {
+    if (game.engine === 'matching') {
+        return (
+            <GamePlayProvider game={game}>
+                <DynamicMatchingGame />
+            </GamePlayProvider>
+        );
+    }
+
     const Component = GAME_COMPONENTS[game.routePath];
 
     if (!Component) {
