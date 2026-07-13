@@ -100,7 +100,7 @@ export default function GameCard({
                             className="relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#FF9600] py-3 text-center text-sm font-black tracking-wider text-white uppercase shadow-[0_4px_0_#CC7800]"
                         >
                             <Lock className="h-4 w-4" />
-                            Unlock
+                            {onLockedClick ? 'Unlock' : 'Paused'}
                         </span>
                     ) : (
                         <span className="btn-duo-red relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl py-3 text-center text-sm font-black tracking-wider text-white uppercase">
@@ -162,6 +162,10 @@ export default function GameCard({
                 {content}
             </div>
         );
+    }
+
+    if (game.is_locked) {
+        return <div className="w-full cursor-not-allowed">{content}</div>;
     }
 
     return (

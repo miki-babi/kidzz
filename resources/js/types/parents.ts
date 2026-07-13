@@ -66,17 +66,11 @@ export interface SkillGraph {
 export interface ParentsIndexProps {
     child_name: string | null;
     assessed_at: string | null;
+    focus_duration_minutes: number;
+    task_accuracy: number;
+    tracked_skills: number;
     initial_assessment: AssessmentSkill[];
     current_skills: CurrentSkill[];
     timeline: TimelineEntry[];
     skill_graphs: SkillGraph[];
-}
-
-export interface DemoProgress {
-    focusDuration: number;
-    tasksCompleted: number;
-    readingMinutes: number;
-    streakDays: number;
-    weeklyMinutes: number[];
-    weeklyLabels: string[];
 }

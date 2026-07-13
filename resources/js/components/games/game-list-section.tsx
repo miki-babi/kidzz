@@ -14,7 +14,7 @@ interface GameListSectionProps {
     visibleGames: GameCardData[];
     lastFailedGame: LastFailedGame | null;
     onCategoryChange: (category: string) => void;
-    onLockedClick: (game: GameCardData) => void;
+    onLockedClick?: (game: GameCardData) => void;
     showCategoryIcons?: boolean;
     emptyState?: ReactNode;
 }
@@ -49,7 +49,11 @@ export function GameListSection({
                             key={game.id}
                             game={game}
                             href={gamesShow.url(game.routePath)}
-                            onLockedClick={() => onLockedClick(game)}
+                            onLockedClick={
+                                onLockedClick
+                                    ? () => onLockedClick(game)
+                                    : undefined
+                            }
                         />
                     ))}
                 </div>

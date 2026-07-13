@@ -20,6 +20,9 @@ class PlayerProgressService
      * @return array{
      *     child_name: ?string,
      *     assessed_at: ?string,
+     *     focus_duration_minutes: int,
+     *     task_accuracy: float,
+     *     tracked_skills: int,
      *     initial_assessment: list<array{skill_id: int, skill_name: string, score: int}>,
      *     current_skills: list<array{skill_id: int, skill_name: string, score: int, change_from_baseline: int}>,
      *     timeline: list<array<string, mixed>>,
@@ -77,14 +80,41 @@ class PlayerProgressService
 
         $timeline = $this->buildTimeline($user, $onboardingRows);
         $skillGraphs = $this->buildSkillGraphs($user);
+        $sessionStats = $this->sessionStats($user);
 
         return [
             'child_name' => $profile?->child_name,
             'assessed_at' => $assessedAt?->toIso8601String(),
+            'focus_duration_minutes' => $sessionStats['focus_duration_minutes'],
+            'task_accuracy' => $sessionStats['task_accuracy'],
+            'tracked_skills' => count($currentSkills),
             'initial_assessment' => $initialAssessment,
             'current_skills' => $currentSkills,
             'timeline' => $timeline,
             'skill_graphs' => $skillGraphs,
+        ];
+    }
+
+    /**
+     * @return array{focus_duration_minutes: int, task_accuracy: float}
+     */
+    private function sessionStats(User $user): array
+    {
+        $stats = GameHistory::query()
+            ->where('user_id', $user->id)
+            ->toBase()
+            ->selectRaw('COALESCE(SUM(duration), 0) as total_duration')
+            ->selectRaw('AVG(session_score) as average_session_score')
+            ->first();
+
+        $totalDurationSeconds = (int) ($stats->total_duration ?? 0);
+        $averageSessionScore = $stats->average_session_score;
+
+        return [
+            'focus_duration_minutes' => (int) round($totalDurationSeconds / 60),
+            'task_accuracy' => $averageSessionScore === null
+                ? 0.0
+                : round((float) $averageSessionScore, 1),
         ];
     }
 

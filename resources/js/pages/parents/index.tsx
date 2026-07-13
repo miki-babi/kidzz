@@ -5,21 +5,18 @@ import { MetricBadge } from '@/components/parents/metric-badge';
 import { ParentsReportHeader } from '@/components/parents/parents-report-header';
 import { ProgressTimeline } from '@/components/parents/progress-timeline';
 import { SkillTrendSummaryCard } from '@/components/parents/skill-trend-summary-card';
-import { demoProgress } from '@/lib/parents-demo-data';
 import type { ParentsIndexProps } from '@/types/parents';
 
 export default function ParentsIndex({
     child_name,
     assessed_at,
+    focus_duration_minutes,
+    task_accuracy,
+    tracked_skills,
     initial_assessment,
     current_skills,
     timeline,
-    skill_graphs,
 }: ParentsIndexProps) {
-    const trackedSkills =
-        skill_graphs?.length ?? current_skills.length;
-    const trackedTotal = Math.max(trackedSkills, 1);
-
     return (
         <>
             <Head title="Progress Report" />
@@ -31,7 +28,7 @@ export default function ParentsIndex({
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                         <MetricBadge
                             icon={Target}
-                            value={demoProgress.focusDuration}
+                            value={focus_duration_minutes}
                             suffix=" min"
                             label="Focus Duration"
                             bgColor="#FFF3C7"
@@ -39,7 +36,7 @@ export default function ParentsIndex({
                         />
                         <MetricBadge
                             icon={ClipboardCheck}
-                            value={demoProgress.taskAccuracy}
+                            value={task_accuracy}
                             suffix="%"
                             label="Task Accuracy"
                             bgColor="#E8F4FD"
@@ -47,7 +44,7 @@ export default function ParentsIndex({
                         />
                         <MetricBadge
                             icon={BookOpen}
-                            value={`${trackedSkills}/${trackedTotal}`}
+                            value={tracked_skills}
                             label="Tracked Skills"
                             bgColor="#F3E8FF"
                             iconColor="#A78BFA"

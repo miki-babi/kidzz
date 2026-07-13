@@ -1,8 +1,9 @@
 import { Link } from '@inertiajs/react';
-import { BarChart3, Home, Users } from 'lucide-react';
+import { BarChart3, Home, Shield, Users } from 'lucide-react';
 import { dashboard } from '@/routes';
 import { results as gameResults } from '@/routes/games';
 import { index as parentsIndex } from '@/routes/parents';
+import { edit as parentsControls } from '@/routes/parents/controls';
 
 type ParentDestinationChooserProps = {
     onNavigate: () => void;
@@ -15,6 +16,13 @@ const destinations = [
         href: parentsIndex.url(),
         icon: Users,
         accent: 'text-[#1CB0F6]',
+    },
+    {
+        label: 'Controls',
+        description: 'Play schedule & time limits',
+        href: parentsControls.url(),
+        icon: Shield,
+        accent: 'text-[#CE82FF]',
     },
     {
         label: 'Game Results',
