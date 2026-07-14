@@ -20,14 +20,19 @@ import { playSuccess, playWrong } from '@/lib/feedback';
 
 export const MATCH_SOURCE_ID = 'match-source';
 
+export type MatchingTokenShape = 'circle' | 'natural';
+
 export interface MatchingChoice {
     id: string;
     render: () => ReactNode;
+    /** circle for colors/emoji; natural for photos (no circular crop). */
+    shape?: MatchingTokenShape;
 }
 
 export interface MatchingTarget {
     id: string;
     render: () => ReactNode;
+    shape?: MatchingTokenShape;
 }
 
 interface MatchingRoundProps {
@@ -42,53 +47,84 @@ interface MatchingRoundProps {
 
 type TokenSize = 'source' | 'rail' | 'overlay';
 
-function tokenBoxStyle(size: TokenSize): CSSProperties {
+function tokenMaxSize(size: TokenSize): string | number {
     if (size === 'source') {
-        return {
-            width: layout.source.tokenSize,
-            height: layout.source.tokenSize,
-            borderWidth: layout.source.ringWidth,
-            borderColor: layout.source.ringColor,
-        };
+        return layout.source.tokenSize;
     }
 
     if (size === 'overlay') {
+        return layout.overlay.tokenSize;
+    }
+
+    return layout.choice.tokenSize;
+}
+
+function tokenRingStyle(size: TokenSize): CSSProperties {
+    if (size === 'source' || size === 'overlay') {
         return {
-            width: layout.overlay.tokenSize,
-            height: layout.overlay.tokenSize,
             borderWidth: layout.source.ringWidth,
             borderColor: layout.source.ringColor,
+            borderStyle: layout.source.ringStyle,
         };
     }
 
     return {
-        width: layout.choice.tokenSize,
-        height: layout.choice.tokenSize,
         borderWidth: layout.choice.ringWidth,
         borderColor: layout.choice.ringColor,
+        borderStyle: layout.choice.ringStyle,
+    };
+}
+
+function tokenBoxStyle(
+    size: TokenSize,
+    shape: MatchingTokenShape,
+): CSSProperties {
+    const max = tokenMaxSize(size);
+    const ring = tokenRingStyle(size);
+
+    if (shape === 'natural') {
+        return {
+            maxWidth: max,
+            maxHeight: max,
+            width: 'auto',
+            height: 'auto',
+            ...ring,
+        };
+    }
+
+    return {
+        width: max,
+        height: max,
+        ...ring,
     };
 }
 
 function ChoiceToken({
     children,
     size = 'rail',
+    shape = 'circle',
     highlighted = false,
     wiggling = false,
     dimmed = false,
 }: {
     children: ReactNode;
     size?: TokenSize;
+    shape?: MatchingTokenShape;
     highlighted?: boolean;
     wiggling?: boolean;
     dimmed?: boolean;
 }) {
+    const isNatural = shape === 'natural';
+
     return (
         <div
-            className={`flex items-center justify-center overflow-hidden rounded-full border-solid ${
-                wiggling ? 'animate-wiggle' : ''
-            }`}
+            className={`flex items-center justify-center border ${
+                isNatural
+                    ? 'overflow-visible rounded-2xl'
+                    : 'overflow-hidden rounded-full'
+            } ${wiggling ? 'animate-wiggle' : ''}`}
             style={{
-                ...tokenBoxStyle(size),
+                ...tokenBoxStyle(size, shape),
                 opacity: dimmed ? 0.4 : 1,
                 boxShadow: highlighted
                     ? '0 0 0 4px rgba(255, 255, 255, 0.8)'
@@ -115,9 +151,21 @@ function DraggableSource({
         data: { correctId: target.id },
     });
 
+    const shape = target.shape ?? 'circle';
+    const isNatural = shape === 'natural';
+
     const style: CSSProperties = {
-        width: layout.source.size,
-        height: layout.source.size,
+        ...(isNatural
+            ? {
+                  maxWidth: layout.source.size,
+                  maxHeight: layout.source.size,
+                  width: 'auto',
+                  height: 'auto',
+              }
+            : {
+                  width: layout.source.size,
+                  height: layout.source.size,
+              }),
         ...(transform
             ? { transform: CSS.Translate.toString(transform), opacity: 0 }
             : isDragging
@@ -135,7 +183,7 @@ function DraggableSource({
             {...listeners}
             {...attributes}
         >
-            {layout.source.showGuideRing && (
+            {layout.source.showGuideRing && !isNatural && (
                 <div
                     className="absolute inset-0 rounded-full"
                     style={{
@@ -145,7 +193,11 @@ function DraggableSource({
                     }}
                 />
             )}
-            <ChoiceToken size="source" dimmed={disabled && !isDragging}>
+            <ChoiceToken
+                size="source"
+                shape={shape}
+                dimmed={disabled && !isDragging}
+            >
                 {target.render()}
             </ChoiceToken>
         </button>
@@ -173,7 +225,11 @@ function DroppableChoice({
                     : 'scale(1)',
             }}
         >
-            <ChoiceToken highlighted={isOver} wiggling={wiggling}>
+            <ChoiceToken
+                highlighted={isOver}
+                wiggling={wiggling}
+                shape={choice.shape ?? 'circle'}
+            >
                 {choice.render()}
             </ChoiceToken>
         </div>
@@ -290,7 +346,10 @@ export function MatchingRound({
 
                 <DragOverlay dropAnimation={null}>
                     {isDragging ? (
-                        <ChoiceToken size="overlay">
+                        <ChoiceToken
+                            size="overlay"
+                            shape={target.shape ?? 'circle'}
+                        >
                             {target.render()}
                         </ChoiceToken>
                     ) : null}
