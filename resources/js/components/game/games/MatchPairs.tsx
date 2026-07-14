@@ -60,6 +60,7 @@ function renderFace(item: MatchFace, big = false) {
             <GameFaceImage
                 src={item.assetUrl}
                 alt={item.label}
+                fit="contain"
             />
         );
     }
@@ -188,6 +189,7 @@ export function MatchPairs({
 
     const choices: MatchingChoice[] = round.choices.map((item) => ({
         id: item.key,
+        shape: item.assetUrl ? 'natural' : 'circle',
         render: () => renderFace(item),
     }));
 
@@ -241,6 +243,7 @@ export function MatchPairs({
                 key={roundIndex}
                 target={{
                     id: round.correctKey,
+                    shape: round.center.assetUrl ? 'natural' : 'circle',
                     render: () => renderFace(round.center, true),
                 }}
                 choices={choices}

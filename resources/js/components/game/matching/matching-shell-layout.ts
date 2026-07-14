@@ -34,12 +34,13 @@ export const matchingShellLayout = {
     source: {
         size: 'min(48vw, 300px)',
         tokenSize: 'min(42vw, 260px)',
-        ringWidth: 8,
-        ringColor: '#FFFFFF',
+        ringWidth: 0,
+        ringColor: 'transparent',
+        ringStyle: 'dashed' as const,
         /** Outer dashed guide ring around the source. */
         showGuideRing: false,
         guideRingWidth: 3,
-        guideRingColor: 'rgba(255, 255, 255, 0.7)',
+        guideRingColor: 'rgba(255, 255, 255, 0.15)',
     },
 
     /* Right choice rail */
@@ -59,8 +60,9 @@ export const matchingShellLayout = {
     /* Choice tokens in the rail */
     choice: {
         tokenSize: 'min(18vw, 140px)',
-        ringWidth: 6,
-        ringColor: '#B8D9F5',
+        ringWidth: 3,
+        ringColor: 'rgba(255, 255, 255, 0.2)',
+        ringStyle: 'dashed' as const,
         hoverScale: 1.08,
     },
 
