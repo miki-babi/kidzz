@@ -305,7 +305,13 @@ class GameSeeder extends Seeder
                 'description' => 'Match facial expressions with emotions.',
                 'category' => 'Daily Routine',
                 'routePath' => 'emotions',
+                'engine' => 'emotions',
                 'imagePath' => 'https://images.unsplash.com/photo-1520206159579-53d3d29bb442?w=600',
+                'emotions_config' => [
+                    'instruction' => 'Tap the correct face',
+                    'skill' => 'social',
+                    'rounds' => $this->emotionRounds(),
+                ],
                 'metadata' => $this->gameMetadata(
                     level: 2,
                     minAge: 4,
@@ -572,6 +578,63 @@ class GameSeeder extends Seeder
                     $choices,
                 ),
                 'correct_key' => $target['key'],
+            ];
+        }
+
+        return $rounds;
+    }
+
+    /**
+     * @return list<array{
+     *     instruction: string,
+     *     choices: list<array{key: string, label: string, asset: string}>,
+     *     correct_key: string
+     * }>
+     */
+    private function emotionRounds(): array
+    {
+        $faces = [
+            [
+                'key' => 'happy',
+                'label' => 'Happy',
+                'asset' => 'https://placehold.co/256x256/FACC15/3C3C3C/png?text=Happy',
+            ],
+            [
+                'key' => 'sad',
+                'label' => 'Sad',
+                'asset' => 'https://placehold.co/256x256/60A5FA/FFFFFF/png?text=Sad',
+            ],
+            [
+                'key' => 'angry',
+                'label' => 'Angry',
+                'asset' => 'https://placehold.co/256x256/EF4444/FFFFFF/png?text=Angry',
+            ],
+            [
+                'key' => 'scared',
+                'label' => 'Scared',
+                'asset' => 'https://placehold.co/256x256/A78BFA/FFFFFF/png?text=Scared',
+            ],
+        ];
+
+        $targets = [
+            'happy' => 'Tap the happy face',
+            'sad' => 'Tap the sad face',
+            'angry' => 'Tap the angry face',
+        ];
+        $rounds = [];
+
+        foreach ($targets as $targetKey => $instruction) {
+            $rounds[] = [
+                'instruction' => $instruction,
+                'choices' => array_map(
+                    fn (array $face): array => [
+                        'key' => $face['key'],
+                        'label' => $face['label'],
+                        'asset' => $face['asset'],
+                    ],
+                    $faces,
+                ),
+                'correct_key' => $targetKey,
             ];
         }
 

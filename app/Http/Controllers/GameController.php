@@ -9,6 +9,7 @@ use App\Models\GameScore;
 use App\Services\ParentalControlService;
 use App\Services\SkillScoreService;
 use App\Services\UserGameQueueService;
+use App\Support\EmotionsConfigPresenter;
 use App\Support\MatchingConfigPresenter;
 use App\Support\VoiceConfigPresenter;
 use Illuminate\Http\Request;
@@ -115,6 +116,9 @@ class GameController extends Controller
                 'hint_used' => $hintUsed,
                 'matching' => $engine === GameEngine::Matching
                     ? MatchingConfigPresenter::toPlayPayload($game->matching_config)
+                    : null,
+                'emotions' => $engine === GameEngine::Emotions
+                    ? EmotionsConfigPresenter::toPlayPayload($game->emotions_config)
                     : null,
                 'voice' => VoiceConfigPresenter::toPlayPayload($game->voice_config),
             ],

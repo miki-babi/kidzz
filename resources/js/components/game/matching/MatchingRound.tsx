@@ -84,7 +84,7 @@ function ChoiceToken({
 }) {
     return (
         <div
-            className={`flex items-center justify-center rounded-full border-solid ${
+            className={`flex items-center justify-center overflow-hidden rounded-full border-solid ${
                 wiggling ? 'animate-wiggle' : ''
             }`}
             style={{

@@ -227,6 +227,132 @@ class GameForm
                                     ->columnSpanFull(),
                             ])
                             ->columns(2),
+                        Tab::make('Emotions')
+                            ->visible(fn (Get $get): bool => $get('engine') === GameEngine::Emotions->value)
+                            ->schema([
+                                TextInput::make('emotions_config.instruction')
+                                    ->label('Instruction')
+                                    ->required(fn (Get $get): bool => $get('engine') === GameEngine::Emotions->value)
+                                    ->default('Tap the correct face')
+                                    ->maxLength(255),
+                                Select::make('emotions_config.skill')
+                                    ->label('Skill')
+                                    ->options(fn (): array => Skill::query()
+                                        ->where('is_active', true)
+                                        ->orderBy('name')
+                                        ->pluck('name', 'slug')
+                                        ->all())
+                                    ->searchable()
+                                    ->preload()
+                                    ->default('social')
+                                    ->required(fn (Get $get): bool => $get('engine') === GameEngine::Emotions->value),
+                                Repeater::make('emotions_config.rounds')
+                                    ->label('Rounds')
+                                    ->schema([
+                                        TextInput::make('instruction')
+                                            ->label('Round instruction')
+                                            ->required()
+                                            ->maxLength(255)
+                                            ->helperText('Shown on screen and used as TTS fallback for this round.')
+                                            ->columnSpanFull(),
+                                        Repeater::make('choices')
+                                            ->label('Face choices')
+                                            ->schema([
+                                                TextInput::make('key')
+                                                    ->label('Key')
+                                                    ->required()
+                                                    ->maxLength(64)
+                                                    ->distinct()
+                                                    ->live(onBlur: true),
+                                                TextInput::make('label')
+                                                    ->label('Label')
+                                                    ->required()
+                                                    ->maxLength(255)
+                                                    ->live(onBlur: true),
+                                                FileUpload::make('asset')
+                                                    ->label('Face image')
+                                                    ->disk('public')
+                                                    ->directory('games/emotions')
+                                                    ->visibility('public')
+                                                    ->acceptedFileTypes([
+                                                        'image/png',
+                                                        'image/jpeg',
+                                                        'image/webp',
+                                                        'image/svg+xml',
+                                                    ])
+                                                    ->fetchFileInformation(false)
+                                                    ->required()
+                                                    ->columnSpanFull(),
+                                            ])
+                                            ->columns(2)
+                                            ->minItems(2)
+                                            ->addActionLabel('Add face')
+                                            ->reorderable()
+                                            ->live()
+                                            ->itemLabel(fn (array $state): ?string => $state['label'] ?? $state['key'] ?? null)
+                                            ->columnSpanFull(),
+                                        Select::make('correct_key')
+                                            ->label('Correct face')
+                                            ->options(function (Get $get): array {
+                                                $options = [];
+
+                                                foreach ($get('choices') ?? [] as $choice) {
+                                                    if (! is_array($choice)) {
+                                                        continue;
+                                                    }
+
+                                                    $key = (string) ($choice['key'] ?? '');
+
+                                                    if ($key === '') {
+                                                        continue;
+                                                    }
+
+                                                    $options[$key] = (string) ($choice['label'] ?? $key);
+                                                }
+
+                                                return $options;
+                                            })
+                                            ->required()
+                                            ->searchable(),
+                                        self::voiceFileUpload('voice.en')
+                                            ->label('Round instruction voice (English)')
+                                            ->helperText('Optional. Recorded instruction played when this round starts (English).'),
+                                        self::voiceFileUpload('voice.am')
+                                            ->label('Round instruction voice (Amharic)')
+                                            ->helperText('Optional. Recorded instruction for Amharic. Falls back to English if empty.'),
+                                    ])
+                                    ->minItems(fn (Get $get): int => $get('engine') === GameEngine::Emotions->value ? 1 : 0)
+                                    ->addActionLabel('Add round')
+                                    ->reorderable()
+                                    ->collapsible()
+                                    ->itemLabel(function (array $state): ?string {
+                                        $instruction = trim((string) ($state['instruction'] ?? ''));
+
+                                        if ($instruction !== '') {
+                                            return $instruction;
+                                        }
+
+                                        $correctKey = (string) ($state['correct_key'] ?? '');
+
+                                        if ($correctKey === '') {
+                                            return 'Round';
+                                        }
+
+                                        foreach ($state['choices'] ?? [] as $choice) {
+                                            if (! is_array($choice)) {
+                                                continue;
+                                            }
+
+                                            if ((string) ($choice['key'] ?? '') === $correctKey) {
+                                                return (string) ($choice['label'] ?? $correctKey);
+                                            }
+                                        }
+
+                                        return $correctKey;
+                                    })
+                                    ->columnSpanFull(),
+                            ])
+                            ->columns(2),
                         Tab::make('Voice')
                             ->schema([
                                 self::voiceFileUpload('voice_config.instruction.en')

@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/react';
 import { useCallback, useEffect, useState } from 'react';
+import { GameFaceImage } from '@/components/game/GameFaceImage';
 import { useGamePlay } from '@/components/game/game-play-context';
 import { matchingShellLayout as layout } from '@/components/game/matching/matching-shell-layout';
 import { MatchingRound } from '@/components/game/matching/MatchingRound';
@@ -44,25 +45,27 @@ function renderFace(item: MatchFace, big = false) {
     if (item.isColor && item.color) {
         return (
             <span
-                className={`block rounded-full ${big ? 'size-16 sm:size-20' : 'size-12 sm:size-14'}`}
-                style={{ backgroundColor: item.color }}
+                className="block rounded-full"
+                style={{
+                    width: big ? '80%' : '78%',
+                    height: big ? '80%' : '78%',
+                    backgroundColor: item.color,
+                }}
             />
         );
     }
 
     if (item.assetUrl) {
         return (
-            <img
+            <GameFaceImage
                 src={item.assetUrl}
                 alt={item.label}
-                className={`object-contain ${big ? 'size-16 sm:size-20' : 'size-12 sm:size-14'}`}
-                draggable={false}
             />
         );
     }
 
     return (
-        <span className={big ? 'text-4xl sm:text-5xl' : 'text-3xl sm:text-4xl'}>
+        <span className={big ? 'text-5xl sm:text-6xl' : 'text-4xl sm:text-5xl'}>
             {item.label}
         </span>
     );

@@ -34,6 +34,7 @@ class Game extends Model
         'sensory_characteristics',
         'gameplay',
         'matching_config',
+        'emotions_config',
         'voice_config',
     ];
 
@@ -56,6 +57,7 @@ class Game extends Model
             'sensory_characteristics' => 'array',
             'gameplay' => 'array',
             'matching_config' => 'array',
+            'emotions_config' => 'array',
             'voice_config' => 'array',
         ];
     }

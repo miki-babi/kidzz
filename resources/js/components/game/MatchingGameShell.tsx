@@ -1,12 +1,13 @@
 import { Pause } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
+import { GameProgressBar } from '@/components/game/GameProgressBar';
 import { matchingShellLayout as layout } from '@/components/game/matching/matching-shell-layout';
 import { RotateLandscapeOverlay } from '@/components/kid/rotate-landscape-overlay';
 import { useKidOrientation } from '@/hooks/use-kid-orientation';
 
 interface MatchingGameShellProps {
     totalRounds: number;
-    /** Number of rounds already completed (filled stars). */
+    /** Number of rounds already completed. */
     currentRound: number;
     paused: boolean;
     onPause: () => void;
@@ -46,11 +47,10 @@ export function MatchingGameShell({
         paddingBottom: layout.stage.paddingBottom,
     };
 
-    const starsStyle: CSSProperties = {
-        bottom: layout.stars.bottom,
-        left: layout.stars.left,
-        gap: layout.stars.gap,
-        fontSize: layout.stars.fontSize,
+    const progressStyle: CSSProperties = {
+        bottom: layout.progress.bottom,
+        left: layout.progress.left,
+        right: layout.progress.right,
     };
 
     return (
@@ -83,31 +83,14 @@ export function MatchingGameShell({
                 {children}
             </div>
 
-            <div
-                className="absolute z-20 flex items-center"
-                style={starsStyle}
-                aria-label={`Progress: ${currentRound} of ${totalRounds}`}
-            >
-                {Array.from({ length: totalRounds }, (_, index) => {
-                    const filled = index < currentRound;
-
-                    return (
-                        <span
-                            key={index}
-                            aria-hidden
-                            className="leading-none transition-transform duration-300"
-                            style={{
-                                color: filled
-                                    ? layout.stars.filledColor
-                                    : layout.stars.emptyColor,
-                                transform: filled ? 'scale(1)' : 'scale(0.95)',
-                            }}
-                        >
-                            {filled ? '★' : '☆'}
-                        </span>
-                    );
-                })}
-            </div>
+            <GameProgressBar
+                current={currentRound}
+                total={totalRounds}
+                trackColor={layout.progress.trackColor}
+                fillColor={layout.progress.fillColor}
+                height={layout.progress.height}
+                style={progressStyle}
+            />
 
             {paused && (
                 <div

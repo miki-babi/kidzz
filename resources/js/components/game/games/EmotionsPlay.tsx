@@ -1,0 +1,312 @@
+import { router } from '@inertiajs/react';
+import { useCallback, useEffect, useState } from 'react';
+import { GameFaceImage } from '@/components/game/GameFaceImage';
+import { useGamePlay } from '@/components/game/game-play-context';
+import type { LocalizedAudio } from '@/components/game/game-play-context';
+import { EmotionsGameShell } from '@/components/game/EmotionsGameShell';
+import { emotionsShellLayout as layout } from '@/components/game/emotions/emotions-shell-layout';
+import { RewardOverlay } from '@/components/game/RewardOverlay';
+import { useGameCompletion } from '@/hooks/use-game-completion';
+import { useGameHint } from '@/hooks/use-game-hint';
+import { useGameVoice } from '@/hooks/use-game-voice';
+import { playAudioUrl, playPop, playSuccess, playWrong, speak } from '@/lib/feedback';
+import { clearLastFailedGame, markLastFailedGame } from '@/lib/game-session';
+import { useGameStartTime } from '@/lib/game-timing';
+import type { SkillId } from '@/lib/worlds';
+import { dashboard } from '@/routes';
+
+export interface EmotionsChoiceFace {
+    key: string;
+    label: string;
+    assetUrl: string | null;
+}
+
+export interface AuthoredEmotionsRound {
+    instruction: string;
+    choices: EmotionsChoiceFace[];
+    correctKey: string;
+    voice?: LocalizedAudio | null;
+}
+
+interface EmotionsPlayProps {
+    gameId: string;
+    skill: SkillId | string;
+    /** Game-level fallback when a round has no instruction text. */
+    instruction: string;
+    rounds: AuthoredEmotionsRound[];
+}
+
+export function EmotionsPlay({
+    gameId,
+    skill,
+    instruction,
+    rounds,
+}: EmotionsPlayProps) {
+    const game = useGamePlay();
+    const {
+        hintText,
+        hintVisible,
+        openHint,
+        closeHint,
+        registerMiss,
+        resetMissStreak,
+        registerRetry,
+        hintCount,
+        retryCount,
+    } = useGameHint(
+        'Look at the face expression and tap the emotion you hear.',
+    );
+    const { voice, resolveClip } = useGameVoice();
+    const [roundIndex, setRoundIndex] = useState(0);
+    const [completedRounds, setCompletedRounds] = useState(0);
+    const [locked, setLocked] = useState(false);
+    const [paused, setPaused] = useState(false);
+    const [wrongPick, setWrongPick] = useState<string | null>(null);
+    const [correctPick, setCorrectPick] = useState<string | null>(null);
+    const [won, setWon] = useState(false);
+    const startTime = useGameStartTime();
+    const complete = useGameCompletion(
+        gameId,
+        skill,
+        hintCount,
+        retryCount,
+        startTime,
+    );
+
+    const round = rounds[roundIndex];
+    const roundInstruction =
+        round?.instruction?.trim()
+        || instruction
+        || 'Tap the correct face';
+    const roundVoiceUrl =
+        resolveClip(round?.voice)
+        || resolveClip(voice?.prompts[`round-${roundIndex}`])
+        || resolveClip(voice?.prompts[round?.correctKey ?? ''])
+        || null;
+
+    useEffect(() => {
+        if (!round) {
+            return;
+        }
+
+        setWrongPick(null);
+        setCorrectPick(null);
+
+        if (roundVoiceUrl) {
+            playAudioUrl(roundVoiceUrl);
+
+            return;
+        }
+
+        const instructionUrl = resolveClip(voice?.instruction);
+
+        if (instructionUrl) {
+            playAudioUrl(instructionUrl);
+
+            return;
+        }
+
+        speak(roundInstruction);
+    }, [
+        roundIndex,
+        roundVoiceUrl,
+        voice?.instruction,
+        roundInstruction,
+        round,
+        resolveClip,
+    ]);
+
+    const handlePick = useCallback(
+        (key: string) => {
+            if (!round || locked || paused || wrongPick) {
+                return;
+            }
+
+            playPop();
+
+            if (key === round.correctKey) {
+                resetMissStreak();
+                setLocked(true);
+                setCorrectPick(key);
+                playSuccess();
+
+                const nextCompleted = completedRounds + 1;
+                setCompletedRounds(nextCompleted);
+
+                window.setTimeout(() => {
+                    if (nextCompleted >= rounds.length) {
+                        complete(100);
+                        clearLastFailedGame();
+                        setWon(true);
+
+                        return;
+                    }
+
+                    setRoundIndex((index) => index + 1);
+                    setLocked(false);
+                    setCorrectPick(null);
+                }, 450);
+
+                return;
+            }
+
+            playWrong();
+            setWrongPick(key);
+            registerMiss();
+            markLastFailedGame(game.routePath, game.name);
+        },
+        [
+            round,
+            locked,
+            paused,
+            wrongPick,
+            completedRounds,
+            rounds.length,
+            complete,
+            resetMissStreak,
+            registerMiss,
+            game.routePath,
+            game.name,
+        ],
+    );
+
+    const handleRetry = useCallback(() => {
+        registerRetry();
+        setWrongPick(null);
+        closeHint();
+    }, [registerRetry, closeHint]);
+
+    const handleExit = useCallback(() => {
+        router.visit(dashboard.url());
+    }, []);
+
+    if (!round) {
+        return null;
+    }
+
+    const columnCount = Math.min(4, Math.max(2, round.choices.length));
+
+    return (
+        <EmotionsGameShell
+            totalRounds={rounds.length}
+            currentRound={completedRounds}
+            instruction={roundInstruction}
+            paused={paused}
+            onPause={() => setPaused(true)}
+            onResume={() => setPaused(false)}
+            onExit={handleExit}
+            hint={
+                hintVisible ? (
+                    <div className="absolute top-20 right-4 left-4 z-30 mx-auto max-w-lg rounded-2xl border-2 border-[#FFC800] bg-[#FFF8D6] px-4 py-3 sm:top-24">
+                        <div className="flex items-start justify-between gap-3">
+                            <p className="text-sm font-bold text-[#3C3C3C] sm:text-base">
+                                <span className="mr-1">💡</span>
+                                {hintText}
+                            </p>
+                            <button
+                                type="button"
+                                onClick={closeHint}
+                                aria-label="Close hint"
+                                className="shrink-0 text-sm font-black text-[#777777]"
+                            >
+                                ✕
+                            </button>
+                        </div>
+                    </div>
+                ) : null
+            }
+        >
+            {!hintVisible && (
+                <button
+                    type="button"
+                    onClick={openHint}
+                    aria-label="Show hint"
+                    className="absolute z-20 flex items-center justify-center rounded-full border-2 border-[#FFC800] bg-[#FFF8D6] text-xl transition-transform active:scale-95"
+                    style={{
+                        top: layout.hint.top,
+                        right: layout.hint.right,
+                        width: layout.hint.size,
+                        height: layout.hint.size,
+                    }}
+                >
+                    💡
+                </button>
+            )}
+
+            <div
+                className="grid w-full"
+                style={{
+                    maxWidth: layout.face.maxWidth,
+                    gap: layout.face.gap,
+                    gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))`,
+                }}
+            >
+                {round.choices.map((choice) => {
+                    const isCorrect = correctPick === choice.key;
+                    const isWrong = wrongPick === choice.key;
+
+                    return (
+                        <button
+                            key={choice.key}
+                            type="button"
+                            onClick={() => handlePick(choice.key)}
+                            disabled={locked || paused || wrongPick !== null}
+                            aria-label={choice.label}
+                            className={`aspect-[4/3] w-full min-h-[9rem] overflow-hidden rounded-2xl border-2 p-0 transition-all duration-150 active:scale-[0.97] sm:min-h-[12rem] ${
+                                isWrong ? 'animate-wiggle' : ''
+                            }`}
+                            style={{
+                                borderWidth: layout.face.ringWidth,
+                                borderColor: isCorrect
+                                    ? layout.face.correctBorder
+                                    : isWrong
+                                      ? layout.face.wrongBorder
+                                      : layout.face.idleBorder,
+                                backgroundColor: isCorrect
+                                    ? layout.face.correctBackground
+                                    : isWrong
+                                      ? layout.face.wrongBackground
+                                      : layout.face.idleBackground,
+                                boxShadow: isCorrect
+                                    ? '0 4px 0 #3F9100'
+                                    : isWrong
+                                      ? '0 4px 0 #EA2B2B'
+                                      : 'none',
+                            }}
+                        >
+                            {choice.assetUrl ? (
+                                <GameFaceImage
+                                    src={choice.assetUrl}
+                                    alt={choice.label}
+                                />
+                            ) : (
+                                <span className="flex size-full min-h-[inherit] items-center justify-center text-center text-base font-extrabold text-white sm:text-lg">
+                                    {choice.label}
+                                </span>
+                            )}
+                        </button>
+                    );
+                })}
+            </div>
+
+            {wrongPick && (
+                <div className="absolute inset-x-0 bottom-16 z-30 flex flex-col items-center gap-3 px-4 sm:bottom-20 sm:px-8">
+                    <div className="flex w-full max-w-md items-center justify-center rounded-2xl bg-[#FFDFDF] py-3 sm:py-3.5">
+                        <span className="text-lg font-extrabold text-[#FF4B4B] sm:text-xl">
+                            Not quite — try again!
+                        </span>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={handleRetry}
+                        className="w-full max-w-md cursor-pointer rounded-2xl border-2 border-[#FF4B4B] bg-[#FF4B4B] py-3.5 text-base font-extrabold tracking-wide text-white uppercase shadow-[0_4px_0_#EA2B2B] transition-all duration-150 hover:bg-[#F03B3B] active:translate-y-0.5 active:scale-[0.97] active:shadow-[0_2px_0_#EA2B2B] sm:py-4 sm:text-lg"
+                    >
+                        Try Again
+                    </button>
+                </div>
+            )}
+
+            {won && <RewardOverlay stars={3} gameRoute={gameId} />}
+        </EmotionsGameShell>
+    );
+}
