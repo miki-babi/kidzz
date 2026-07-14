@@ -3,6 +3,7 @@ import { GamePlayProvider } from '@/components/game/game-play-context';
 import type { GamePlayData } from '@/components/game/game-play-context';
 import { CauseEffect } from '@/components/game/games/CauseEffect';
 import { Dressing } from '@/components/game/games/Dressing';
+import { DynamicEmotionsGame } from '@/components/game/games/DynamicEmotionsGame';
 import { DynamicMatchingGame } from '@/components/game/games/DynamicMatchingGame';
 import { Emotions } from '@/components/game/games/Emotions';
 import { HandWashing } from '@/components/game/games/HandWashing';
@@ -37,6 +38,14 @@ export default function GameShow({
         return (
             <GamePlayProvider game={game}>
                 <DynamicMatchingGame />
+            </GamePlayProvider>
+        );
+    }
+
+    if (game.engine === 'emotions') {
+        return (
+            <GamePlayProvider game={game}>
+                <DynamicEmotionsGame />
             </GamePlayProvider>
         );
     }

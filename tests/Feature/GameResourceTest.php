@@ -302,4 +302,87 @@ class GameResourceTest extends TestCase
         $this->assertSame($assetPath, $game->matching_config['rounds'][0]['choices'][0]['asset']);
         $this->assertSame('#ef4444', $game->matching_config['rounds'][0]['choices'][1]['color']);
     }
+
+    public function test_admin_can_create_emotions_engine_game_with_face_rounds(): void
+    {
+        Storage::fake('public');
+
+        $admin = User::factory()->create([
+            'is_admin' => true,
+        ]);
+
+        $skill = Skill::query()->create([
+            'name' => 'Social',
+            'slug' => 'social',
+            'category' => 'Foundation',
+            'is_active' => true,
+        ]);
+
+        $happyPath = UploadedFile::fake()
+            ->image('happy.png')
+            ->store('games/emotions', 'public');
+        $sadPath = UploadedFile::fake()
+            ->image('sad.png')
+            ->store('games/emotions', 'public');
+        $voiceEn = UploadedFile::fake()
+            ->create('happy-instruction.mp3', 100, 'audio/mpeg')
+            ->store('games/voice', 'public');
+
+        $this->actingAs($admin);
+
+        Livewire::test(CreateGame::class)
+            ->fillForm([
+                'name' => 'Find The Feeling',
+                'routePath' => 'find-feeling-cms',
+                'engine' => GameEngine::Emotions->value,
+                'status' => GameStatus::Active->value,
+                'level' => GameLevel::One->value,
+                'emotions_config' => [
+                    'instruction' => 'Tap the correct face',
+                    'skill' => $skill->slug,
+                    'rounds' => [
+                        [
+                            'instruction' => 'Tap the happy face',
+                            'choices' => [
+                                [
+                                    'key' => 'happy',
+                                    'label' => 'Happy',
+                                    'asset' => [$happyPath],
+                                ],
+                                [
+                                    'key' => 'sad',
+                                    'label' => 'Sad',
+                                    'asset' => [$sadPath],
+                                ],
+                            ],
+                            'correct_key' => 'happy',
+                            'voice' => [
+                                'en' => [$voiceEn],
+                            ],
+                        ],
+                    ],
+                ],
+                'target_skills' => [],
+                'skill_awards' => [],
+                'skill_regressions' => [],
+                'hints' => [],
+                'sensory_characteristics' => [],
+                'gameplay' => [],
+                'learning_objectives' => [],
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $game = Game::query()->where('routePath', 'find-feeling-cms')->first();
+
+        $this->assertNotNull($game);
+        $this->assertSame(GameEngine::Emotions, $game->engine);
+        $this->assertNull($game->matching_config);
+        $this->assertSame('Tap the correct face', $game->emotions_config['instruction']);
+        $this->assertSame('Tap the happy face', $game->emotions_config['rounds'][0]['instruction']);
+        $this->assertSame('happy', $game->emotions_config['rounds'][0]['correct_key']);
+        $this->assertSame($happyPath, $game->emotions_config['rounds'][0]['choices'][0]['asset']);
+        $this->assertSame($sadPath, $game->emotions_config['rounds'][0]['choices'][1]['asset']);
+        $this->assertSame($voiceEn, $game->emotions_config['rounds'][0]['voice']['en']);
+    }
 }

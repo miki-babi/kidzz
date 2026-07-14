@@ -8,7 +8,7 @@ import {
 } from 'react';
 import type {Dispatch, ReactNode, SetStateAction} from 'react';
 
-export type GameEngine = 'react' | 'matching';
+export type GameEngine = 'react' | 'matching' | 'emotions';
 
 export type LocalizedAudio = {
     en: string | null;
@@ -45,6 +45,25 @@ export interface MatchingPlayConfig {
     rounds: MatchingPlayRound[];
 }
 
+export interface EmotionsPlayChoice {
+    key: string;
+    label: string;
+    asset_url: string | null;
+}
+
+export interface EmotionsPlayRound {
+    instruction: string;
+    choices: EmotionsPlayChoice[];
+    correct_key: string;
+    voice?: LocalizedAudio | null;
+}
+
+export interface EmotionsPlayConfig {
+    instruction: string;
+    skill: string;
+    rounds: EmotionsPlayRound[];
+}
+
 export interface GamePlayData {
     id: number;
     routePath: string;
@@ -54,6 +73,7 @@ export interface GamePlayData {
     has_hints: boolean;
     hint_used: boolean;
     matching?: MatchingPlayConfig | null;
+    emotions?: EmotionsPlayConfig | null;
     voice?: GameVoicePayload | null;
 }
 

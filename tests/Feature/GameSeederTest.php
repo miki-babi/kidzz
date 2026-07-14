@@ -92,5 +92,14 @@ class GameSeederTest extends TestCase
                 $this->assertNotSame('', trim($objective));
             }
         }
+
+        $emotionsGame = Game::query()->where('routePath', 'emotions')->first();
+
+        $this->assertNotNull($emotionsGame);
+        $this->assertSame('emotions', $emotionsGame->engine?->value);
+        $this->assertIsArray($emotionsGame->emotions_config);
+        $this->assertNotEmpty($emotionsGame->emotions_config['rounds'] ?? []);
+        $this->assertSame('happy', $emotionsGame->emotions_config['rounds'][0]['correct_key']);
+        $this->assertSame('Tap the happy face', $emotionsGame->emotions_config['rounds'][0]['instruction']);
     }
 }

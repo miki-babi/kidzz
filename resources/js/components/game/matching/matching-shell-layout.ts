@@ -32,9 +32,9 @@ export const matchingShellLayout = {
 
     /* Center drag source */
     source: {
-        size: 'min(40vw, 240px)',
-        tokenSize: 112,
-        ringWidth: 12,
+        size: 'min(48vw, 300px)',
+        tokenSize: 'min(42vw, 260px)',
+        ringWidth: 8,
         ringColor: '#FFFFFF',
         /** Outer dashed guide ring around the source. */
         showGuideRing: false,
@@ -44,11 +44,11 @@ export const matchingShellLayout = {
 
     /* Right choice rail */
     rail: {
-        widthPercent: 18,
-        minWidth: 96,
-        maxWidth: 152,
-        gap: 28,
-        paddingX: 16,
+        widthPercent: 22,
+        minWidth: 120,
+        maxWidth: 200,
+        gap: 20,
+        paddingX: 12,
         /** Vertical divider between arena and rail. */
         showDivider: false,
         dividerWidth: 2,
@@ -58,25 +58,25 @@ export const matchingShellLayout = {
 
     /* Choice tokens in the rail */
     choice: {
-        tokenSize: 88,
-        ringWidth: 8,
+        tokenSize: 'min(18vw, 140px)',
+        ringWidth: 6,
         ringColor: '#B8D9F5',
         hoverScale: 1.08,
     },
 
     /* Floating drag ghost */
     overlay: {
-        tokenSize: 100,
+        tokenSize: 'min(38vw, 240px)',
     },
 
-    /* Star progress (bottom-left) */
-    stars: {
-        bottom: 20,
+    /* Progress bar (bottom) */
+    progress: {
+        bottom: 24,
         left: 20,
-        gap: 10,
-        fontSize: 28,
-        filledColor: '#FACC15',
-        emptyColor: 'rgba(255, 255, 255, 0.65)',
+        right: 20,
+        height: 14,
+        trackColor: 'rgba(255, 255, 255, 0.35)',
+        fillColor: '#58CC02',
     },
 } as const;
 
