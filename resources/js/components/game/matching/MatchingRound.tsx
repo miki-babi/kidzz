@@ -330,7 +330,7 @@ export function MatchingRound({
                     </div>
 
                     <div
-                        className="flex flex-col items-center justify-center"
+                        className="mr-[88px] flex h-full min-h-0 flex-col items-center justify-evenly lg:mr-[188px]"
                         style={railStyle}
                         aria-label="Match targets"
                     >

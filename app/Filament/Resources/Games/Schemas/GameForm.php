@@ -601,22 +601,6 @@ class GameForm
                 'sad' => 'Sad',
                 'angry' => 'Angry',
             ],
-            'handwashing' => [
-                'water' => 'Water',
-                'soap' => 'Soap',
-                'rub' => 'Rub',
-                'rinse' => 'Rinse',
-                'dry' => 'Dry',
-            ],
-            'dressing' => [
-                'sunny' => 'Sunny',
-                'cold' => 'Cold',
-            ],
-            'patterns' => [
-                'round-0' => 'Round 1',
-                'round-1' => 'Round 2',
-                'round-2' => 'Round 3',
-            ],
             default => [
                 'A' => 'A',
                 'B' => 'B',

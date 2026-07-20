@@ -34,11 +34,11 @@ export function PlayHistorySection({ history }: PlayHistorySectionProps) {
     }
 
     return (
-        <div className="border-t border-neutral-100 bg-neutral-50">
+        <div className="border-t-2 border-duo-border bg-duo-surface">
             <button
                 type="button"
                 onClick={() => setExpanded((value) => !value)}
-                className="flex w-full items-center justify-between px-5 py-3 text-left text-sm font-bold text-neutral-600 transition-colors hover:bg-neutral-100"
+                className="flex w-full items-center justify-between px-5 py-3 text-left text-sm font-bold text-duo-textlight transition-colors hover:bg-duo-bg"
             >
                 <span>Play History ({history.length})</span>
                 {expanded ? (
@@ -53,29 +53,29 @@ export function PlayHistorySection({ history }: PlayHistorySectionProps) {
                     {history.map((entry) => (
                         <div
                             key={entry.id}
-                            className="rounded-2xl border border-neutral-200 bg-white p-4"
+                            className="rounded-2xl border-2 border-duo-border bg-white p-4"
                         >
                             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                                <span className="text-sm font-bold text-neutral-800">
+                                <span className="text-sm font-bold text-duo-text">
                                     {formatDate(entry.played_at)}
                                 </span>
-                                <div className="flex flex-wrap gap-2 text-xs font-semibold text-neutral-500">
+                                <div className="flex flex-wrap gap-2 text-xs font-semibold text-duo-textlight">
                                     {entry.session_score !== null && (
-                                        <span className="rounded-full bg-amber-50 px-2 py-1 text-amber-700">
+                                        <span className="rounded-full bg-duo-yellowlight px-2 py-1 text-duo-orange">
                                             Score {entry.session_score}
                                         </span>
                                     )}
-                                    <span className="rounded-full bg-neutral-100 px-2 py-1">
+                                    <span className="rounded-full bg-duo-surface px-2 py-1">
                                         {formatDuration(entry.duration)}
                                     </span>
                                     {entry.hint_count > 0 && (
-                                        <span className="rounded-full bg-blue-50 px-2 py-1 text-blue-700">
+                                        <span className="rounded-full bg-[#E8F4FD] px-2 py-1 text-duo-blue">
                                             {entry.hint_count} hint
                                             {entry.hint_count !== 1 ? 's' : ''}
                                         </span>
                                     )}
                                     {entry.retry_count > 0 && (
-                                        <span className="rounded-full bg-orange-50 px-2 py-1 text-orange-700">
+                                        <span className="rounded-full bg-duo-yellowlight px-2 py-1 text-duo-orange">
                                             {entry.retry_count} retr
                                             {entry.retry_count !== 1
                                                 ? 'ies'
@@ -90,14 +90,14 @@ export function PlayHistorySection({ history }: PlayHistorySectionProps) {
                                     {entry.skill_changes.map((change) => (
                                         <li
                                             key={`${entry.id}-${change.skill_id}-${change.event_type}`}
-                                            className="flex items-center justify-between gap-3 rounded-xl bg-neutral-50 px-3 py-2"
+                                            className="flex items-center justify-between gap-3 rounded-xl bg-duo-surface px-3 py-2"
                                         >
                                             <div className="min-w-0 flex-1">
-                                                <p className="truncate text-sm font-bold text-neutral-800">
+                                                <p className="truncate text-sm font-bold text-duo-text">
                                                     {change.skill_name ??
                                                         `Skill #${change.skill_id}`}
                                                 </p>
-                                                <p className="text-xs font-medium text-neutral-500">
+                                                <p className="text-xs font-medium text-duo-textlight">
                                                     {change.score_before} →{' '}
                                                     {change.score_after}
                                                 </p>
@@ -105,10 +105,10 @@ export function PlayHistorySection({ history }: PlayHistorySectionProps) {
                                             <span
                                                 className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-black ${
                                                     change.delta > 0
-                                                        ? 'bg-green-100 text-green-700'
+                                                        ? 'bg-duo-greenlight text-duo-darkgreen'
                                                         : change.delta < 0
-                                                          ? 'bg-red-100 text-red-700'
-                                                          : 'bg-neutral-200 text-neutral-600'
+                                                          ? 'bg-duo-redlight text-duo-darkred'
+                                                          : 'bg-duo-surface text-duo-textlight'
                                                 }`}
                                             >
                                                 {formatDelta(change.delta)}
@@ -117,7 +117,7 @@ export function PlayHistorySection({ history }: PlayHistorySectionProps) {
                                     ))}
                                 </ul>
                             ) : (
-                                <p className="text-xs font-medium text-neutral-400">
+                                <p className="text-xs font-medium text-duo-textlight">
                                     No skill score changes recorded.
                                 </p>
                             )}

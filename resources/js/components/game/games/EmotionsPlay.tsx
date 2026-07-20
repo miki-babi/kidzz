@@ -1,10 +1,15 @@
 import { router } from '@inertiajs/react';
 import { useCallback, useEffect, useState } from 'react';
+import { EmotionsGameShell } from '@/components/game/EmotionsGameShell';
+import { emotionsShellLayout as layout } from '@/components/game/emotions/emotions-shell-layout';
+import {
+    gameChromeButtonImageClassName,
+    gameChromeHintClassName,
+    gameChromeHintPanelClearanceClassName,
+} from '@/components/game/game-chrome';
 import { GameFaceImage } from '@/components/game/GameFaceImage';
 import { useGamePlay } from '@/components/game/game-play-context';
 import type { LocalizedAudio } from '@/components/game/game-play-context';
-import { EmotionsGameShell } from '@/components/game/EmotionsGameShell';
-import { emotionsShellLayout as layout } from '@/components/game/emotions/emotions-shell-layout';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
 import { useGameCompletion } from '@/hooks/use-game-completion';
 import { useGameHint } from '@/hooks/use-game-hint';
@@ -197,7 +202,9 @@ export function EmotionsPlay({
             onExit={handleExit}
             hint={
                 hintVisible ? (
-                    <div className="absolute top-20 right-4 left-4 z-30 mx-auto max-w-lg rounded-2xl border-2 border-[#FFC800] bg-[#FFF8D6] px-4 py-3 sm:top-24">
+                    <div
+                        className={`absolute right-4 left-4 z-30 mx-auto max-w-lg rounded-2xl border-2 border-[#FFC800] bg-[#FFF8D6] px-4 py-3 ${gameChromeHintPanelClearanceClassName}`}
+                    >
                         <div className="flex items-start justify-between gap-3">
                             <p className="text-sm font-bold text-[#3C3C3C] sm:text-base">
                                 <span className="mr-1">💡</span>
@@ -221,15 +228,14 @@ export function EmotionsPlay({
                     type="button"
                     onClick={openHint}
                     aria-label="Show hint"
-                    className="absolute z-20 flex items-center justify-center rounded-full border-2 border-[#FFC800] bg-[#FFF8D6] text-xl transition-transform active:scale-95"
-                    style={{
-                        top: layout.hint.top,
-                        right: layout.hint.right,
-                        width: layout.hint.size,
-                        height: layout.hint.size,
-                    }}
+                    className={gameChromeHintClassName}
                 >
-                    💡
+                    <img
+                        src="/asset/hint.png"
+                        alt=""
+                        className={gameChromeButtonImageClassName}
+                        draggable={false}
+                    />
                 </button>
             )}
 

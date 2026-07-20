@@ -49,7 +49,7 @@ flowchart TD
     PayPost --> GamesPage
     LockCheck -->|No or premium| GameShow["GET /games/{routePath}\nGameController@show → games/show.tsx"]
 
-    GameShow --> GamePlay["GamePlayProvider + GameShell\nPer-game component e.g. TapStar, Emotions"]
+    GameShow --> GamePlay["GamePlayProvider + Matching / Emotions / Tracing shells"]
     GamePlay --> HintPath{Hint opened?}
     HintPath -->|Yes| HintPost["POST /games/{game}/hint-used\nmarkHintUsed → game_scores.hint_used"]
     HintPath -->|No| PlayLoop
@@ -87,7 +87,7 @@ flowchart TD
 | Dashboard / catalog | `app/Http/Controllers/DashboardController.php`, `app/Http/Controllers/Controller.php` |
 | Game play | `app/Http/Controllers/GameController.php` |
 | Kid UI | `resources/js/pages/dashboard.tsx`, `games.tsx`, `games/show.tsx` |
-| Hints / retries | `resources/js/hooks/use-game-hint.ts`, `resources/js/components/game/GameShell.tsx` |
+| Hints / retries | `resources/js/hooks/use-game-hint.ts`, matching / emotions / tracing game shells |
 
 ---
 
@@ -431,4 +431,4 @@ flowchart LR
 | Admin panel | `app/Providers/Filament/AdminPanelProvider.php`, `app/Filament/Resources/*` |
 | Kid UI | `resources/js/pages/dashboard.tsx`, `games.tsx`, `games/show.tsx` |
 | Parent UI | `resources/js/pages/parents/index.tsx`, `games/results.tsx` |
-| Client hints/retries | `resources/js/hooks/use-game-hint.ts`, `resources/js/components/game/GameShell.tsx` |
+| Client hints/retries | `resources/js/hooks/use-game-hint.ts`, matching / emotions / tracing game shells |

@@ -2,14 +2,6 @@ import { Form } from '@inertiajs/react';
 import { Eye, EyeOff, LockKeyhole, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import AlertError from '@/components/alert-error';
-import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
 import { regenerateRecoveryCodes } from '@/routes/two-factor';
 
 type Props = {
@@ -53,22 +45,24 @@ export default function TwoFactorRecoveryCodes({
     const RecoveryCodeIconComponent = codesAreVisible ? EyeOff : Eye;
 
     return (
-        <Card>
-            <CardHeader>
-                <CardTitle className="flex gap-3">
+        <div className="rounded-2xl border-2 border-duo-border bg-white p-4">
+            <div className="space-y-1">
+                <h3 className="flex gap-3 text-sm font-black text-duo-text">
                     <LockKeyhole className="size-4" aria-hidden="true" />
                     2FA recovery codes
-                </CardTitle>
-                <CardDescription>
+                </h3>
+                <p className="text-sm font-medium text-duo-textlight">
                     Recovery codes let you regain access if you lose your 2FA
                     device. Store them in a secure password manager.
-                </CardDescription>
-            </CardHeader>
-            <CardContent>
+                </p>
+            </div>
+
+            <div className="mt-4">
                 <div className="flex flex-col gap-3 select-none sm:flex-row sm:items-center sm:justify-between">
-                    <Button
+                    <button
+                        type="button"
                         onClick={toggleCodesVisibility}
-                        className="w-fit"
+                        className="btn-duo-outline w-fit"
                         aria-expanded={codesAreVisible}
                         aria-controls="recovery-codes-section"
                     >
@@ -77,7 +71,7 @@ export default function TwoFactorRecoveryCodes({
                             aria-hidden="true"
                         />
                         {codesAreVisible ? 'Hide' : 'View'} recovery codes
-                    </Button>
+                    </button>
 
                     {canRegenerateCodes && (
                         <Form
@@ -86,14 +80,14 @@ export default function TwoFactorRecoveryCodes({
                             onSuccess={fetchRecoveryCodes}
                         >
                             {({ processing }) => (
-                                <Button
-                                    variant="secondary"
+                                <button
+                                    className="btn-duo-outline disabled:pointer-events-none disabled:opacity-60"
                                     type="submit"
                                     disabled={processing}
                                     aria-describedby="regenerate-warning"
                                 >
                                     <RefreshCw /> Regenerate codes
-                                </Button>
+                                </button>
                             )}
                         </Form>
                     )}
@@ -110,7 +104,7 @@ export default function TwoFactorRecoveryCodes({
                             <>
                                 <div
                                     ref={codesSectionRef}
-                                    className="grid gap-1 rounded-lg bg-muted p-4 font-mono text-sm"
+                                    className="grid gap-1 rounded-xl bg-duo-surface p-4 font-mono text-sm text-duo-text"
                                     role="list"
                                     aria-label="Recovery codes"
                                 >
@@ -134,7 +128,7 @@ export default function TwoFactorRecoveryCodes({
                                                 (_, index) => (
                                                     <div
                                                         key={index}
-                                                        className="h-4 animate-pulse rounded bg-muted-foreground/20"
+                                                        className="h-4 animate-pulse rounded bg-duo-border"
                                                         aria-hidden="true"
                                                     />
                                                 ),
@@ -143,7 +137,7 @@ export default function TwoFactorRecoveryCodes({
                                     )}
                                 </div>
 
-                                <div className="text-xs text-muted-foreground select-none">
+                                <div className="text-xs font-medium text-duo-textlight select-none">
                                     <p id="regenerate-warning">
                                         Each recovery code can be used once to
                                         access your account and will be removed
@@ -158,7 +152,7 @@ export default function TwoFactorRecoveryCodes({
                         )}
                     </div>
                 </div>
-            </CardContent>
-        </Card>
+            </div>
+        </div>
     );
 }

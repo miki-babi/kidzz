@@ -1,9 +1,10 @@
 import { Form } from '@inertiajs/react';
+import { Trash2 } from 'lucide-react';
 import { useRef } from 'react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
-import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
+import { SettingsSectionCard } from '@/components/settings/settings-section-card';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -20,28 +21,29 @@ export default function DeleteUser() {
     const passwordInput = useRef<HTMLInputElement>(null);
 
     return (
-        <div className="space-y-6">
-            <Heading
-                variant="small"
-                title="Delete account"
-                description="Delete your account and all of its resources"
-            />
-            <div className="space-y-4 rounded-lg border border-red-100 bg-red-50 p-4 dark:border-red-200/10 dark:bg-red-700/10">
-                <div className="relative space-y-0.5 text-red-600 dark:text-red-100">
-                    <p className="font-medium">Warning</p>
-                    <p className="text-sm">
+        <SettingsSectionCard
+            icon={Trash2}
+            accentClassName="bg-duo-redlight text-duo-red"
+            title="Delete account"
+            description="Delete your account and all of its resources"
+        >
+            <div className="space-y-4 rounded-2xl border-2 border-duo-red bg-duo-redlight p-4 shadow-[0_2px_0_var(--color-duo-darkred)]">
+                <div className="relative space-y-0.5 text-duo-darkred">
+                    <p className="font-black">Warning</p>
+                    <p className="text-sm font-bold">
                         Please proceed with caution, this cannot be undone.
                     </p>
                 </div>
 
                 <Dialog>
                     <DialogTrigger asChild>
-                        <Button
-                            variant="destructive"
+                        <button
+                            type="button"
+                            className="btn-duo-red"
                             data-test="delete-user-button"
                         >
                             Delete account
-                        </Button>
+                        </button>
                     </DialogTrigger>
                     <DialogContent>
                         <DialogTitle>
@@ -115,6 +117,6 @@ export default function DeleteUser() {
                     </DialogContent>
                 </Dialog>
             </div>
-        </div>
+        </SettingsSectionCard>
     );
 }

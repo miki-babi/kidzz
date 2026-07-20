@@ -23,7 +23,7 @@ class GameSeederTest extends TestCase
         $games = Game::query()->orderBy('routePath')->get();
         $skillIds = Skill::query()->pluck('id')->all();
 
-        $this->assertSame(12, $games->count());
+        $this->assertSame(5, $games->count());
         $this->assertNotEmpty($skillIds);
 
         foreach ($games as $game) {

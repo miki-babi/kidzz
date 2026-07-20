@@ -2,32 +2,13 @@
  * Emotions shell visual layout — tweak THIS file.
  *
  * EmotionsGameShell + EmotionsPlay read these values.
+ * Shell background comes from the shared `kid-game-shell-bg` CSS utility.
  * Prefer changing numbers/colors here over hunting through component classNames.
  */
 export const emotionsShellLayout = {
-    /* Playfield */
-    background: '#7C6BC4',
-
-    /* Pause button (top-left) */
-    pause: {
-        top: 16,
-        left: 16,
-        size: 52,
-        background: '#5B4FA0',
-        iconSize: 24,
-    },
-
-    /* Hint button (top-right) */
-    hint: {
-        top: 16,
-        right: 16,
-        size: 52,
-    },
-
-    /* Stage padding around face grid */
+    /* Stage padding around face grid (top chrome cleared in shell) */
     stage: {
-        paddingTop: 24,
-        paddingBottom: 72,
+        paddingBottom: 80,
         paddingX: 24,
     },
 
@@ -46,14 +27,11 @@ export const emotionsShellLayout = {
         wrongBackground: 'transparent',
     },
 
-    /* Progress bar (bottom) */
+    /* Progress bar (bottom) — width stretches middle only; caps stay round */
     progress: {
-        bottom: 24,
-        left: 20,
-        right: 20,
-        height: 14,
-        trackColor: 'rgba(255, 255, 255, 0.35)',
-        fillColor: '#58CC02',
+        bottom: 16,
+        height: 40,
+        width: 520,
     },
 } as const;
 
