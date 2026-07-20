@@ -2,7 +2,8 @@ import { Head } from '@inertiajs/react';
 import { BookOpen, ClipboardCheck, Target } from 'lucide-react';
 import { InitialAssessmentCard } from '@/components/parents/initial-assessment-card';
 import { MetricBadge } from '@/components/parents/metric-badge';
-import { ParentsReportHeader } from '@/components/parents/parents-report-header';
+import { ParentsPageHeader } from '@/components/parents/parents-page-header';
+import { ParentsPageShell } from '@/components/parents/parents-page-shell';
 import { ProgressTimeline } from '@/components/parents/progress-timeline';
 import { SkillTrendSummaryCard } from '@/components/parents/skill-trend-summary-card';
 import type { ParentsIndexProps } from '@/types/parents';
@@ -21,47 +22,57 @@ export default function ParentsIndex({
         <>
             <Head title="Progress Report" />
 
-            <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 pt-2 pb-8">
-                <ParentsReportHeader childName={child_name} />
+            <ParentsPageShell>
+                <ParentsPageHeader
+                    title={
+                        child_name
+                            ? `${child_name}'s Progress`
+                            : 'Child Progress'
+                    }
+                    subtitle="Skill journey from initial assessment through game play"
+                    active="progress"
+                />
 
-                <div className="flex-1 space-y-6">
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <div className="flex-1 space-y-6 lg:space-y-8">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:gap-5">
                         <MetricBadge
                             icon={Target}
                             value={focus_duration_minutes}
                             suffix=" min"
                             label="Focus Duration"
-                            bgColor="#FFF3C7"
-                            iconColor="#FF9600"
+                            bgClassName="bg-duo-yellowlight"
+                            iconClassName="text-duo-orange"
                         />
                         <MetricBadge
                             icon={ClipboardCheck}
                             value={task_accuracy}
                             suffix="%"
                             label="Task Accuracy"
-                            bgColor="#E8F4FD"
-                            iconColor="#1CB0F6"
+                            bgClassName="bg-[#E8F4FD]"
+                            iconClassName="text-duo-blue"
                         />
                         <MetricBadge
                             icon={BookOpen}
                             value={tracked_skills}
                             label="Tracked Skills"
-                            bgColor="#F3E8FF"
-                            iconColor="#A78BFA"
+                            bgClassName="bg-[#F3E8FF]"
+                            iconClassName="text-duo-purple"
                         />
                     </div>
 
-                    <InitialAssessmentCard
-                        childName={child_name}
-                        assessedAt={assessed_at}
-                        skills={initial_assessment}
-                    />
+                    <div className="grid grid-cols-1 gap-6 xl:grid-cols-2 xl:items-start xl:gap-8">
+                        <InitialAssessmentCard
+                            childName={child_name}
+                            assessedAt={assessed_at}
+                            skills={initial_assessment}
+                        />
 
-                    <SkillTrendSummaryCard skills={current_skills} />
+                        <SkillTrendSummaryCard skills={current_skills} />
+                    </div>
 
                     <ProgressTimeline timeline={timeline} />
                 </div>
-            </div>
+            </ParentsPageShell>
         </>
     );
 }

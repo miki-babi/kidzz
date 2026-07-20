@@ -26,27 +26,27 @@ export default function PasskeyItem({ passkey, onDelete }: Props) {
     };
 
     return (
-        <div className="flex items-center justify-between border-b p-4 last:border-b-0">
+        <div className="flex items-center justify-between border-b-2 border-duo-border p-4 last:border-b-0">
             <div className="flex items-center gap-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted">
-                    <KeyRound className="h-5 w-5 text-muted-foreground" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-duo-surface text-duo-purple">
+                    <KeyRound className="h-5 w-5" />
                 </div>
                 <div className="space-y-1">
                     <div className="flex items-center gap-2.5">
-                        <p className="font-medium tracking-tight">
+                        <p className="font-black tracking-tight text-duo-text">
                             {passkey.name}
                         </p>
                         {passkey.authenticator && (
-                            <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium tracking-wide text-muted-foreground uppercase ring-1 ring-border ring-inset">
+                            <span className="inline-flex items-center gap-1 rounded-md bg-duo-surface px-2 py-0.5 text-[11px] font-bold tracking-wide text-duo-textlight uppercase ring-1 ring-duo-border ring-inset">
                                 {passkey.authenticator}
                             </span>
                         )}
                     </div>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-sm font-medium text-duo-textlight">
                         Added {passkey.created_at_diff}
                         {passkey.last_used_at_diff && (
                             <>
-                                <span className="mx-1 text-muted-foreground/50">
+                                <span className="mx-1 text-duo-textlight/50">
                                     /
                                 </span>
                                 Last used {passkey.last_used_at_diff}
@@ -61,7 +61,7 @@ export default function PasskeyItem({ passkey, onDelete }: Props) {
                     <Button
                         variant="ghost"
                         size="sm"
-                        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        className="text-duo-red hover:bg-duo-redlight hover:text-duo-darkred"
                     >
                         <Trash2 className="h-4 w-4" />
                         <span className="sr-only">Remove</span>

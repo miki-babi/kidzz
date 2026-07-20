@@ -7,6 +7,7 @@ use App\Enums\GameLevel;
 use App\Enums\GameStatus;
 use App\Filament\Resources\Games\Pages\CreateGame;
 use App\Filament\Resources\Games\Pages\EditGame;
+use App\Filament\Resources\Games\Pages\ListGames;
 use App\Models\Game;
 use App\Models\Skill;
 use App\Models\User;
@@ -384,5 +385,47 @@ class GameResourceTest extends TestCase
         $this->assertSame($happyPath, $game->emotions_config['rounds'][0]['choices'][0]['asset']);
         $this->assertSame($sadPath, $game->emotions_config['rounds'][0]['choices'][1]['asset']);
         $this->assertSame($voiceEn, $game->emotions_config['rounds'][0]['voice']['en']);
+    }
+
+    public function test_admin_can_filter_games_by_game_shell(): void
+    {
+        $admin = User::factory()->create([
+            'is_admin' => true,
+        ]);
+
+        $matchingGame = Game::query()->create([
+            'name' => 'Match Colors',
+            'routePath' => 'match-colors-admin-filter',
+            'engine' => GameEngine::Matching,
+            'status' => GameStatus::Active,
+        ]);
+
+        $emotionsGame = Game::query()->create([
+            'name' => 'Find Feeling',
+            'routePath' => 'emotions-admin-filter',
+            'engine' => GameEngine::Emotions,
+            'status' => GameStatus::Active,
+        ]);
+
+        $reactGame = Game::query()->create([
+            'name' => 'Trace Letters',
+            'routePath' => 'trace-english-admin-filter',
+            'engine' => GameEngine::React,
+            'status' => GameStatus::Active,
+        ]);
+
+        $this->actingAs($admin);
+
+        Livewire::test(ListGames::class)
+            ->assertCanSeeTableRecords([$matchingGame, $emotionsGame, $reactGame])
+            ->filterTable('engine', GameEngine::Matching->value)
+            ->assertCanSeeTableRecords([$matchingGame])
+            ->assertCanNotSeeTableRecords([$emotionsGame, $reactGame])
+            ->filterTable('engine', GameEngine::Emotions->value)
+            ->assertCanSeeTableRecords([$emotionsGame])
+            ->assertCanNotSeeTableRecords([$matchingGame, $reactGame])
+            ->filterTable('engine', GameEngine::React->value)
+            ->assertCanSeeTableRecords([$reactGame])
+            ->assertCanNotSeeTableRecords([$matchingGame, $emotionsGame]);
     }
 }

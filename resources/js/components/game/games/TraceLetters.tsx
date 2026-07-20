@@ -1,9 +1,15 @@
 import { router } from '@inertiajs/react';
 import { useCallback, useEffect, useState } from 'react';
-import { MatchingGameShell } from '@/components/game/MatchingGameShell';
+import type { CSSProperties } from 'react';
+import {
+    gameChromeButtonImageClassName,
+    gameChromeHintClassName,
+    gameChromeHintPanelClearanceClassName,
+} from '@/components/game/game-chrome';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
+import { TracingGameShell } from '@/components/game/TracingGameShell';
 import { TraceCanvas } from '@/components/game/tracing/TraceCanvas';
-import { matchingShellLayout as layout } from '@/components/game/matching/matching-shell-layout';
+import { tracingShellLayout as layout } from '@/components/game/tracing/tracing-shell-layout';
 import type { Glyph } from '@/data/glyphs/trace-glyphs';
 import { useGameCompletion } from '@/hooks/use-game-completion';
 import { useGameHint } from '@/hooks/use-game-hint';
@@ -95,17 +101,28 @@ export function TraceLetters({
         return null;
     }
 
+    const canvasFrameStyle: CSSProperties = {
+        maxWidth: layout.canvas.maxWidth,
+        backgroundColor: layout.canvas.background,
+        borderRadius: layout.canvas.borderRadius,
+        boxShadow: `${layout.canvas.shadow}, 0 0 0 ${layout.canvas.ringWidth}px ${layout.canvas.ringColor}`,
+    };
+
     return (
-        <MatchingGameShell
+        <TracingGameShell
             totalRounds={glyphs.length}
             currentRound={completedRounds}
+            instruction={instruction}
+            glyphLabel={glyph.label}
             paused={paused}
             onPause={() => setPaused(true)}
             onResume={() => setPaused(false)}
             onExit={handleExit}
             hint={
                 hintVisible ? (
-                    <div className="absolute top-20 right-4 left-4 z-30 mx-auto max-w-lg rounded-2xl border-2 border-[#FFC800] bg-[#FFF8D6] px-4 py-3 sm:top-24">
+                    <div
+                        className={`absolute right-4 left-4 z-30 mx-auto max-w-lg rounded-2xl border-2 border-[#FFC800] bg-[#FFF8D6] px-4 py-3 ${gameChromeHintPanelClearanceClassName}`}
+                    >
                         <div className="flex items-start justify-between gap-3">
                             <p className="text-sm font-bold text-[#3C3C3C] sm:text-base">
                                 <span className="mr-1">💡</span>
@@ -129,34 +146,30 @@ export function TraceLetters({
                     type="button"
                     onClick={openHint}
                     aria-label="Show hint"
-                    className="absolute z-20 flex items-center justify-center rounded-full border-2 border-[#FFC800] bg-[#FFF8D6] text-xl transition-transform active:scale-95"
-                    style={{
-                        top: layout.hint.top,
-                        right: layout.hint.right,
-                        width: layout.hint.size,
-                        height: layout.hint.size,
-                    }}
+                    className={gameChromeHintClassName}
                 >
-                    💡
+                    <img
+                        src="/asset/hint.png"
+                        alt=""
+                        className={gameChromeButtonImageClassName}
+                        draggable={false}
+                    />
                 </button>
             )}
 
-            <div className="flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-3 px-4 pb-16 sm:px-8">
-                <p className="text-center text-lg font-extrabold text-[#1E3A5F] sm:text-xl">
-                    {instruction}:{' '}
-                    <span className="text-2xl sm:text-3xl">{glyph.label}</span>
-                </p>
-                <div className="aspect-square w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-[0_8px_0_rgba(0,0,0,0.08)] ring-4 ring-white/80">
-                    <TraceCanvas
-                        key={glyph.id}
-                        glyph={glyph}
-                        disabled={locked || paused}
-                        onLetterComplete={handleLetterComplete}
-                    />
-                </div>
+            <div
+                className="aspect-square h-auto max-h-full w-auto max-w-full overflow-hidden"
+                style={canvasFrameStyle}
+            >
+                <TraceCanvas
+                    key={glyph.id}
+                    glyph={glyph}
+                    disabled={locked || paused}
+                    onLetterComplete={handleLetterComplete}
+                />
             </div>
 
             {won && <RewardOverlay stars={3} gameRoute={gameId} />}
-        </MatchingGameShell>
+        </TracingGameShell>
     );
 }

@@ -2,32 +2,13 @@
  * Matching shell visual layout — tweak THIS file.
  *
  * MatchingGameShell + MatchingRound read these values.
+ * Shell background comes from the shared `kid-game-shell-bg` CSS utility.
  * Prefer changing numbers/colors here over hunting through component classNames.
  */
 export const matchingShellLayout = {
-    /* Playfield */
-    background: '#5BA8E0',
-
-    /* Pause button (top-left) */
-    pause: {
-        top: 16,
-        left: 16,
-        size: 52,
-        background: '#3B82C4',
-        iconSize: 24,
-    },
-
-    /* Hint button (top-right) — used by MatchPairs chrome */
-    hint: {
-        top: 16,
-        right: 16,
-        size: 52,
-    },
-
-    /* Stage padding around arena + rail */
+    /* Stage padding around arena + rail (top chrome cleared in shell) */
     stage: {
-        paddingTop: 24,
-        paddingBottom: 72,
+        paddingBottom: 80,
     },
 
     /* Center drag source */
@@ -48,7 +29,7 @@ export const matchingShellLayout = {
         widthPercent: 22,
         minWidth: 120,
         maxWidth: 200,
-        gap: 20,
+        gap: 12,
         paddingX: 12,
         /** Vertical divider between arena and rail. */
         showDivider: false,
@@ -59,7 +40,7 @@ export const matchingShellLayout = {
 
     /* Choice tokens in the rail */
     choice: {
-        tokenSize: 'min(18vw, 140px)',
+        tokenSize: 'min(14vw, 16dvh, 110px)',
         ringWidth: 3,
         ringColor: 'rgba(255, 255, 255, 0.2)',
         ringStyle: 'dashed' as const,
@@ -71,14 +52,11 @@ export const matchingShellLayout = {
         tokenSize: 'min(38vw, 240px)',
     },
 
-    /* Progress bar (bottom) */
+    /* Progress bar (bottom) — width stretches middle only; caps stay round */
     progress: {
-        bottom: 24,
-        left: 20,
-        right: 20,
-        height: 14,
-        trackColor: 'rgba(255, 255, 255, 0.35)',
-        fillColor: '#58CC02',
+        bottom: 16,
+        height: 40,
+        width: 520,
     },
 } as const;
 

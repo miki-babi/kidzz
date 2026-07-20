@@ -1,6 +1,10 @@
-import { Pause } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import { emotionsShellLayout as layout } from '@/components/game/emotions/emotions-shell-layout';
+import {
+    gameChromeButtonImageClassName,
+    gameChromePauseClassName,
+    gameChromeStageClearanceClassName,
+} from '@/components/game/game-chrome';
 import { GameProgressBar } from '@/components/game/GameProgressBar';
 import { RotateLandscapeOverlay } from '@/components/kid/rotate-landscape-overlay';
 import { useKidOrientation } from '@/hooks/use-kid-orientation';
@@ -33,20 +37,7 @@ export function EmotionsGameShell({
 }: EmotionsGameShellProps) {
     const { isPortrait } = useKidOrientation('landscape');
 
-    const rootStyle: CSSProperties = {
-        backgroundColor: layout.background,
-    };
-
-    const pauseStyle: CSSProperties = {
-        top: layout.pause.top,
-        left: layout.pause.left,
-        width: layout.pause.size,
-        height: layout.pause.size,
-        backgroundColor: layout.pause.background,
-    };
-
     const stageStyle: CSSProperties = {
-        paddingTop: layout.stage.paddingTop,
         paddingBottom: layout.stage.paddingBottom,
         paddingLeft: layout.stage.paddingX,
         paddingRight: layout.stage.paddingX,
@@ -54,35 +45,33 @@ export function EmotionsGameShell({
 
     const progressStyle: CSSProperties = {
         bottom: layout.progress.bottom,
-        left: layout.progress.left,
-        right: layout.progress.right,
+        height: layout.progress.height,
+        width: layout.progress.width,
     };
 
     return (
         <div
-            className="no-select relative flex min-h-dvh flex-col overflow-hidden"
-            style={rootStyle}
+            className="kid-game-shell-bg no-select relative flex h-dvh max-h-dvh w-full flex-col overflow-hidden"
+            style={{ backgroundImage: 'url(/asset/game-bg.png)' }}
         >
             <button
                 type="button"
                 onClick={onPause}
                 aria-label="Pause game"
-                className="absolute z-20 flex items-center justify-center rounded-full text-white shadow-md transition-transform active:scale-95"
-                style={pauseStyle}
+                className={gameChromePauseClassName}
             >
-                <Pause
-                    className="fill-current"
-                    style={{
-                        width: layout.pause.iconSize,
-                        height: layout.pause.iconSize,
-                    }}
+                <img
+                    src="/asset/pause.png"
+                    alt=""
+                    className={gameChromeButtonImageClassName}
+                    draggable={false}
                 />
             </button>
 
             {hint}
 
             <div
-                className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4"
+                className={`flex min-h-0 flex-1 flex-col items-center justify-center gap-4 overflow-hidden ${gameChromeStageClearanceClassName}`}
                 style={stageStyle}
             >
                 <p className="max-w-xl px-4 text-center text-lg font-extrabold text-white drop-shadow-sm sm:text-2xl">
@@ -94,9 +83,6 @@ export function EmotionsGameShell({
             <GameProgressBar
                 current={currentRound}
                 total={totalRounds}
-                trackColor={layout.progress.trackColor}
-                fillColor={layout.progress.fillColor}
-                height={layout.progress.height}
                 style={progressStyle}
             />
 

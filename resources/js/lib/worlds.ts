@@ -11,7 +11,8 @@ export type SkillId =
     | 'social'
     | 'hygiene'
     | 'eating'
-    | 'dressing';
+    | 'dressing'
+    | 'language';
 
 export interface GameDef {
     id: string;
@@ -38,30 +39,11 @@ export const WORLDS: WorldDef[] = [
         locked: false,
         games: [
             {
-                id: 'tap-star',
-                title: 'Tap The Star',
-                emoji: '⭐',
-                skill: 'attention',
-            },
-            {
                 id: 'match-colors',
                 title: 'Match Colors',
                 emoji: '🔴',
                 skill: 'matching',
             },
-            {
-                id: 'sorting',
-                title: 'Fruit Basket',
-                emoji: '🍎',
-                skill: 'sorting',
-            },
-            {
-                id: 'patterns',
-                title: 'Continue Pattern',
-                emoji: '🔵',
-                skill: 'patterns',
-            },
-            { id: 'memory', title: 'Flip Cards', emoji: '🃏', skill: 'memory' },
         ],
     },
     {
@@ -71,12 +53,6 @@ export const WORLDS: WorldDef[] = [
         color: 'accent',
         locked: false,
         games: [
-            {
-                id: 'sequencing',
-                title: 'Brush Teeth Order',
-                emoji: '🪥',
-                skill: 'sequencing',
-            },
             {
                 id: 'cause-effect',
                 title: 'Help The Plant',
@@ -101,23 +77,23 @@ export const WORLDS: WorldDef[] = [
         ],
     },
     {
-        id: 'life',
-        title: 'Life Skills',
-        emoji: '🏠',
+        id: 'language',
+        title: 'Language Skills',
+        emoji: '✏️',
         color: 'success',
         locked: false,
         games: [
             {
-                id: 'handwashing',
-                title: 'Wash Hands',
-                emoji: '🧼',
-                skill: 'hygiene',
+                id: 'trace-english',
+                title: 'Trace Letters',
+                emoji: '🔤',
+                skill: 'language',
             },
             {
-                id: 'dressing',
-                title: 'Dress For Weather',
-                emoji: '👕',
-                skill: 'dressing',
+                id: 'trace-amharic',
+                title: 'Trace Fidel',
+                emoji: 'አ',
+                skill: 'language',
             },
         ],
     },
@@ -145,4 +121,5 @@ export const SKILL_LABELS: Record<SkillId, string> = {
     hygiene: 'Hygiene',
     eating: 'Eating',
     dressing: 'Dressing',
+    language: 'Language',
 };

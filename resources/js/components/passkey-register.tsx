@@ -1,7 +1,6 @@
 import { usePasskeyRegister } from '@laravel/passkeys/react';
 import { useState } from 'react';
 import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
@@ -50,7 +49,7 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
 
     if (!isSupported) {
         return (
-            <div className="text-sm text-muted-foreground">
+            <div className="text-sm font-medium text-duo-textlight">
                 Passkeys are not supported in this browser.
             </div>
         );
@@ -58,29 +57,38 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
 
     if (!showForm) {
         return (
-            <Button variant="outline" onClick={() => setShowForm(true)}>
+            <button
+                type="button"
+                className="btn-duo-outline w-fit"
+                onClick={() => setShowForm(true)}
+            >
                 Add passkey
-            </Button>
+            </button>
         );
     }
 
     return (
         <form
             onSubmit={handleSubmit}
-            className="space-y-4 rounded-lg border border-border bg-muted/50 p-4"
+            className="space-y-4 rounded-2xl border-2 border-duo-border bg-duo-surface p-4"
         >
             <div className="grid gap-2">
-                <Label htmlFor="passkey-name">Passkey name</Label>
+                <Label
+                    htmlFor="passkey-name"
+                    className="font-bold text-duo-text"
+                >
+                    Passkey name
+                </Label>
                 <Input
                     id="passkey-name"
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g., MacBook Pro, iPhone"
-                    className="mt-1 block w-full border-foreground/20"
+                    className="mt-1 block w-full"
                     autoFocus
                 />
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs font-medium text-duo-textlight">
                     A name helps you identify this passkey later.
                 </p>
             </div>
@@ -88,12 +96,20 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
             {error && <InputError message={error} />}
 
             <div className="flex gap-2">
-                <Button type="submit" disabled={isLoading || !name.trim()}>
+                <button
+                    type="submit"
+                    disabled={isLoading || !name.trim()}
+                    className="btn-duo-green disabled:pointer-events-none disabled:opacity-60"
+                >
                     {isLoading ? 'Registering...' : 'Register passkey'}
-                </Button>
-                <Button type="button" variant="ghost" onClick={handleCancel}>
+                </button>
+                <button
+                    type="button"
+                    className="btn-duo-outline"
+                    onClick={handleCancel}
+                >
                     Cancel
-                </Button>
+                </button>
             </div>
         </form>
     );

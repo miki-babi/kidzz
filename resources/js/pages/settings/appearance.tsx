@@ -1,7 +1,7 @@
 import { Head } from '@inertiajs/react';
+import { Palette } from 'lucide-react';
 import AppearanceTabs from '@/components/appearance-tabs';
-import Heading from '@/components/heading';
-import { edit as editAppearance } from '@/routes/appearance';
+import { SettingsSectionCard } from '@/components/settings/settings-section-card';
 
 export default function Appearance() {
     return (
@@ -11,22 +11,15 @@ export default function Appearance() {
             <h1 className="sr-only">Appearance settings</h1>
 
             <div className="space-y-6">
-                <Heading
-                    variant="small"
+                <SettingsSectionCard
+                    icon={Palette}
                     title="Appearance settings"
                     description="Update the appearance settings for your account"
-                />
-                <AppearanceTabs />
+                    accentClassName="bg-[#F3E8FF] text-duo-purple"
+                >
+                    <AppearanceTabs />
+                </SettingsSectionCard>
             </div>
         </>
     );
 }
-
-Appearance.layout = {
-    breadcrumbs: [
-        {
-            title: 'Appearance settings',
-            href: editAppearance(),
-        },
-    ],
-};

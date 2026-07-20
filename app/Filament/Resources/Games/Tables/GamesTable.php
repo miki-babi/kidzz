@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Games\Tables;
 
+use App\Enums\GameEngine;
 use App\Enums\GameLevel;
 use App\Enums\GameStatus;
 use Filament\Actions\BulkActionGroup;
@@ -9,6 +10,7 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class GamesTable
@@ -28,6 +30,11 @@ class GamesTable
                 TextColumn::make('routePath')
                     ->label('Route path')
                     ->searchable()
+                    ->sortable(),
+                TextColumn::make('engine')
+                    ->label('Game shell')
+                    ->badge()
+                    ->formatStateUsing(fn (GameEngine $state): string => $state->label())
                     ->sortable(),
                 TextColumn::make('status')
                     ->badge()
@@ -66,7 +73,11 @@ class GamesTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                //
+                SelectFilter::make('engine')
+                    ->label('Game shell')
+                    ->options(collect(GameEngine::cases())->mapWithKeys(
+                        fn (GameEngine $engine): array => [$engine->value => $engine->label()],
+                    )->all()),
             ])
             ->recordActions([
                 EditAction::make(),

@@ -94,8 +94,8 @@ class GameVoiceConfigTest extends TestCase
 
         $user = User::factory()->create(['onboarded' => true]);
         $game = Game::query()->create([
-            'name' => 'Tap The Star',
-            'routePath' => 'tap-star',
+            'name' => 'Help The Plant',
+            'routePath' => 'cause-effect',
             'engine' => GameEngine::React,
             'status' => GameStatus::Active,
             'voice_config' => [
@@ -125,7 +125,7 @@ class GameVoiceConfigTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('games/show')
-                ->where('game.routePath', 'tap-star')
+                ->where('game.routePath', 'cause-effect')
                 ->where('game.voice.instruction.en', Storage::disk('public')->url('games/voice/tap.mp3'))
                 ->where('game.voice.instruction.am', null)
                 ->where('game.voice.success.en', Storage::disk('public')->url('games/voice/great.mp3'))
@@ -137,8 +137,8 @@ class GameVoiceConfigTest extends TestCase
     {
         $user = User::factory()->create(['onboarded' => true]);
         $game = Game::query()->create([
-            'name' => 'Memory',
-            'routePath' => 'memory',
+            'name' => 'Trace Letters',
+            'routePath' => 'trace-english',
             'engine' => GameEngine::React,
             'status' => GameStatus::Active,
         ]);

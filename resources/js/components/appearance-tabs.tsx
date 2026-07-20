@@ -20,7 +20,7 @@ export default function AppearanceToggleTab({
     return (
         <div
             className={cn(
-                'inline-flex gap-1 rounded-lg bg-neutral-100 p-1 dark:bg-neutral-800',
+                'flex flex-wrap gap-2',
                 className,
             )}
             {...props}
@@ -28,16 +28,17 @@ export default function AppearanceToggleTab({
             {tabs.map(({ value, icon: Icon, label }) => (
                 <button
                     key={value}
+                    type="button"
                     onClick={() => updateAppearance(value)}
                     className={cn(
-                        'flex items-center rounded-md px-3.5 py-1.5 transition-colors',
+                        'inline-flex items-center gap-2 rounded-xl border-2 px-4 py-2 text-sm font-black transition-all active:translate-y-0.5',
                         appearance === value
-                            ? 'bg-white shadow-xs dark:bg-neutral-700 dark:text-neutral-100'
-                            : 'text-neutral-500 hover:bg-neutral-200/60 hover:text-black dark:text-neutral-400 dark:hover:bg-neutral-700/60',
+                            ? 'border-duo-darkblue bg-duo-blue text-white shadow-[0_3px_0_var(--color-duo-darkblue)] hover:translate-y-px hover:shadow-[0_2px_0_var(--color-duo-darkblue)]'
+                            : 'border-duo-border bg-white text-duo-textlight shadow-[0_2px_0_var(--color-duo-shadow)] hover:translate-y-px hover:bg-duo-surface hover:text-duo-text hover:shadow-[0_1px_0_var(--color-duo-shadow)]',
                     )}
                 >
-                    <Icon className="-ml-1 h-4 w-4" />
-                    <span className="ml-1.5 text-sm">{label}</span>
+                    <Icon className="h-4 w-4" />
+                    <span>{label}</span>
                 </button>
             ))}
         </div>

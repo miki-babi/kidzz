@@ -1,12 +1,12 @@
-import { Head, Link, useForm } from '@inertiajs/react';
-import { BarChart3, Clock, Plus, Shield, Trash2 } from 'lucide-react';
+import { Head, useForm } from '@inertiajs/react';
+import { Clock, Plus, Shield, Trash2 } from 'lucide-react';
 import ParentalControlsController from '@/actions/App/Http/Controllers/ParentalControlsController';
 import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
+import { ParentsPageHeader } from '@/components/parents/parents-page-header';
+import { ParentsPageShell } from '@/components/parents/parents-page-shell';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { index as parentsIndex } from '@/routes/parents';
 import type {
     ParentalControlsFormData,
     PlayAccess,
@@ -93,31 +93,19 @@ export default function ParentsControls({
         <>
             <Head title="Parental Controls" />
 
-            <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 pt-2 pb-8">
-                <div className="flex flex-col gap-4 border-b-2 border-duo-border pb-4 sm:flex-row sm:items-end sm:justify-between">
-                    <div>
-                        <h1 className="text-4xl font-black tracking-tight text-duo-text">
-                            Parental Controls
-                        </h1>
-                        <p className="mt-1 text-sm font-bold text-duo-textlight">
-                            {child_name
-                                ? `Set play schedule and limits for ${child_name}`
-                                : 'Set daily play schedule and time limits'}
-                        </p>
-                    </div>
+            <ParentsPageShell>
+                <ParentsPageHeader
+                    title="Parental Controls"
+                    subtitle={
+                        child_name
+                            ? `Set play schedule and limits for ${child_name}`
+                            : 'Set daily play schedule and time limits'
+                    }
+                    active="controls"
+                />
 
-                    <Link
-                        href={parentsIndex.url()}
-                        prefetch
-                        className="inline-flex items-center gap-2 rounded-xl border-2 border-[#E5E5E5] bg-white px-3 py-2 text-sm font-bold text-[#777777] shadow-[0_2px_0_#C4C4C4] transition-all hover:border-[#1CB0F6] hover:text-[#1CB0F6] active:translate-y-0.5 active:shadow-none"
-                    >
-                        <BarChart3 className="size-4" />
-                        Progress report
-                    </Link>
-                </div>
-
-                <div className="rounded-2xl border-2 border-[#E5E5E5] bg-[#FFF3C7] px-4 py-3 shadow-[0_2px_0_#C4C4C4]">
-                    <p className="text-sm font-bold text-[#3C3C3C]">
+                <div className="rounded-2xl border-2 border-duo-yellow bg-duo-yellowlight px-4 py-3 shadow-[0_2px_0_var(--color-duo-darkyellow)]">
+                    <p className="text-sm font-bold text-duo-text">
                         Today&apos;s play so far:{' '}
                         <span className="font-black">{usedMinutes} min</span>
                         {play_access.daily_limit_enabled &&
@@ -129,23 +117,23 @@ export default function ParentsControls({
                             )}
                     </p>
                     {!play_access.allowed && (
-                        <p className="mt-1 text-xs font-semibold text-[#777777]">
+                        <p className="mt-1 text-xs font-semibold text-duo-textlight">
                             Play is currently blocked for kids.
                         </p>
                     )}
                 </div>
 
                 <form onSubmit={submit} className="space-y-6">
-                    <section className="space-y-4 rounded-2xl border-2 border-[#E5E5E5] bg-white p-5 shadow-[0_2px_0_#C4C4C4]">
+                    <section className="space-y-4 rounded-2xl border-2 border-duo-border bg-white p-6 shadow-[0_4px_0_var(--color-duo-shadow)]">
                         <div className="flex items-start gap-3">
-                            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#E8F4FD] text-[#1CB0F6]">
+                            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#E8F4FD] text-duo-blue">
                                 <Clock className="size-5" />
                             </span>
                             <div className="min-w-0 flex-1">
-                                <h2 className="text-lg font-black text-[#3C3C3C]">
+                                <h2 className="text-xl font-black text-duo-text">
                                     Daily play windows
                                 </h2>
-                                <p className="mt-0.5 text-sm font-medium text-[#777777]">
+                                <p className="mt-0.5 text-sm font-bold text-duo-textlight">
                                     Kids can start games during any of these
                                     time ranges.
                                 </p>
@@ -166,24 +154,23 @@ export default function ParentsControls({
                                 />
                                 <Label
                                     htmlFor="schedule_enabled"
-                                    className="font-bold text-[#3C3C3C]"
+                                    className="font-bold text-duo-text"
                                 >
                                     Enable daily schedule
                                 </Label>
                             </div>
-                            <Button
+                            <button
                                 type="button"
-                                variant="outline"
                                 onClick={addWindow}
                                 disabled={
                                     !data.schedule_enabled ||
                                     data.schedule_windows.length >= MAX_WINDOWS
                                 }
-                                className="rounded-xl font-bold"
+                                className="btn-duo-outline disabled:pointer-events-none disabled:opacity-40"
                             >
                                 <Plus className="size-4" />
                                 Add window
-                            </Button>
+                            </button>
                         </div>
                         <InputError message={errors.schedule_enabled} />
                         <InputError message={errors.schedule_windows} />
@@ -192,10 +179,9 @@ export default function ParentsControls({
                             {data.schedule_windows.map((window, index) => (
                                 <div
                                     key={index}
-                                    className="rounded-xl border-2 border-[#F0F0F0] bg-[#FAFAFA] p-3"
+                                    className="rounded-xl border-2 border-duo-border bg-duo-surface p-3"
                                 >
                                     <div className="mb-2 flex items-center justify-end gap-2">
-                                        
                                         {data.schedule_windows.length > 1 && (
                                             <button
                                                 type="button"
@@ -205,7 +191,7 @@ export default function ParentsControls({
                                                 disabled={
                                                     !data.schedule_enabled
                                                 }
-                                                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold text-[#FF4B4B] transition-colors hover:bg-[#FFE5E5] disabled:opacity-40"
+                                                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold text-duo-red transition-colors hover:bg-duo-redlight disabled:opacity-40"
                                             >
                                                 <Trash2 className="size-3.5" />
                                                 Remove
@@ -216,6 +202,7 @@ export default function ParentsControls({
                                         <div className="grid gap-2">
                                             <Label
                                                 htmlFor={`schedule_windows_${index}_start`}
+                                                className="font-bold text-duo-text"
                                             >
                                                 Start time
                                             </Label>
@@ -245,6 +232,7 @@ export default function ParentsControls({
                                         <div className="grid gap-2">
                                             <Label
                                                 htmlFor={`schedule_windows_${index}_end`}
+                                                className="font-bold text-duo-text"
                                             >
                                                 End time
                                             </Label>
@@ -277,16 +265,16 @@ export default function ParentsControls({
                         </div>
                     </section>
 
-                    <section className="space-y-4 rounded-2xl border-2 border-[#E5E5E5] bg-white p-5 shadow-[0_2px_0_#C4C4C4]">
+                    <section className="space-y-4 rounded-2xl border-2 border-duo-border bg-white p-6 shadow-[0_4px_0_var(--color-duo-shadow)]">
                         <div className="flex items-start gap-3">
-                            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#F3E8FF] text-[#A78BFA]">
+                            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#F3E8FF] text-duo-purple">
                                 <Shield className="size-5" />
                             </span>
                             <div className="min-w-0 flex-1">
-                                <h2 className="text-lg font-black text-[#3C3C3C]">
+                                <h2 className="text-xl font-black text-duo-text">
                                     Daily time limit
                                 </h2>
-                                <p className="mt-0.5 text-sm font-medium text-[#777777]">
+                                <p className="mt-0.5 text-sm font-bold text-duo-textlight">
                                     Cap total play time each day.
                                 </p>
                             </div>
@@ -305,7 +293,7 @@ export default function ParentsControls({
                             />
                             <Label
                                 htmlFor="daily_limit_enabled"
-                                className="font-bold text-[#3C3C3C]"
+                                className="font-bold text-duo-text"
                             >
                                 Enable daily time limit
                             </Label>
@@ -313,7 +301,10 @@ export default function ParentsControls({
                         <InputError message={errors.daily_limit_enabled} />
 
                         <div className="grid gap-2 sm:max-w-xs">
-                            <Label htmlFor="daily_limit_minutes">
+                            <Label
+                                htmlFor="daily_limit_minutes"
+                                className="font-bold text-duo-text"
+                            >
                                 Minutes per day
                             </Label>
                             <Input
@@ -339,16 +330,16 @@ export default function ParentsControls({
                     <InputError message={errors.timezone} />
 
                     <div className="flex justify-end">
-                        <Button
+                        <button
                             type="submit"
                             disabled={processing}
-                            className="rounded-xl px-6 font-bold"
+                            className="btn-duo-green disabled:pointer-events-none disabled:opacity-60"
                         >
                             Save controls
-                        </Button>
+                        </button>
                     </div>
                 </form>
-            </div>
+            </ParentsPageShell>
         </>
     );
 }

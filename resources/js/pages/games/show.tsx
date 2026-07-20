@@ -2,29 +2,13 @@ import type { ComponentType, JSX } from 'react';
 import { GamePlayProvider } from '@/components/game/game-play-context';
 import type { GamePlayData } from '@/components/game/game-play-context';
 import { CauseEffect } from '@/components/game/games/CauseEffect';
-import { Dressing } from '@/components/game/games/Dressing';
 import { DynamicEmotionsGame } from '@/components/game/games/DynamicEmotionsGame';
 import { DynamicMatchingGame } from '@/components/game/games/DynamicMatchingGame';
-import { Emotions } from '@/components/game/games/Emotions';
-import { HandWashing } from '@/components/game/games/HandWashing';
-import { Memory } from '@/components/game/games/Memory';
-import { Patterns } from '@/components/game/games/Patterns';
-import { Sequencing } from '@/components/game/games/Sequencing';
-import { Sorting } from '@/components/game/games/Sorting';
-import { TapStar } from '@/components/game/games/TapStar';
 import { TraceAmharic } from '@/components/game/games/TraceAmharic';
 import { TraceEnglish } from '@/components/game/games/TraceEnglish';
 
 const GAME_COMPONENTS: Record<string, ComponentType> = {
-    'tap-star': TapStar,
-    sorting: Sorting,
-    patterns: Patterns,
-    memory: Memory,
-    sequencing: Sequencing,
     'cause-effect': CauseEffect,
-    emotions: Emotions,
-    handwashing: HandWashing,
-    dressing: Dressing,
     'trace-english': TraceEnglish,
     'trace-amharic': TraceAmharic,
 };

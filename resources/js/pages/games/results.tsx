@@ -9,6 +9,8 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { PlayHistorySection } from '@/components/games/play-history-section';
+import { ParentsPageHeader } from '@/components/parents/parents-page-header';
+import { ParentsPageShell } from '@/components/parents/parents-page-shell';
 import { formatDate, formatDuration } from '@/lib/formatters';
 import { dashboard } from '@/routes';
 import { show as gamesShow } from '@/routes/games';
@@ -45,61 +47,60 @@ export default function Results({ results }: ResultsProps) {
         <>
             <Head title="Game Results" />
 
-            <div className="flex h-full flex-1 flex-col gap-6 overflow-x-auto rounded-xl p-4">
-                <div className="flex items-center gap-4">
-                    <div>
-                        <h1 className="text-3xl font-black tracking-tight">
-                            Game Results
-                        </h1>
-                        <p className="mt-1 text-sm font-medium text-neutral-500">
-                            View your scores and progress across all games
-                        </p>
-                    </div>
-                </div>
+            <ParentsPageShell>
+                <ParentsPageHeader
+                    title="Game Results"
+                    subtitle="View scores and progress across all games"
+                    active="results"
+                />
 
-                <div className="no-scrollbar flex gap-2 overflow-x-auto pb-2">
-                    {results.map((r) => (
-                        <button
-                            key={r.category}
-                            type="button"
-                            onClick={() => setActiveCategory(r.category)}
-                            className={`rounded-full px-6 py-3 text-sm font-black whitespace-nowrap transition-all ${
-                                activeCategory === r.category
-                                    ? 'bg-duo-red text-white shadow-lg'
-                                    : 'bg-neutral-100 text-neutral-600 hover:bg-duo-lightred hover:text-duo-red'
-                            }`}
-                        >
-                            {r.category}
-                        </button>
-                    ))}
+                <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+                    {results.map((r) => {
+                        const isActive = activeCategory === r.category;
+
+                        return (
+                            <button
+                                key={r.category}
+                                type="button"
+                                onClick={() => setActiveCategory(r.category)}
+                                className={`inline-flex shrink-0 items-center gap-2 rounded-xl border-2 px-4 py-2 text-xs font-black tracking-wider whitespace-nowrap uppercase transition-all active:translate-y-0.5 sm:px-5 sm:py-2.5 sm:text-sm ${
+                                    isActive
+                                        ? 'border-duo-darkred bg-duo-red text-white shadow-[0_3px_0_var(--color-duo-redshadow)] hover:translate-y-px hover:shadow-[0_2px_0_var(--color-duo-redshadow)]'
+                                        : 'border-duo-border bg-white text-duo-textlight shadow-[0_2px_0_var(--color-duo-shadow)] hover:translate-y-px hover:bg-duo-surface hover:shadow-[0_1px_0_var(--color-duo-shadow)]'
+                                }`}
+                            >
+                                {r.category}
+                            </button>
+                        );
+                    })}
                 </div>
 
                 {categoryResults && categoryResults.games.length > 0 ? (
-                    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                         {categoryResults.games.map((game) => (
                             <div
                                 key={game.id}
-                                className="overflow-hidden rounded-3xl border border-neutral-100 bg-white shadow-md"
+                                className="overflow-hidden rounded-2xl border-2 border-duo-border bg-white shadow-[0_4px_0_var(--color-duo-shadow)]"
                             >
-                                <div className="flex items-center gap-4 bg-gradient-to-br from-duo-lightred to-orange-50 p-5">
+                                <div className="flex items-center gap-4 border-b-2 border-duo-border bg-duo-redlight p-5">
                                     {game.imagePath ? (
                                         <img
                                             src={game.imagePath}
                                             alt={game.name}
-                                            className="size-16 rounded-2xl object-cover shadow-sm"
+                                            className="size-16 rounded-2xl border-2 border-duo-border object-cover"
                                         />
                                     ) : (
-                                        <div className="flex size-16 items-center justify-center rounded-2xl bg-neutral-200 text-3xl">
-                                            <Gamepad2 className="size-8 text-neutral-400" />
+                                        <div className="flex size-16 items-center justify-center rounded-2xl border-2 border-duo-border bg-duo-surface">
+                                            <Gamepad2 className="size-8 text-duo-textlight" />
                                         </div>
                                     )}
                                     <div className="flex-1">
-                                        <h3 className="text-lg font-bold text-neutral-900">
+                                        <h3 className="text-lg font-black text-duo-text">
                                             {game.name}
                                         </h3>
                                         <Link
                                             href={gamesShow.url(game.routePath)}
-                                            className="inline-flex items-center gap-1 text-sm font-semibold text-duo-red hover:text-duo-darkred"
+                                            className="inline-flex items-center gap-1 text-sm font-bold text-duo-red hover:text-duo-darkred"
                                         >
                                             Play again{' '}
                                             <ArrowLeft className="size-3 rotate-180" />
@@ -107,42 +108,42 @@ export default function Results({ results }: ResultsProps) {
                                     </div>
                                 </div>
 
-                                <div className="grid grid-cols-2 gap-px bg-neutral-100">
+                                <div className="grid grid-cols-2 gap-px bg-duo-border">
                                     <div className="flex flex-col items-center gap-1 bg-white p-4">
-                                        <Trophy className="size-5 text-amber-500" />
-                                        <span className="text-2xl font-black text-neutral-900">
+                                        <Trophy className="size-5 text-duo-orange" />
+                                        <span className="text-2xl font-black text-duo-text">
                                             {game.best_score ?? '-'}
                                         </span>
-                                        <span className="text-xs font-medium text-neutral-400">
+                                        <span className="text-xs font-bold text-duo-textlight">
                                             Best Score
                                         </span>
                                     </div>
                                     <div className="flex flex-col items-center gap-1 bg-white p-4">
-                                        <Gamepad2 className="size-5 text-blue-500" />
-                                        <span className="text-2xl font-black text-neutral-900">
+                                        <Gamepad2 className="size-5 text-duo-blue" />
+                                        <span className="text-2xl font-black text-duo-text">
                                             {game.times_played}
                                         </span>
-                                        <span className="text-xs font-medium text-neutral-400">
+                                        <span className="text-xs font-bold text-duo-textlight">
                                             Times Played
                                         </span>
                                     </div>
                                     <div className="flex flex-col items-center gap-1 bg-white p-4">
-                                        <Clock className="size-5 text-purple-500" />
-                                        <span className="text-2xl font-black text-neutral-900">
+                                        <Clock className="size-5 text-duo-purple" />
+                                        <span className="text-2xl font-black text-duo-text">
                                             {formatDuration(
                                                 game.total_duration,
                                             )}
                                         </span>
-                                        <span className="text-xs font-medium text-neutral-400">
+                                        <span className="text-xs font-bold text-duo-textlight">
                                             Total Time
                                         </span>
                                     </div>
                                     <div className="flex flex-col items-center gap-1 bg-white p-4">
-                                        <BarChart3 className="size-5 text-green-500" />
-                                        <span className="text-center text-xs leading-tight font-medium text-neutral-400">
+                                        <BarChart3 className="size-5 text-duo-green" />
+                                        <span className="text-center text-xs leading-tight font-bold text-duo-textlight">
                                             Last played
                                         </span>
-                                        <span className="text-center text-sm font-bold text-neutral-700">
+                                        <span className="text-center text-sm font-black text-duo-text">
                                             {formatDate(game.last_played)}
                                         </span>
                                     </div>
@@ -155,20 +156,17 @@ export default function Results({ results }: ResultsProps) {
                         ))}
                     </div>
                 ) : (
-                    <div className="flex flex-col items-center justify-center gap-4 py-20 text-neutral-400">
-                        <Star className="size-16" />
-                        <p className="text-lg font-medium">
+                    <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border-2 border-duo-border bg-white py-20 shadow-[0_4px_0_var(--color-duo-shadow)]">
+                        <Star className="size-16 text-duo-textlight" />
+                        <p className="text-lg font-bold text-duo-textlight">
                             No games played yet in this category.
                         </p>
-                        <Link
-                            href={dashboard.url()}
-                            className="rounded-full bg-duo-red px-6 py-3 text-sm font-black text-white shadow-lg transition-colors hover:bg-duo-darkred"
-                        >
+                        <Link href={dashboard.url()} className="btn-duo-red">
                             Start Playing
                         </Link>
                     </div>
                 )}
-            </div>
+            </ParentsPageShell>
         </>
     );
 }
