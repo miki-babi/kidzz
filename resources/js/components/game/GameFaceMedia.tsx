@@ -1,5 +1,6 @@
 import { RotateCcw } from 'lucide-react';
-import { useEffect, useRef, type CSSProperties, type MouseEvent } from 'react';
+import { useEffect, useRef   } from 'react';
+import type {CSSProperties, MouseEvent} from 'react';
 import { GameFaceImage } from '@/components/game/GameFaceImage';
 
 export type GameFaceMediaType = 'image' | 'video';

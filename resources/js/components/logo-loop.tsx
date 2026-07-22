@@ -1,5 +1,17 @@
-// @ts-nocheck
-import { useCallback, useEffect, useMemo, useRef, useState, memo } from 'react';
+import {
+    memo,
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
+import type {
+    CSSProperties,
+    DependencyList,
+    ReactNode,
+    RefObject,
+} from 'react';
 
 const ANIMATION_CONFIG = {
     SMOOTH_TAU: 0.25,
@@ -7,46 +19,103 @@ const ANIMATION_CONFIG = {
     COPY_HEADROOM: 2,
 };
 
-const toCssLength = (value) =>
+type LogoImageItem = {
+    src: string;
+    alt?: string;
+    title?: string;
+    href?: string;
+    srcSet?: string;
+    sizes?: string;
+    width?: number;
+    height?: number;
+    ariaLabel?: string;
+};
+
+type LogoNodeItem = {
+    node: ReactNode;
+    title?: string;
+    href?: string;
+    ariaLabel?: string;
+};
+
+export type LogoItem = LogoImageItem | LogoNodeItem;
+
+export type LogoLoopProps = {
+    logos: LogoItem[];
+    speed?: number;
+    direction?: 'left' | 'right' | 'up' | 'down';
+    width?: number | string;
+    logoHeight?: number;
+    gap?: number;
+    pauseOnHover?: boolean;
+    hoverSpeed?: number;
+    fadeOut?: boolean;
+    fadeOutColor?: string;
+    scaleOnHover?: boolean;
+    renderItem?: (item: LogoItem, key: string) => ReactNode;
+    ariaLabel?: string;
+    className?: string;
+    style?: CSSProperties;
+};
+
+const toCssLength = (value: number | string | undefined): string | undefined =>
     typeof value === 'number' ? `${value}px` : (value ?? undefined);
 
-const cx = (...parts) => parts.filter(Boolean).join(' ');
+const cx = (...parts: Array<string | false | null | undefined>): string =>
+    parts.filter(Boolean).join(' ');
 
-const useResizeObserver = (callback, elements, dependencies) => {
+const useResizeObserver = (
+    callback: () => void,
+    elements: Array<RefObject<HTMLElement | null>>,
+    dependencies: DependencyList,
+) => {
     useEffect(() => {
         if (!window.ResizeObserver) {
             const handleResize = () => callback();
             window.addEventListener('resize', handleResize);
             callback();
+
             return () => window.removeEventListener('resize', handleResize);
         }
 
         const observers = elements.map((ref) => {
-            if (!ref.current) return null;
+            if (!ref.current) {
+                return null;
+            }
+
             const observer = new ResizeObserver(callback);
             observer.observe(ref.current);
+
             return observer;
         });
 
         callback();
+
         return () => {
             observers.forEach((observer) => observer?.disconnect());
         };
+         
     }, [callback, elements, dependencies]);
 };
 
-const useImageLoader = (seqRef, onLoad, dependencies) => {
+const useImageLoader = (
+    seqRef: RefObject<HTMLUListElement | null>,
+    onLoad: () => void,
+    dependencies: DependencyList,
+) => {
     useEffect(() => {
         const images = seqRef.current?.querySelectorAll('img') ?? [];
 
         if (images.length === 0) {
             onLoad();
+
             return;
         }
 
         let remainingImages = images.length;
         const handleImageLoad = () => {
             remainingImages -= 1;
+
             if (remainingImages === 0) {
                 onLoad();
             }
@@ -54,6 +123,7 @@ const useImageLoader = (seqRef, onLoad, dependencies) => {
 
         images.forEach((img) => {
             const htmlImg = img;
+
             if (htmlImg.complete) {
                 handleImageLoad();
             } else {
@@ -72,26 +142,30 @@ const useImageLoader = (seqRef, onLoad, dependencies) => {
                 img.removeEventListener('error', handleImageLoad);
             });
         };
+         
     }, [onLoad, seqRef, dependencies]);
 };
 
 const useAnimationLoop = (
-    trackRef,
-    targetVelocity,
-    seqWidth,
-    seqHeight,
-    isHovered,
-    hoverSpeed,
-    isVertical,
+    trackRef: RefObject<HTMLDivElement | null>,
+    targetVelocity: number,
+    seqWidth: number,
+    seqHeight: number,
+    isHovered: boolean,
+    hoverSpeed: number | undefined,
+    isVertical: boolean,
 ) => {
-    const rafRef = useRef(null);
-    const lastTimestampRef = useRef(null);
+    const rafRef = useRef<number | null>(null);
+    const lastTimestampRef = useRef<number | null>(null);
     const offsetRef = useRef(0);
     const velocityRef = useRef(0);
 
     useEffect(() => {
         const track = trackRef.current;
-        if (!track) return;
+
+        if (!track) {
+            return;
+        }
 
         const prefersReduced =
             typeof window !== 'undefined' &&
@@ -113,12 +187,13 @@ const useAnimationLoop = (
             track.style.transform = isVertical
                 ? 'translate3d(0, 0, 0)'
                 : 'translate3d(0, 0, 0)';
+
             return () => {
                 lastTimestampRef.current = null;
             };
         }
 
-        const animate = (timestamp) => {
+        const animate = (timestamp: number) => {
             if (lastTimestampRef.current === null) {
                 lastTimestampRef.current = timestamp;
             }
@@ -159,6 +234,7 @@ const useAnimationLoop = (
                 cancelAnimationFrame(rafRef.current);
                 rafRef.current = null;
             }
+
             lastTimestampRef.current = null;
         };
     }, [
@@ -172,230 +248,171 @@ const useAnimationLoop = (
     ]);
 };
 
-export const LogoLoop = memo(
-    ({
-        logos,
-        speed = 120,
-        direction = 'left',
-        width = '100%',
-        logoHeight = 28,
-        gap = 32,
-        pauseOnHover,
-        hoverSpeed,
-        fadeOut = false,
-        fadeOutColor,
-        scaleOnHover = false,
-        renderItem,
-        ariaLabel = 'Partner logos',
-        className,
-        style,
-    }) => {
-        const containerRef = useRef(null);
-        const trackRef = useRef(null);
-        const seqRef = useRef(null);
+export const LogoLoop = memo(function LogoLoop({
+    logos,
+    speed = 120,
+    direction = 'left',
+    width = '100%',
+    logoHeight = 28,
+    gap = 32,
+    pauseOnHover,
+    hoverSpeed,
+    fadeOut = false,
+    fadeOutColor,
+    scaleOnHover = false,
+    renderItem,
+    ariaLabel = 'Partner logos',
+    className,
+    style,
+}: LogoLoopProps) {
+    const containerRef = useRef<HTMLDivElement | null>(null);
+    const trackRef = useRef<HTMLDivElement | null>(null);
+    const seqRef = useRef<HTMLUListElement | null>(null);
 
-        const [seqWidth, setSeqWidth] = useState(0);
-        const [seqHeight, setSeqHeight] = useState(0);
-        const [copyCount, setCopyCount] = useState(ANIMATION_CONFIG.MIN_COPIES);
-        const [isHovered, setIsHovered] = useState(false);
+    const [seqWidth, setSeqWidth] = useState(0);
+    const [seqHeight, setSeqHeight] = useState(0);
+    const [copyCount, setCopyCount] = useState(ANIMATION_CONFIG.MIN_COPIES);
+    const [isHovered, setIsHovered] = useState(false);
 
-        const effectiveHoverSpeed = useMemo(() => {
-            if (hoverSpeed !== undefined) return hoverSpeed;
-            if (pauseOnHover === true) return 0;
-            if (pauseOnHover === false) return undefined;
+    const effectiveHoverSpeed = useMemo(() => {
+        if (hoverSpeed !== undefined) {
+            return hoverSpeed;
+        }
+
+        if (pauseOnHover === true) {
             return 0;
-        }, [hoverSpeed, pauseOnHover]);
+        }
 
-        const isVertical = direction === 'up' || direction === 'down';
+        if (pauseOnHover === false) {
+            return undefined;
+        }
 
-        const targetVelocity = useMemo(() => {
-            const magnitude = Math.abs(speed);
-            let directionMultiplier;
-            if (isVertical) {
-                directionMultiplier = direction === 'up' ? 1 : -1;
-            } else {
-                directionMultiplier = direction === 'left' ? 1 : -1;
+        return 0;
+    }, [hoverSpeed, pauseOnHover]);
+
+    const isVertical = direction === 'up' || direction === 'down';
+
+    const targetVelocity = useMemo(() => {
+        const magnitude = Math.abs(speed);
+        let directionMultiplier;
+
+        if (isVertical) {
+            directionMultiplier = direction === 'up' ? 1 : -1;
+        } else {
+            directionMultiplier = direction === 'left' ? 1 : -1;
+        }
+
+        const speedMultiplier = speed < 0 ? -1 : 1;
+
+        return magnitude * directionMultiplier * speedMultiplier;
+    }, [speed, direction, isVertical]);
+
+    const updateDimensions = useCallback(() => {
+        const containerWidth = containerRef.current?.clientWidth ?? 0;
+        const sequenceRect = seqRef.current?.getBoundingClientRect?.();
+        const sequenceWidth = sequenceRect?.width ?? 0;
+        const sequenceHeight = sequenceRect?.height ?? 0;
+
+        if (isVertical) {
+            const parentHeight =
+                containerRef.current?.parentElement?.clientHeight ?? 0;
+
+            if (containerRef.current && parentHeight > 0) {
+                const targetHeight = Math.ceil(parentHeight);
+
+                if (
+                    containerRef.current.style.height !== `${targetHeight}px`
+                ) {
+                    containerRef.current.style.height = `${targetHeight}px`;
+                }
             }
-            const speedMultiplier = speed < 0 ? -1 : 1;
-            return magnitude * directionMultiplier * speedMultiplier;
-        }, [speed, direction, isVertical]);
 
-        const updateDimensions = useCallback(() => {
-            const containerWidth = containerRef.current?.clientWidth ?? 0;
-            const sequenceRect = seqRef.current?.getBoundingClientRect?.();
-            const sequenceWidth = sequenceRect?.width ?? 0;
-            const sequenceHeight = sequenceRect?.height ?? 0;
-            if (isVertical) {
-                const parentHeight =
-                    containerRef.current?.parentElement?.clientHeight ?? 0;
-                if (containerRef.current && parentHeight > 0) {
-                    const targetHeight = Math.ceil(parentHeight);
-                    if (
-                        containerRef.current.style.height !==
-                        `${targetHeight}px`
-                    )
-                        containerRef.current.style.height = `${targetHeight}px`;
-                }
-                if (sequenceHeight > 0) {
-                    setSeqHeight(Math.ceil(sequenceHeight));
-                    const viewport =
-                        containerRef.current?.clientHeight ??
-                        parentHeight ??
-                        sequenceHeight;
-                    const copiesNeeded =
-                        Math.ceil(viewport / sequenceHeight) +
-                        ANIMATION_CONFIG.COPY_HEADROOM;
-                    setCopyCount(
-                        Math.max(ANIMATION_CONFIG.MIN_COPIES, copiesNeeded),
-                    );
-                }
-            } else if (sequenceWidth > 0) {
-                setSeqWidth(Math.ceil(sequenceWidth));
+            if (sequenceHeight > 0) {
+                setSeqHeight(Math.ceil(sequenceHeight));
+                const viewport =
+                    containerRef.current?.clientHeight ??
+                    parentHeight ??
+                    sequenceHeight;
                 const copiesNeeded =
-                    Math.ceil(containerWidth / sequenceWidth) +
+                    Math.ceil(viewport / sequenceHeight) +
                     ANIMATION_CONFIG.COPY_HEADROOM;
                 setCopyCount(
                     Math.max(ANIMATION_CONFIG.MIN_COPIES, copiesNeeded),
                 );
             }
-        }, [isVertical]);
+        } else if (sequenceWidth > 0) {
+            setSeqWidth(Math.ceil(sequenceWidth));
+            const copiesNeeded =
+                Math.ceil(containerWidth / sequenceWidth) +
+                ANIMATION_CONFIG.COPY_HEADROOM;
+            setCopyCount(Math.max(ANIMATION_CONFIG.MIN_COPIES, copiesNeeded));
+        }
+    }, [isVertical]);
 
-        useResizeObserver(
-            updateDimensions,
-            [containerRef, seqRef],
-            [logos, gap, logoHeight, isVertical],
-        );
+    useResizeObserver(
+        updateDimensions,
+        [containerRef, seqRef],
+        [logos, gap, logoHeight, isVertical],
+    );
 
-        useImageLoader(seqRef, updateDimensions, [
-            logos,
-            gap,
-            logoHeight,
-            isVertical,
-        ]);
+    useImageLoader(seqRef, updateDimensions, [
+        logos,
+        gap,
+        logoHeight,
+        isVertical,
+    ]);
 
-        useAnimationLoop(
-            trackRef,
-            targetVelocity,
-            seqWidth,
-            seqHeight,
-            isHovered,
-            effectiveHoverSpeed,
-            isVertical,
-        );
+    useAnimationLoop(
+        trackRef,
+        targetVelocity,
+        seqWidth,
+        seqHeight,
+        isHovered,
+        effectiveHoverSpeed,
+        isVertical,
+    );
 
-        const cssVariables = useMemo(
-            () => ({
+    const cssVariables = useMemo(
+        () =>
+            ({
                 '--logoloop-gap': `${gap}px`,
                 '--logoloop-logoHeight': `${logoHeight}px`,
                 ...(fadeOutColor && { '--logoloop-fadeColor': fadeOutColor }),
-            }),
-            [gap, logoHeight, fadeOutColor],
-        );
+            }) as CSSProperties,
+        [gap, logoHeight, fadeOutColor],
+    );
 
-        const rootClasses = useMemo(
-            () =>
-                cx(
-                    'relative group',
-                    isVertical
-                        ? 'overflow-hidden h-full inline-block'
-                        : 'overflow-x-hidden',
-                    '[--logoloop-gap:32px]',
-                    '[--logoloop-logoHeight:28px]',
-                    '[--logoloop-fadeColorAuto:#ffffff]',
-                    'dark:[--logoloop-fadeColorAuto:#0b0b0b]',
-                    scaleOnHover && 'py-[calc(var(--logoloop-logoHeight)*0.1)]',
-                    className,
-                ),
-            [isVertical, scaleOnHover, className],
-        );
+    const rootClasses = useMemo(
+        () =>
+            cx(
+                'relative group',
+                isVertical
+                    ? 'overflow-hidden h-full inline-block'
+                    : 'overflow-x-hidden',
+                '[--logoloop-gap:32px]',
+                '[--logoloop-logoHeight:28px]',
+                '[--logoloop-fadeColorAuto:#ffffff]',
+                'dark:[--logoloop-fadeColorAuto:#0b0b0b]',
+                scaleOnHover && 'py-[calc(var(--logoloop-logoHeight)*0.1)]',
+                className,
+            ),
+        [isVertical, scaleOnHover, className],
+    );
 
-        const handleMouseEnter = useCallback(() => {
-            if (effectiveHoverSpeed !== undefined) setIsHovered(true);
-        }, [effectiveHoverSpeed]);
-        const handleMouseLeave = useCallback(() => {
-            if (effectiveHoverSpeed !== undefined) setIsHovered(false);
-        }, [effectiveHoverSpeed]);
+    const handleMouseEnter = useCallback(() => {
+        if (effectiveHoverSpeed !== undefined) {
+            setIsHovered(true);
+        }
+    }, [effectiveHoverSpeed]);
+    const handleMouseLeave = useCallback(() => {
+        if (effectiveHoverSpeed !== undefined) {
+            setIsHovered(false);
+        }
+    }, [effectiveHoverSpeed]);
 
-        const renderLogoItem = useCallback(
-            (item, key) => {
-                if (renderItem) {
-                    return (
-                        <li
-                            className={cx(
-                                'flex-none text-[length:var(--logoloop-logoHeight)] leading-[1]',
-                                isVertical
-                                    ? 'mb-[var(--logoloop-gap)]'
-                                    : 'mr-[var(--logoloop-gap)]',
-                                scaleOnHover && 'group/item overflow-visible',
-                            )}
-                            key={key}
-                            role="listitem"
-                        >
-                            {renderItem(item, key)}
-                        </li>
-                    );
-                }
-
-                const isNodeItem = 'node' in item;
-
-                const content = isNodeItem ? (
-                    <span
-                        className={cx(
-                            'inline-flex items-center',
-                            'motion-reduce:transition-none',
-                            scaleOnHover &&
-                                'transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover/item:scale-120',
-                        )}
-                        aria-hidden={!!item.href && !item.ariaLabel}
-                    >
-                        {item.node}
-                    </span>
-                ) : (
-                    <img
-                        className={cx(
-                            'block h-[var(--logoloop-logoHeight)] w-auto object-contain',
-                            'pointer-events-none [-webkit-user-drag:none]',
-                            '[image-rendering:-webkit-optimize-contrast]',
-                            'motion-reduce:transition-none',
-                            scaleOnHover &&
-                                'transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover/item:scale-120',
-                        )}
-                        src={item.src}
-                        srcSet={item.srcSet}
-                        sizes={item.sizes}
-                        width={item.width}
-                        height={item.height}
-                        alt={item.alt ?? ''}
-                        title={item.title}
-                        loading="lazy"
-                        decoding="async"
-                        draggable={false}
-                    />
-                );
-
-                const itemAriaLabel = isNodeItem
-                    ? (item.ariaLabel ?? item.title)
-                    : (item.alt ?? item.title);
-
-                const inner = item.href ? (
-                    <a
-                        className={cx(
-                            'inline-flex items-center rounded no-underline',
-                            'transition-opacity duration-200 ease-linear',
-                            'hover:opacity-80',
-                            'focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-current',
-                        )}
-                        href={item.href}
-                        aria-label={itemAriaLabel || 'logo link'}
-                        target="_blank"
-                        rel="noreferrer noopener"
-                    >
-                        {content}
-                    </a>
-                ) : (
-                    content
-                );
-
+    const renderLogoItem = useCallback(
+        (item: LogoItem, key: string) => {
+            if (renderItem) {
                 return (
                     <li
                         className={cx(
@@ -408,117 +425,193 @@ export const LogoLoop = memo(
                         key={key}
                         role="listitem"
                     >
-                        {inner}
+                        {renderItem(item, key)}
                     </li>
                 );
-            },
-            [isVertical, scaleOnHover, renderItem],
-        );
+            }
 
-        const logoLists = useMemo(
-            () =>
-                Array.from({ length: copyCount }, (_, copyIndex) => (
-                    <ul
-                        className={cx(
-                            'flex items-center',
-                            isVertical && 'flex-col',
-                        )}
-                        key={`copy-${copyIndex}`}
-                        role="list"
-                        aria-hidden={copyIndex > 0}
-                        ref={copyIndex === 0 ? seqRef : undefined}
-                    >
-                        {logos.map((item, itemIndex) =>
-                            renderLogoItem(item, `${copyIndex}-${itemIndex}`),
-                        )}
-                    </ul>
-                )),
-            [copyCount, logos, renderLogoItem, isVertical],
-        );
+            const isNodeItem = 'node' in item;
 
-        const containerStyle = useMemo(
-            () => ({
-                width: isVertical
-                    ? toCssLength(width) === '100%'
-                        ? undefined
-                        : toCssLength(width)
-                    : (toCssLength(width) ?? '100%'),
-                ...cssVariables,
-                ...style,
-            }),
-            [width, cssVariables, style, isVertical],
-        );
+            const content = isNodeItem ? (
+                <span
+                    className={cx(
+                        'inline-flex items-center',
+                        'motion-reduce:transition-none',
+                        scaleOnHover &&
+                            'transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover/item:scale-120',
+                    )}
+                    aria-hidden={!!item.href && !item.ariaLabel}
+                >
+                    {item.node}
+                </span>
+            ) : (
+                <img
+                    className={cx(
+                        'block h-[var(--logoloop-logoHeight)] w-auto object-contain',
+                        'pointer-events-none [-webkit-user-drag:none]',
+                        '[image-rendering:-webkit-optimize-contrast]',
+                        'motion-reduce:transition-none',
+                        scaleOnHover &&
+                            'transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover/item:scale-120',
+                    )}
+                    src={item.src}
+                    srcSet={item.srcSet}
+                    sizes={item.sizes}
+                    width={item.width}
+                    height={item.height}
+                    alt={item.alt ?? ''}
+                    title={item.title}
+                    loading="lazy"
+                    decoding="async"
+                    draggable={false}
+                />
+            );
 
-        return (
+            const itemAriaLabel = isNodeItem
+                ? (item.ariaLabel ?? item.title)
+                : (item.alt ?? item.title);
+
+            const inner = item.href ? (
+                <a
+                    className={cx(
+                        'inline-flex items-center rounded no-underline',
+                        'transition-opacity duration-200 ease-linear',
+                        'hover:opacity-80',
+                        'focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-current',
+                    )}
+                    href={item.href}
+                    aria-label={itemAriaLabel || 'logo link'}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                >
+                    {content}
+                </a>
+            ) : (
+                content
+            );
+
+            return (
+                <li
+                    className={cx(
+                        'flex-none text-[length:var(--logoloop-logoHeight)] leading-[1]',
+                        isVertical
+                            ? 'mb-[var(--logoloop-gap)]'
+                            : 'mr-[var(--logoloop-gap)]',
+                        scaleOnHover && 'group/item overflow-visible',
+                    )}
+                    key={key}
+                    role="listitem"
+                >
+                    {inner}
+                </li>
+            );
+        },
+        [isVertical, scaleOnHover, renderItem],
+    );
+
+    const logoLists = useMemo(
+        () =>
+            Array.from({ length: copyCount }, (_, copyIndex) => (
+                <ul
+                    className={cx(
+                        'flex items-center',
+                        isVertical && 'flex-col',
+                    )}
+                    key={`copy-${copyIndex}`}
+                    role="list"
+                    aria-hidden={copyIndex > 0}
+                    ref={copyIndex === 0 ? seqRef : undefined}
+                >
+                    {logos.map((item, itemIndex) =>
+                        renderLogoItem(item, `${copyIndex}-${itemIndex}`),
+                    )}
+                </ul>
+            )),
+        [copyCount, logos, renderLogoItem, isVertical],
+    );
+
+    const containerStyle = useMemo(
+        () => ({
+            width: isVertical
+                ? toCssLength(width) === '100%'
+                    ? undefined
+                    : toCssLength(width)
+                : (toCssLength(width) ?? '100%'),
+            ...cssVariables,
+            ...style,
+        }),
+        [width, cssVariables, style, isVertical],
+    );
+
+    return (
+        <div
+            ref={containerRef}
+            className={rootClasses}
+            style={containerStyle}
+            role="region"
+            aria-label={ariaLabel}
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}
+        >
+            {fadeOut && (
+                <>
+                    {isVertical ? (
+                        <>
+                            <div
+                                aria-hidden
+                                className={cx(
+                                    'pointer-events-none absolute inset-x-0 top-0 z-10',
+                                    'h-[clamp(24px,8%,120px)]',
+                                    'bg-[linear-gradient(to_bottom,var(--logoloop-fadeColor,var(--logoloop-fadeColorAuto))_0%,rgba(0,0,0,0)_100%)]',
+                                )}
+                            />
+                            <div
+                                aria-hidden
+                                className={cx(
+                                    'pointer-events-none absolute inset-x-0 bottom-0 z-10',
+                                    'h-[clamp(24px,8%,120px)]',
+                                    'bg-[linear-gradient(to_top,var(--logoloop-fadeColor,var(--logoloop-fadeColorAuto))_0%,rgba(0,0,0,0)_100%)]',
+                                )}
+                            />
+                        </>
+                    ) : (
+                        <>
+                            <div
+                                aria-hidden
+                                className={cx(
+                                    'pointer-events-none absolute inset-y-0 left-0 z-10',
+                                    'w-[clamp(24px,8%,120px)]',
+                                    'bg-[linear-gradient(to_right,var(--logoloop-fadeColor,var(--logoloop-fadeColorAuto))_0%,rgba(0,0,0,0)_100%)]',
+                                )}
+                            />
+                            <div
+                                aria-hidden
+                                className={cx(
+                                    'pointer-events-none absolute inset-y-0 right-0 z-10',
+                                    'w-[clamp(24px,8%,120px)]',
+                                    'bg-[linear-gradient(to_left,var(--logoloop-fadeColor,var(--logoloop-fadeColorAuto))_0%,rgba(0,0,0,0)_100%)]',
+                                )}
+                            />
+                        </>
+                    )}
+                </>
+            )}
+
             <div
-                ref={containerRef}
-                className={rootClasses}
-                style={containerStyle}
-                role="region"
-                aria-label={ariaLabel}
+                className={cx(
+                    'relative z-0 flex will-change-transform select-none',
+                    'motion-reduce:transform-none',
+                    isVertical ? 'h-max w-full flex-col' : 'w-max flex-row',
+                )}
+                ref={trackRef}
                 onMouseEnter={handleMouseEnter}
                 onMouseLeave={handleMouseLeave}
             >
-                {fadeOut && (
-                    <>
-                        {isVertical ? (
-                            <>
-                                <div
-                                    aria-hidden
-                                    className={cx(
-                                        'pointer-events-none absolute inset-x-0 top-0 z-10',
-                                        'h-[clamp(24px,8%,120px)]',
-                                        'bg-[linear-gradient(to_bottom,var(--logoloop-fadeColor,var(--logoloop-fadeColorAuto))_0%,rgba(0,0,0,0)_100%)]',
-                                    )}
-                                />
-                                <div
-                                    aria-hidden
-                                    className={cx(
-                                        'pointer-events-none absolute inset-x-0 bottom-0 z-10',
-                                        'h-[clamp(24px,8%,120px)]',
-                                        'bg-[linear-gradient(to_top,var(--logoloop-fadeColor,var(--logoloop-fadeColorAuto))_0%,rgba(0,0,0,0)_100%)]',
-                                    )}
-                                />
-                            </>
-                        ) : (
-                            <>
-                                <div
-                                    aria-hidden
-                                    className={cx(
-                                        'pointer-events-none absolute inset-y-0 left-0 z-10',
-                                        'w-[clamp(24px,8%,120px)]',
-                                        'bg-[linear-gradient(to_right,var(--logoloop-fadeColor,var(--logoloop-fadeColorAuto))_0%,rgba(0,0,0,0)_100%)]',
-                                    )}
-                                />
-                                <div
-                                    aria-hidden
-                                    className={cx(
-                                        'pointer-events-none absolute inset-y-0 right-0 z-10',
-                                        'w-[clamp(24px,8%,120px)]',
-                                        'bg-[linear-gradient(to_left,var(--logoloop-fadeColor,var(--logoloop-fadeColorAuto))_0%,rgba(0,0,0,0)_100%)]',
-                                    )}
-                                />
-                            </>
-                        )}
-                    </>
-                )}
-
-                <div
-                    className={cx(
-                        'relative z-0 flex will-change-transform select-none',
-                        'motion-reduce:transform-none',
-                        isVertical ? 'h-max w-full flex-col' : 'w-max flex-row',
-                    )}
-                    ref={trackRef}
-                    onMouseEnter={handleMouseEnter}
-                    onMouseLeave={handleMouseLeave}
-                >
-                    {logoLists}
-                </div>
+                {logoLists}
             </div>
-        );
-    },
-);
+        </div>
+    );
+});
 
 LogoLoop.displayName = 'LogoLoop';
 

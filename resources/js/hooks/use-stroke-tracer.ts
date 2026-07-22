@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import type { Glyph, Point } from '@/data/glyphs/trace-glyphs';
 
 const DEFAULT_HIT_RADIUS = 12;
@@ -26,12 +26,14 @@ export function useStrokeTracer(
     const [strokeIndex, setStrokeIndex] = useState(0);
     const [waypointIndex, setWaypointIndex] = useState(0);
     const [completedStrokeIds, setCompletedStrokeIds] = useState<string[]>([]);
+    const [trackedGlyphId, setTrackedGlyphId] = useState(glyph.id);
 
-    useEffect(() => {
+    if (glyph.id !== trackedGlyphId) {
+        setTrackedGlyphId(glyph.id);
         setStrokeIndex(0);
         setWaypointIndex(0);
         setCompletedStrokeIds([]);
-    }, [glyph.id]);
+    }
 
     const activeStroke = glyph.strokes[strokeIndex] ?? null;
     const isComplete = completedStrokeIds.length >= glyph.strokes.length;

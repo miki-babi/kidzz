@@ -1,9 +1,10 @@
 import { Clock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
-    translateGenderAware,
-    type ChildGender,
+    translateGenderAware
+    
 } from '@/lib/onboarding-gender';
+import type {ChildGender} from '@/lib/onboarding-gender';
 
 interface WelcomeScreenProps {
     childName: string;

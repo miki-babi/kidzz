@@ -1,8 +1,9 @@
 import { Clock } from 'lucide-react';
 import {
-    playBlockedMessage,
-    type PlayAccess,
+    playBlockedMessage
+    
 } from '@/types/play-access';
+import type {PlayAccess} from '@/types/play-access';
 
 type PlayBlockedBannerProps = {
     playAccess: PlayAccess;

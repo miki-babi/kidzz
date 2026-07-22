@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import MultiChoiceQuestion from '@/components/onboarding/multi-choice-question';
 import SingleChoiceQuestion from '@/components/onboarding/single-choice-question';
@@ -100,10 +100,14 @@ export default function StepScreen({
 }: StepScreenProps) {
     const { t } = useTranslation();
 
-    const visibleQuestions = step.questions.filter(
-        (question) =>
-            question.profileKey !== 'child_name' &&
-            question.profileKey !== 'gender',
+    const visibleQuestions = useMemo(
+        () =>
+            step.questions.filter(
+                (question) =>
+                    question.profileKey !== 'child_name' &&
+                    question.profileKey !== 'gender',
+            ),
+        [step.questions],
     );
 
     useEffect(() => {
@@ -118,7 +122,7 @@ export default function StepScreen({
                 });
             }
         });
-    }, [step.stepId]);
+    }, [step.stepId, answers, onAnswerChange, visibleQuestions]);
 
     const canContinue = visibleQuestions.every((question) =>
         isQuestionAnswered(question, answers[question.id]),

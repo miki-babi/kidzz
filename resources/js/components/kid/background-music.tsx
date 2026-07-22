@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
 import { router } from '@inertiajs/react';
+import { useEffect } from 'react';
 
 const MUSIC_SRC = '/asset/music.mp4';
 const MUSIC_VOLUME = 1;
@@ -210,6 +210,7 @@ function syncPlayback(component: string, reason: string): void {
 
     if (!allowed) {
         media.pause();
+
         return;
     }
 
@@ -236,6 +237,7 @@ function bindGestureUnlock(): void {
 
         if (!shouldPlayMusic(activeComponent)) {
             console.info(`${LOG_PREFIX} gesture on disallowed page — not playing`);
+
             return;
         }
 
@@ -248,6 +250,7 @@ function bindGestureUnlock(): void {
                 volume: sharedMedia.volume,
                 currentTime: sharedMedia.currentTime,
             });
+
             return;
         }
 

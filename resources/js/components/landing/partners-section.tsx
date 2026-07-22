@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import LogoLoop from '@/components/logo-loop';
 import { partnerLogos } from '@/components/landing/partner-logos';
+import LogoLoop from '@/components/logo-loop';
 
 export function PartnersSection() {
     const { t } = useTranslation();

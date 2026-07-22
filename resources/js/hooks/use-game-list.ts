@@ -1,10 +1,8 @@
 import { usePage } from '@inertiajs/react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { GameCardData } from '@/components/game-card';
-import {
-    getLastFailedGame,
-    type LastFailedGame,
-} from '@/lib/game-session';
+import type { LastFailedGame } from '@/lib/game-session';
+import { getLastFailedGame } from '@/lib/game-session';
 
 interface UseGameListOptions {
     games: GameCardData[];
@@ -14,6 +12,7 @@ interface UseGameListOptions {
 
 function categoryFromUrl(url: string): string | null {
     const query = url.includes('?') ? url.split('?')[1] : '';
+
     if (!query) {
         return null;
     }
@@ -34,10 +33,20 @@ export function useGameList({
             categoryFromUrl(page.url) ??
             recommendedCategory,
     );
+    const [prevUrl, setPrevUrl] = useState(page.url);
     const [selectedGame, setSelectedGame] = useState<GameCardData | null>(null);
-    const [lastFailedGame, setLastFailedGame] = useState<LastFailedGame | null>(
-        null,
+    const [lastFailedGame] = useState<LastFailedGame | null>(() =>
+        getLastFailedGame(),
     );
+
+    if (page.url !== prevUrl) {
+        setPrevUrl(page.url);
+        const fromUrl = categoryFromUrl(page.url);
+
+        if (fromUrl) {
+            setActiveCategory(fromUrl);
+        }
+    }
 
     const { flash } = page.props as {
         flash?: { status?: string };
@@ -55,18 +64,6 @@ export function useGameList({
             ),
         [games, activeCategory],
     );
-
-    useEffect(() => {
-        const fromUrl = categoryFromUrl(page.url);
-
-        if (fromUrl) {
-            setActiveCategory(fromUrl);
-        }
-    }, [page.url]);
-
-    useEffect(() => {
-        setLastFailedGame(getLastFailedGame());
-    }, []);
 
     return {
         activeCategory,

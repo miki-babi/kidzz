@@ -1,16 +1,17 @@
 import { Head, router } from '@inertiajs/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import LanguageSwitcher from '@/components/language-switcher';
 import CompleteScreen from '@/components/onboarding/complete-screen';
 import StepScreen from '@/components/onboarding/step-screen';
 import WelcomeScreen from '@/components/onboarding/welcome-screen';
-import LanguageSwitcher from '@/components/language-switcher';
 import { Spinner } from '@/components/ui/spinner';
 import {
-    translateGenderAware,
-    type ChildGender,
-    type GenderQuestion,
+    translateGenderAware
+    
+    
 } from '@/lib/onboarding-gender';
+import type {ChildGender, GenderQuestion} from '@/lib/onboarding-gender';
 import { store } from '@/routes/onboarding';
 import type {
     OnboardingAnswers,
