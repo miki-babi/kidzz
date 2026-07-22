@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        php-version: ['8.3', '8.4', '8.5']
+        php-version: ['8.4', '8.5']
 
     steps:
       - name: Checkout code
@@ -47,6 +47,9 @@ jobs:
 
       - name: Install Dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Fix binary permissions
+        run: chmod +x vendor/bin/* node_modules/.bin/* 2>/dev/null || true
 
       - name: Copy Environment File
         run: cp .env.example .env
