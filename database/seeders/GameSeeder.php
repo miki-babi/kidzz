@@ -305,7 +305,7 @@ class GameSeeder extends Seeder
     /**
      * @return list<array{
      *     instruction: string,
-     *     choices: list<array{key: string, label: string, asset: string}>,
+     *     choices: list<array{key: string, label: string, asset: string, media_type: string}>,
      *     correct_key: string
      * }>
      */
@@ -316,21 +316,25 @@ class GameSeeder extends Seeder
                 'key' => 'happy',
                 'label' => 'Happy',
                 'asset' => 'https://placehold.co/256x256/FACC15/3C3C3C/png?text=Happy',
+                'media_type' => 'image',
             ],
             [
                 'key' => 'sad',
                 'label' => 'Sad',
                 'asset' => 'https://placehold.co/256x256/60A5FA/FFFFFF/png?text=Sad',
+                'media_type' => 'image',
             ],
             [
                 'key' => 'angry',
                 'label' => 'Angry',
                 'asset' => 'https://placehold.co/256x256/EF4444/FFFFFF/png?text=Angry',
+                'media_type' => 'image',
             ],
             [
                 'key' => 'scared',
                 'label' => 'Scared',
                 'asset' => 'https://placehold.co/256x256/A78BFA/FFFFFF/png?text=Scared',
+                'media_type' => 'image',
             ],
         ];
 
@@ -349,6 +353,7 @@ class GameSeeder extends Seeder
                         'key' => $face['key'],
                         'label' => $face['label'],
                         'asset' => $face['asset'],
+                        'media_type' => $face['media_type'],
                     ],
                     $faces,
                 ),

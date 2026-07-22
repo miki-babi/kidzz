@@ -49,6 +49,7 @@ export interface EmotionsPlayChoice {
     key: string;
     label: string;
     asset_url: string | null;
+    media_type: 'image' | 'video';
 }
 
 export interface EmotionsPlayRound {

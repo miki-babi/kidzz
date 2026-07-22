@@ -27,6 +27,7 @@ export function DynamicEmotionsGame() {
             key: choice.key,
             label: choice.label,
             assetUrl: choice.asset_url,
+            mediaType: choice.media_type === 'video' ? 'video' : 'image',
         })),
         correctKey: round.correct_key,
         voice: round.voice ?? null,

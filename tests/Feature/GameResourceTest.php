@@ -348,11 +348,13 @@ class GameResourceTest extends TestCase
                                 [
                                     'key' => 'happy',
                                     'label' => 'Happy',
+                                    'media_type' => 'image',
                                     'asset' => [$happyPath],
                                 ],
                                 [
                                     'key' => 'sad',
                                     'label' => 'Sad',
+                                    'media_type' => 'image',
                                     'asset' => [$sadPath],
                                 ],
                             ],
@@ -383,6 +385,7 @@ class GameResourceTest extends TestCase
         $this->assertSame('Tap the happy face', $game->emotions_config['rounds'][0]['instruction']);
         $this->assertSame('happy', $game->emotions_config['rounds'][0]['correct_key']);
         $this->assertSame($happyPath, $game->emotions_config['rounds'][0]['choices'][0]['asset']);
+        $this->assertSame('image', $game->emotions_config['rounds'][0]['choices'][0]['media_type']);
         $this->assertSame($sadPath, $game->emotions_config['rounds'][0]['choices'][1]['asset']);
         $this->assertSame($voiceEn, $game->emotions_config['rounds'][0]['voice']['en']);
     }

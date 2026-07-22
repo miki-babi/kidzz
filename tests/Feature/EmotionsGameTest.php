@@ -71,9 +71,114 @@ class EmotionsGameTest extends TestCase
                     'game.emotions.rounds.0.choices.0.asset_url',
                     Storage::disk('public')->url($happyPath),
                 )
+                ->where('game.emotions.rounds.0.choices.0.media_type', 'image')
                 ->where('game.emotions.rounds.0.voice.en', null)
                 ->where('game.emotions.rounds.0.voice.am', null)
                 ->where('game.matching', null)
+            );
+    }
+
+    public function test_emotions_game_resolves_video_choice_media_type(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create(['onboarded' => true]);
+        $happyPath = 'games/emotions/happy.mp4';
+        $sadPath = 'games/emotions/sad.png';
+        Storage::disk('public')->put($happyPath, 'fake-video');
+        Storage::disk('public')->put($sadPath, 'fake-image');
+
+        $game = Game::query()->create([
+            'name' => 'Find The Feeling',
+            'routePath' => 'emotions-video',
+            'engine' => GameEngine::Emotions,
+            'status' => GameStatus::Active,
+            'category' => 'Daily Routine',
+            'emotions_config' => [
+                'instruction' => 'Tap the correct face',
+                'skill' => 'social',
+                'rounds' => [
+                    [
+                        'instruction' => 'Tap the happy face',
+                        'choices' => [
+                            [
+                                'key' => 'happy',
+                                'label' => 'Happy',
+                                'asset' => $happyPath,
+                                'media_type' => 'video',
+                            ],
+                            [
+                                'key' => 'sad',
+                                'label' => 'Sad',
+                                'asset' => $sadPath,
+                                'media_type' => 'image',
+                            ],
+                        ],
+                        'correct_key' => 'happy',
+                    ],
+                ],
+            ],
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('games.show', $game))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('games/show')
+                ->where('game.emotions.rounds.0.choices.0.media_type', 'video')
+                ->where(
+                    'game.emotions.rounds.0.choices.0.asset_url',
+                    Storage::disk('public')->url($happyPath),
+                )
+                ->where('game.emotions.rounds.0.choices.1.media_type', 'image')
+            );
+    }
+
+    public function test_emotions_game_defaults_missing_media_type_to_image(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create(['onboarded' => true]);
+        $happyPath = 'games/emotions/happy.png';
+        $sadPath = 'games/emotions/sad.png';
+        Storage::disk('public')->put($happyPath, 'fake-image');
+        Storage::disk('public')->put($sadPath, 'fake-image');
+
+        $game = Game::query()->create([
+            'name' => 'Legacy Media Types',
+            'routePath' => 'emotions-legacy-media',
+            'engine' => GameEngine::Emotions,
+            'status' => GameStatus::Active,
+            'emotions_config' => [
+                'instruction' => 'Tap the correct face',
+                'skill' => 'social',
+                'rounds' => [
+                    [
+                        'instruction' => 'Tap the happy face',
+                        'choices' => [
+                            [
+                                'key' => 'happy',
+                                'label' => 'Happy',
+                                'asset' => $happyPath,
+                            ],
+                            [
+                                'key' => 'sad',
+                                'label' => 'Sad',
+                                'asset' => $sadPath,
+                            ],
+                        ],
+                        'correct_key' => 'happy',
+                    ],
+                ],
+            ],
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('games.show', $game))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('game.emotions.rounds.0.choices.0.media_type', 'image')
+                ->where('game.emotions.rounds.0.choices.1.media_type', 'image')
             );
     }
 
