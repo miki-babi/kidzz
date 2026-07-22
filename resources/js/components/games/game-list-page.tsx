@@ -57,7 +57,6 @@ export function GameListPage({
                 emptyState={
                     showCategoryIcons ? (
                         <DashboardEmptyState
-                            recommendedCategory={recommendedCategory}
                             onResetCategory={() =>
                                 setActiveCategory(recommendedCategory)
                             }

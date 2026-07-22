@@ -1,5 +1,5 @@
-import type { OnboardingQuestion } from '@/types/onboarding';
 import { personalizeOnboardingText } from '@/lib/personalize-onboarding-text';
+import type { OnboardingQuestion } from '@/types/onboarding';
 
 interface MultiChoiceQuestionProps {
     question: OnboardingQuestion;

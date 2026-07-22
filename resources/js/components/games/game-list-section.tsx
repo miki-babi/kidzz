@@ -2,10 +2,10 @@ import { ArrowRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import GameCard from '@/components/game-card';
 import type { GameCardData } from '@/components/game-card';
+import { CategoryTabs } from '@/components/games/category-tabs';
 import { TryAgainBanner } from '@/components/try-again-banner';
 import type { LastFailedGame } from '@/lib/game-session';
 import { show as gamesShow } from '@/routes/games';
-import { CategoryTabs } from '@/components/games/category-tabs';
 
 interface GameListSectionProps {
     categories: string[];
@@ -72,12 +72,10 @@ export function GameListSection({
 }
 
 interface DashboardEmptyStateProps {
-    recommendedCategory: string;
     onResetCategory: () => void;
 }
 
 export function DashboardEmptyState({
-    recommendedCategory,
     onResetCategory,
 }: DashboardEmptyStateProps) {
     return (

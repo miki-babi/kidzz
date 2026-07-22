@@ -1,8 +1,9 @@
 import { Head } from '@inertiajs/react';
 import {
-    PaymentTrackingTable,
-    type Tracking,
+    PaymentTrackingTable
+    
 } from '@/components/payments/payment-tracking-table';
+import type {Tracking} from '@/components/payments/payment-tracking-table';
 
 interface Props {
     trackings: Tracking[];

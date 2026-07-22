@@ -32,6 +32,7 @@ export function getCategoryColor(category: string): string {
     }
 
     let hash = 0;
+
     for (let i = 0; i < category.length; i++) {
         hash = (hash + category.charCodeAt(i) * (i + 1)) % fallbackColors.length;
     }

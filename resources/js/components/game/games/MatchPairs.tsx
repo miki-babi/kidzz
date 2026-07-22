@@ -5,8 +5,8 @@ import {
     gameChromeHintClassName,
     gameChromeHintPanelClearanceClassName,
 } from '@/components/game/game-chrome';
-import { GameFaceImage } from '@/components/game/GameFaceImage';
 import { useGamePlay } from '@/components/game/game-play-context';
+import { GameFaceImage } from '@/components/game/GameFaceImage';
 import { MatchingRound } from '@/components/game/matching/MatchingRound';
 import type { MatchingChoice } from '@/components/game/matching/MatchingRound';
 import { MatchingGameShell } from '@/components/game/MatchingGameShell';

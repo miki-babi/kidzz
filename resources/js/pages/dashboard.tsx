@@ -1,10 +1,11 @@
 import { Head } from '@inertiajs/react';
-import type { GameCardData } from '@/components/game-card';
 import {
-    CategoryHeroCard,
-    type CategoryCardData,
+    CategoryHeroCard
+    
 } from '@/components/dashboard/category-hero-card';
+import type {CategoryCardData} from '@/components/dashboard/category-hero-card';
 import { GameHeroCard } from '@/components/dashboard/game-hero-card';
+import type { GameCardData } from '@/components/game-card';
 import { PlayBlockedBanner } from '@/components/kid/play-blocked-banner';
 import type { PlayAccess } from '@/types/play-access';
 
@@ -43,6 +44,7 @@ function buildCategoriesFromGames(games: GameCardData[]): CategoryCardData[] {
 
         if (existing) {
             existing.count += 1;
+
             if (!existing.imagePath && game.imagePath && !game.is_locked) {
                 existing.imagePath = game.imagePath;
             }

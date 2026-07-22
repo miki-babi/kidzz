@@ -14,6 +14,7 @@ interface GamesProps {
 
 function categoryFromUrl(url: string): string | null {
     const query = url.includes('?') ? url.split('?')[1] : '';
+
     if (!query) {
         return null;
     }

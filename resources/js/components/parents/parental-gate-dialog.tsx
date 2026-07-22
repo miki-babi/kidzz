@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react';
 import { router } from '@inertiajs/react';
 import { Delete, X } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { index as parentsIndex } from '@/routes/parents';
 import {
     Dialog,
     DialogContent,
@@ -10,6 +9,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
+import { index as parentsIndex } from '@/routes/parents';
 
 const DIGIT_WORDS = [
     'ZERO',
@@ -49,57 +49,62 @@ export function ParentalGateDialog({
     );
     const [entry, setEntry] = useState<string[]>([]);
     const [hasError, setHasError] = useState(false);
+    const [wasOpen, setWasOpen] = useState(open);
 
-    useEffect(() => {
-        if (!open) {
-            return;
+    if (open !== wasOpen) {
+        setWasOpen(open);
+
+        if (open) {
+            setChallenge(generateChallenge());
+            setEntry([]);
+            setHasError(false);
         }
-
-        setChallenge(generateChallenge());
-        setEntry([]);
-        setHasError(false);
-    }, [open]);
+    }
 
     const resetAndClose = () => {
         onOpenChange(false);
     };
 
-    const appendDigit = (digit: string) => {
-        setHasError(false);
-        setEntry((current) => {
-            if (current.length >= 4) {
-                return current;
-            }
+    const appendDigit = useCallback(
+        (digit: string) => {
+            setHasError(false);
+            setEntry((current) => {
+                if (current.length >= 4) {
+                    return current;
+                }
 
-            const next = [...current, digit];
+                const next = [...current, digit];
 
-            if (next.length < 4) {
+                if (next.length < 4) {
+                    return next;
+                }
+
+                const expected = challenge.map(String).join('');
+                const actual = next.join('');
+
+                if (actual === expected) {
+                    onOpenChange(false);
+                    router.visit(parentsIndex.url());
+
+                    return [];
+                }
+
+                setHasError(true);
+                window.setTimeout(() => {
+                    setEntry([]);
+                    setHasError(false);
+                }, 400);
+
                 return next;
-            }
+            });
+        },
+        [challenge, onOpenChange],
+    );
 
-            const expected = challenge.map(String).join('');
-            const actual = next.join('');
-
-            if (actual === expected) {
-                onOpenChange(false);
-                router.visit(parentsIndex.url());
-                return [];
-            }
-
-            setHasError(true);
-            window.setTimeout(() => {
-                setEntry([]);
-                setHasError(false);
-            }, 400);
-
-            return next;
-        });
-    };
-
-    const handleBackspace = () => {
+    const handleBackspace = useCallback(() => {
         setHasError(false);
         setEntry((current) => current.slice(0, -1));
-    };
+    }, []);
 
     useEffect(() => {
         if (!open) {
@@ -110,6 +115,7 @@ export function ParentalGateDialog({
             if (event.key >= '0' && event.key <= '9') {
                 event.preventDefault();
                 appendDigit(event.key);
+
                 return;
             }
 
@@ -120,8 +126,9 @@ export function ParentalGateDialog({
         };
 
         window.addEventListener('keydown', onKeyDown);
+
         return () => window.removeEventListener('keydown', onKeyDown);
-    }, [open, challenge]);
+    }, [open, appendDigit, handleBackspace]);
 
     const challengeLabel = challenge
         .map((digit) => DIGIT_WORDS[digit])

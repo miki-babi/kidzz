@@ -7,9 +7,9 @@ import {
     gameChromeHintPanelClearanceClassName,
 } from '@/components/game/game-chrome';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
-import { TracingGameShell } from '@/components/game/TracingGameShell';
 import { TraceCanvas } from '@/components/game/tracing/TraceCanvas';
 import { tracingShellLayout as layout } from '@/components/game/tracing/tracing-shell-layout';
+import { TracingGameShell } from '@/components/game/TracingGameShell';
 import type { Glyph } from '@/data/glyphs/trace-glyphs';
 import { useGameCompletion } from '@/hooks/use-game-completion';
 import { useGameHint } from '@/hooks/use-game-hint';

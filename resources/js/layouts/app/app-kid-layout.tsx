@@ -1,8 +1,8 @@
-import { useState } from 'react';
 import { usePage } from '@inertiajs/react';
-import { ParentalGateDialog } from '@/components/parents/parental-gate-dialog';
+import { useState } from 'react';
 import { KidTopBar } from '@/components/kid/kid-top-bar';
 import { RotateLandscapeOverlay } from '@/components/kid/rotate-landscape-overlay';
+import { ParentalGateDialog } from '@/components/parents/parental-gate-dialog';
 import { useKidOrientation } from '@/hooks/use-kid-orientation';
 import { cn } from '@/lib/utils';
 import type { AppLayoutProps } from '@/types';

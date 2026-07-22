@@ -1,16 +1,16 @@
 import { router } from '@inertiajs/react';
 import { useCallback, useEffect, useState } from 'react';
-import { EmotionsGameShell } from '@/components/game/EmotionsGameShell';
 import { emotionsShellLayout as layout } from '@/components/game/emotions/emotions-shell-layout';
+import { EmotionsGameShell } from '@/components/game/EmotionsGameShell';
 import {
     gameChromeButtonImageClassName,
     gameChromeHintClassName,
     gameChromeHintPanelClearanceClassName,
 } from '@/components/game/game-chrome';
-import { GameFaceMedia } from '@/components/game/GameFaceMedia';
-import type { GameFaceMediaType } from '@/components/game/GameFaceMedia';
 import { useGamePlay } from '@/components/game/game-play-context';
 import type { LocalizedAudio } from '@/components/game/game-play-context';
+import { GameFaceMedia } from '@/components/game/GameFaceMedia';
+import type { GameFaceMediaType } from '@/components/game/GameFaceMedia';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
 import { useGameCompletion } from '@/hooks/use-game-completion';
 import { useGameHint } from '@/hooks/use-game-hint';
@@ -95,9 +95,6 @@ export function EmotionsPlay({
         if (!round) {
             return;
         }
-
-        setWrongPick(null);
-        setCorrectPick(null);
 
         if (roundVoiceUrl) {
             playAudioUrl(roundVoiceUrl);

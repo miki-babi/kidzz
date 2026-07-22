@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { PlayHistorySection } from '@/components/games/play-history-section';
+import type { PlayHistoryEntry } from '@/components/games/play-history-section';
 import { ParentsPageHeader } from '@/components/parents/parents-page-header';
 import { ParentsPageShell } from '@/components/parents/parents-page-shell';
 import { formatDate, formatDuration } from '@/lib/formatters';
@@ -24,7 +25,7 @@ interface GameResult {
     times_played: number;
     last_played: string | null;
     total_duration: number;
-    play_history: import('@/components/games/play-history-section').PlayHistoryEntry[];
+    play_history: PlayHistoryEntry[];
 }
 
 interface CategoryResults {

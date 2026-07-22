@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/react';
-import { store as storeGameResult } from '@/routes/games/result';
 import { completeGame } from '@/lib/store';
+import { store as storeGameResult } from '@/routes/games/result';
 
 export interface GameResultPayload {
     score: number;
