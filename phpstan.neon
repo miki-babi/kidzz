@@ -12,3 +12,4 @@ parameters:
         - routes/
 
     level: 7
+    reportUnmatchedIgnoredErrors: false
