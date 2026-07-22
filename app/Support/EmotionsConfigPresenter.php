@@ -13,7 +13,7 @@ class EmotionsConfigPresenter
      *     skill: string,
      *     rounds: list<array{
      *         instruction: string,
-     *         choices: list<array{key: string, label: string, asset_url: string|null}>,
+     *         choices: list<array{key: string, label: string, asset_url: string|null, media_type: 'image'|'video'}>,
      *         correct_key: string,
      *         voice: array{en: string|null, am: string|null}
      *     }>
@@ -58,6 +58,7 @@ class EmotionsConfigPresenter
                     'key' => $key,
                     'label' => (string) ($choice['label'] ?? $key),
                     'asset_url' => self::resolvePublicUrl($choice['asset'] ?? null),
+                    'media_type' => self::resolveMediaType($choice['media_type'] ?? null),
                 ];
             }
 
@@ -105,5 +106,17 @@ class EmotionsConfigPresenter
         }
 
         return Storage::disk('public')->url($path);
+    }
+
+    /**
+     * @return 'image'|'video'
+     */
+    private static function resolveMediaType(mixed $mediaType): string
+    {
+        if ($mediaType === 'video') {
+            return 'video';
+        }
+
+        return 'image';
     }
 }

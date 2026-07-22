@@ -7,7 +7,8 @@ import {
     gameChromeHintClassName,
     gameChromeHintPanelClearanceClassName,
 } from '@/components/game/game-chrome';
-import { GameFaceImage } from '@/components/game/GameFaceImage';
+import { GameFaceMedia } from '@/components/game/GameFaceMedia';
+import type { GameFaceMediaType } from '@/components/game/GameFaceMedia';
 import { useGamePlay } from '@/components/game/game-play-context';
 import type { LocalizedAudio } from '@/components/game/game-play-context';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
@@ -24,6 +25,7 @@ export interface EmotionsChoiceFace {
     key: string;
     label: string;
     assetUrl: string | null;
+    mediaType: GameFaceMediaType;
 }
 
 export interface AuthoredEmotionsRound {
@@ -250,17 +252,37 @@ export function EmotionsPlay({
                 {round.choices.map((choice) => {
                     const isCorrect = correctPick === choice.key;
                     const isWrong = wrongPick === choice.key;
+                    const isDisabled = locked || paused || wrongPick !== null;
 
                     return (
-                        <button
+                        <div
                             key={choice.key}
-                            type="button"
-                            onClick={() => handlePick(choice.key)}
-                            disabled={locked || paused || wrongPick !== null}
+                            role="button"
+                            tabIndex={isDisabled ? -1 : 0}
+                            onClick={() => {
+                                if (isDisabled) {
+                                    return;
+                                }
+
+                                handlePick(choice.key);
+                            }}
+                            onKeyDown={(event) => {
+                                if (isDisabled) {
+                                    return;
+                                }
+
+                                if (event.key === 'Enter' || event.key === ' ') {
+                                    event.preventDefault();
+                                    handlePick(choice.key);
+                                }
+                            }}
                             aria-label={choice.label}
-                            className={`aspect-[4/3] w-full min-h-[9rem] overflow-hidden rounded-2xl border-2 p-0 transition-all duration-150 active:scale-[0.97] sm:min-h-[12rem] ${
-                                isWrong ? 'animate-wiggle' : ''
-                            }`}
+                            aria-disabled={isDisabled}
+                            className={`aspect-[4/3] w-full min-h-[9rem] overflow-hidden rounded-2xl border-2 p-0 transition-all duration-150 sm:min-h-[12rem] ${
+                                isDisabled
+                                    ? 'cursor-default'
+                                    : 'cursor-pointer active:scale-[0.97]'
+                            } ${isWrong ? 'animate-wiggle' : ''}`}
                             style={{
                                 borderWidth: layout.face.ringWidth,
                                 borderColor: isCorrect
@@ -281,16 +303,18 @@ export function EmotionsPlay({
                             }}
                         >
                             {choice.assetUrl ? (
-                                <GameFaceImage
+                                <GameFaceMedia
                                     src={choice.assetUrl}
                                     alt={choice.label}
+                                    mediaType={choice.mediaType}
+                                    paused={paused}
                                 />
                             ) : (
                                 <span className="flex size-full min-h-[inherit] items-center justify-center text-center text-base font-extrabold text-white sm:text-lg">
                                     {choice.label}
                                 </span>
                             )}
-                        </button>
+                        </div>
                     );
                 })}
             </div>

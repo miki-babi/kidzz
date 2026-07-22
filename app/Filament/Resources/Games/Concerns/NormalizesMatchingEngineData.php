@@ -155,9 +155,16 @@ trait NormalizesMatchingEngineData
             $asset = $asset[0] ?? null;
         }
 
+        $mediaType = (string) ($choice['media_type'] ?? 'image');
+
+        if (! in_array($mediaType, ['image', 'video'], true)) {
+            $mediaType = 'image';
+        }
+
         return [
             ...$choice,
             'asset' => is_string($asset) ? $asset : null,
+            'media_type' => $mediaType,
         ];
     }
 

@@ -269,8 +269,17 @@ class GameForm
                                                     ->required()
                                                     ->maxLength(255)
                                                     ->live(onBlur: true),
+                                                Select::make('media_type')
+                                                    ->label('Media type')
+                                                    ->options([
+                                                        'image' => 'Image',
+                                                        'video' => 'Video',
+                                                    ])
+                                                    ->default('image')
+                                                    ->required()
+                                                    ->native(false),
                                                 FileUpload::make('asset')
-                                                    ->label('Face image')
+                                                    ->label('Face media')
                                                     ->disk('public')
                                                     ->directory('games/emotions')
                                                     ->visibility('public')
@@ -279,9 +288,13 @@ class GameForm
                                                         'image/jpeg',
                                                         'image/webp',
                                                         'image/svg+xml',
+                                                        'video/mp4',
+                                                        'video/webm',
+                                                        'video/quicktime',
                                                     ])
                                                     ->fetchFileInformation(false)
                                                     ->required()
+                                                    ->helperText('Upload a face image (PNG, JPEG, WebP, SVG) or short muted video (MP4, WebM, MOV).')
                                                     ->columnSpanFull(),
                                             ])
                                             ->columns(2)
