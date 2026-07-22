@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
  * @property string $timezone
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read User|null $user
  */
 class ParentalControl extends Model
 {
@@ -49,6 +50,7 @@ class ParentalControl extends Model
         ];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

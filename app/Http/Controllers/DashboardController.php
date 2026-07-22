@@ -10,6 +10,7 @@ use App\Services\UserGameQueueService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class DashboardController extends Controller
 {
@@ -18,7 +19,7 @@ class DashboardController extends Controller
         private ParentalControlService $parentalControlService,
     ) {}
 
-    public function index()
+    public function index(): Response
     {
         $games = Game::query()
             ->orderBy('category')
@@ -108,7 +109,7 @@ class DashboardController extends Controller
             'games_count' => $games->count(),
             'has_active_account' => $hasActiveAccount,
             'recommended_category' => $recommendedCategory,
-            'recommended_game_ids' => $catalog['recommended_game_ids'] ?? [],
+            'recommended_game_ids' => $catalog['recommended_game_ids'],
             'game_queue' => $queueSnapshot,
         ]);
 

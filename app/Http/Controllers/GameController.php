@@ -12,10 +12,13 @@ use App\Services\UserGameQueueService;
 use App\Support\EmotionsConfigPresenter;
 use App\Support\MatchingConfigPresenter;
 use App\Support\VoiceConfigPresenter;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 class GameController extends Controller
 {
@@ -25,7 +28,7 @@ class GameController extends Controller
         private ParentalControlService $parentalControlService,
     ) {}
 
-    public function index()
+    public function index(): InertiaResponse
     {
         $games = Game::query()
             ->orderBy('category')
@@ -77,7 +80,7 @@ class GameController extends Controller
         ]);
     }
 
-    public function show(Game $game)
+    public function show(Game $game): InertiaResponse|RedirectResponse
     {
         $user = request()->user();
 
@@ -125,7 +128,7 @@ class GameController extends Controller
         ]);
     }
 
-    public function markHintUsed(Request $request, Game $game)
+    public function markHintUsed(Request $request, Game $game): Response
     {
         $user = $request->user();
 
@@ -147,7 +150,7 @@ class GameController extends Controller
         return response()->noContent();
     }
 
-    public function storeResult(Request $request, Game $game)
+    public function storeResult(Request $request, Game $game): RedirectResponse
     {
         $validated = $request->validate([
             'score' => 'required|integer|min:0|max:100',
@@ -275,7 +278,7 @@ class GameController extends Controller
         return $multiplier;
     }
 
-    public function results(Request $request)
+    public function results(Request $request): InertiaResponse
     {
         $user = $request->user();
 

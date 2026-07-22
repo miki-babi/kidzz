@@ -3,13 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\PaymentTracking;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class DemoPaymentController extends Controller
 {
-    public function create(Request $request)
+    public function create(Request $request): Response
     {
         Log::info('Demo payment page opened.', [
             'user_id' => $request->user()?->id,
@@ -22,7 +24,7 @@ class DemoPaymentController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         Log::info('Demo payment submit started.', [
             'user_id' => $request->user()?->id,
