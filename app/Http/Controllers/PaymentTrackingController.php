@@ -3,13 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\PaymentTracking;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class PaymentTrackingController extends Controller
 {
-    public function index()
+    public function index(): Response
     {
         $trackings = PaymentTracking::query()
             ->with('user')
@@ -21,7 +23,7 @@ class PaymentTrackingController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'user_id' => ['required', 'integer', 'exists:users,id'],
@@ -41,7 +43,7 @@ class PaymentTrackingController extends Controller
         ], 201);
     }
 
-    public function update(Request $request, PaymentTracking $paymentTracking)
+    public function update(Request $request, PaymentTracking $paymentTracking): JsonResponse
     {
         $validated = $request->validate([
             'plan_type' => ['required', Rule::in(['free', 'premium'])],
