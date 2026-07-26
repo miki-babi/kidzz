@@ -26,6 +26,8 @@ class SkillSeeder extends Seeder
             ['name' => 'Language', 'slug' => 'language', 'category' => 'Communication', 'description' => 'Expressive and receptive language'],
             ['name' => 'Communication', 'slug' => 'communication', 'category' => 'Communication', 'description' => 'Functional communication skills'],
             ['name' => 'Social Interaction', 'slug' => 'social-interaction', 'category' => 'Social', 'description' => 'Peer and social play skills'],
+            ['name' => 'Fine Motor', 'slug' => 'fine-motor', 'category' => 'Motor', 'description' => 'Hand control and precise movement'],
+            ['name' => 'Color Recognition', 'slug' => 'color-recognition', 'category' => 'Cognitive', 'description' => 'Identifying and applying colors'],
         ];
 
         foreach ($skills as $skill) {

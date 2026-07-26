@@ -32,7 +32,7 @@ export function RewardOverlay({ stars, gameRoute }: RewardOverlayProps) {
 
     return (
         <div
-            className={`fixed inset-0 z-50 flex h-dvh flex-col items-center justify-center overflow-hidden kid-game-shell-bg px-5 text-center transition-all duration-500 ${
+            className={`fixed inset-0 z-50 flex h-dvh flex-col items-center justify-center overflow-hidden kid-game-shell-bg px-5 text-center motion-safe:transition-all motion-safe:duration-500 ${
                 show ? 'scale-100 opacity-100' : 'scale-90 opacity-0'
             }`}
             style={{ backgroundImage: 'url(/asset/game-bg.png)' }}
@@ -44,7 +44,7 @@ export function RewardOverlay({ stars, gameRoute }: RewardOverlayProps) {
                         src="/asset/flower.png"
                         alt=""
                         aria-hidden="true"
-                        className="size-16 object-contain drop-shadow-[0_3px_2px_rgba(85,53,17,0.25)] transition-all duration-500 sm:size-20 lg:size-24"
+                        className="size-16 object-contain drop-shadow-[0_3px_2px_rgba(85,53,17,0.25)] sm:size-20 lg:size-24 motion-safe:transition-all motion-safe:duration-500"
                         style={{
                             opacity: flowerIndex < stars ? 1 : 0.2,
                             transform: show

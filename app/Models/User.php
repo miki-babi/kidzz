@@ -110,6 +110,16 @@ class User extends Authenticatable implements FilamentUser, PasskeyUser
         return $this->hasOne(ParentalControl::class);
     }
 
+    public function createdGameVersions(): HasMany
+    {
+        return $this->hasMany(GameVersion::class, 'created_by');
+    }
+
+    public function gameAttempts(): HasMany
+    {
+        return $this->hasMany(GameAttempt::class);
+    }
+
     public function isAdmin(): bool
     {
         return $this->is_admin;

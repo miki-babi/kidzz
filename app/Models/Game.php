@@ -5,13 +5,23 @@ namespace App\Models;
 use App\Enums\GameEngine;
 use App\Enums\GameLevel;
 use App\Enums\GameStatus;
+use App\Enums\GameVersionState;
+use Database\Factories\GameFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Storage;
 
 class Game extends Model
 {
+    /** @use HasFactory<GameFactory> */
+    use HasFactory;
+
     protected $fillable = [
         'name',
         'description',
@@ -36,6 +46,7 @@ class Game extends Model
         'matching_config',
         'emotions_config',
         'voice_config',
+        'created_by',
     ];
 
     protected function casts(): array
@@ -85,6 +96,65 @@ class Game extends Model
 
             return Storage::disk('public')->url($path);
         });
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function versions(): HasMany
+    {
+        return $this->hasMany(GameVersion::class);
+    }
+
+    public function regions(): HasManyThrough
+    {
+        return $this->hasManyThrough(GameRegion::class, GameVersion::class);
+    }
+
+    public function attempts(): HasMany
+    {
+        return $this->hasMany(GameAttempt::class);
+    }
+
+    public function publishedVersion(): HasOne
+    {
+        return $this->hasOne(GameVersion::class)
+            ->ofMany(
+                ['version' => 'max'],
+                function (Builder $query): void {
+                    $query->published();
+                },
+            );
+    }
+
+    public function draftVersion(): HasOne
+    {
+        return $this->hasOne(GameVersion::class)
+            ->ofMany(
+                ['version' => 'max'],
+                fn ($query) => $query->where('state', GameVersionState::Draft),
+            );
+    }
+
+    /**
+     * @param  Builder<Game>  $query
+     * @return Builder<Game>
+     */
+    public function scopePlayable(Builder $query): Builder
+    {
+        return $query
+            ->where('status', GameStatus::Active)
+            ->where(function (Builder $query): void {
+                $query
+                    ->where(function (Builder $query): void {
+                        $query
+                            ->where('engine', '!=', GameEngine::Shading)
+                            ->orWhereNull('engine');
+                    })
+                    ->orWhereHas('publishedVersion');
+            });
     }
 
     public function gameScores(): HasMany

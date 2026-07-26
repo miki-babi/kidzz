@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\SkillScoreEventType;
+use App\Models\Game;
 use App\Models\GameHistory;
 use App\Models\Score;
 use App\Models\SkillScoreHistory;
@@ -14,6 +15,8 @@ class PlayerProgressService
     public function __construct(
         private OnboardingScoreCalculator $onboardingScoreCalculator,
         private SkillScoreService $skillScoreService,
+        private UserGameQueueService $userGameQueueService,
+        private ShadingPerformanceProfileService $shadingPerformanceProfileService,
     ) {}
 
     /**
@@ -23,9 +26,55 @@ class PlayerProgressService
      *     focus_duration_minutes: int,
      *     task_accuracy: float,
      *     tracked_skills: int,
-     *     initial_assessment: list<array{skill_id: int, skill_name: string, score: int}>,
-     *     current_skills: list<array{skill_id: int, skill_name: string, score: int, change_from_baseline: int}>,
+     *     games_played: int,
+     *     summary: array{
+     *         total_points_gained: int,
+     *         skills_improving: int,
+     *         skills_stable: int,
+     *         skills_needs_practice: int,
+     *         skills_declining: int,
+     *         games_played: int,
+     *         focus_duration_minutes: int,
+     *         task_accuracy: float
+     *     },
+     *     focus_skills: list<array{
+     *         skill_id: int,
+     *         skill_name: string,
+     *         description: ?string,
+     *         score: int,
+     *         baseline_score: int,
+     *         change_from_baseline: int,
+     *         status: string
+     *     }>,
+     *     recommended_games: list<array{
+     *         id: int,
+     *         name: string,
+     *         route_path: ?string,
+     *         description: ?string
+     *     }>,
+     *     initial_assessment: list<array{skill_id: int, skill_name: string, description: ?string, score: int}>,
+     *     current_skills: list<array{
+     *         skill_id: int,
+     *         skill_name: string,
+     *         description: ?string,
+     *         score: int,
+     *         baseline_score: int,
+     *         change_from_baseline: int,
+     *         status: string
+     *     }>,
      *     timeline: list<array<string, mixed>>,
+     *     shading_summary: array{
+     *         attempts: int,
+     *         completed_attempts: int,
+     *         completion_rate: float,
+     *         average_coverage: float,
+     *         average_color_accuracy: float,
+     *         boundary_control: float,
+     *         average_checks: float,
+     *         trend: string,
+     *         target_level: int|null,
+     *         profile_score: float|null
+     *     },
      *     skill_graphs: list<array{
      *         skill_id: int,
      *         skill_name: string,
@@ -54,6 +103,7 @@ class PlayerProgressService
             ->map(fn (SkillScoreHistory $row) => [
                 'skill_id' => $row->skill_id,
                 'skill_name' => $row->skill?->name ?? 'Unknown',
+                'description' => $row->skill?->description,
                 'score' => $row->score_after,
             ])
             ->values()
@@ -61,17 +111,21 @@ class PlayerProgressService
 
         $currentSkills = Score::query()
             ->where('user_id', $user->id)
-            ->with('skill')
+            ->with('skill:id,name,description')
             ->get()
             ->map(function (Score $score) use ($baselineBySkill) {
                 $baseline = $baselineBySkill->get($score->skill_id);
                 $baselineScore = $baseline?->score_after ?? 0;
+                $changeFromBaseline = $score->score - $baselineScore;
 
                 return [
                     'skill_id' => $score->skill_id,
                     'skill_name' => $score->skill?->name ?? 'Unknown',
+                    'description' => $score->skill?->description,
                     'score' => $score->score,
-                    'change_from_baseline' => $score->score - $baselineScore,
+                    'baseline_score' => $baselineScore,
+                    'change_from_baseline' => $changeFromBaseline,
+                    'status' => $this->skillStatus($changeFromBaseline),
                 ];
             })
             ->sortBy('skill_name')
@@ -81,6 +135,17 @@ class PlayerProgressService
         $timeline = $this->buildTimeline($user, $onboardingRows);
         $skillGraphs = $this->buildSkillGraphs($user);
         $sessionStats = $this->sessionStats($user);
+        $gamesPlayed = $this->gamesPlayedCount($user);
+        $focusSkills = $this->selectFocusSkills($currentSkills);
+        $recommendedGames = $this->mapRecommendedGames(
+            $this->userGameQueueService->recommendedGamesForFocus(
+                $user,
+                array_column($focusSkills, 'skill_id'),
+                3,
+            ),
+        );
+
+        $summary = $this->buildSummary($currentSkills, $sessionStats, $gamesPlayed);
 
         return [
             'child_name' => $profile?->child_name,
@@ -88,10 +153,16 @@ class PlayerProgressService
             'focus_duration_minutes' => $sessionStats['focus_duration_minutes'],
             'task_accuracy' => $sessionStats['task_accuracy'],
             'tracked_skills' => count($currentSkills),
+            'games_played' => $gamesPlayed,
+            'summary' => $summary,
+            'focus_skills' => $focusSkills,
+            'recommended_games' => $recommendedGames,
             'initial_assessment' => $initialAssessment,
             'current_skills' => $currentSkills,
             'timeline' => $timeline,
             'skill_graphs' => $skillGraphs,
+            'shading_summary' => $this->shadingPerformanceProfileService
+                ->summaryForUser($user),
         ];
     }
 
@@ -116,6 +187,168 @@ class PlayerProgressService
                 ? 0.0
                 : round((float) $averageSessionScore, 1),
         ];
+    }
+
+    private function gamesPlayedCount(User $user): int
+    {
+        return GameHistory::query()
+            ->where('user_id', $user->id)
+            ->count();
+    }
+
+    /**
+     * @param  list<array{
+     *     skill_id: int,
+     *     skill_name: string,
+     *     description: ?string,
+     *     score: int,
+     *     baseline_score: int,
+     *     change_from_baseline: int,
+     *     status: string
+     * }>  $currentSkills
+     * @param  array{focus_duration_minutes: int, task_accuracy: float}  $sessionStats
+     * @return array{
+     *     total_points_gained: int,
+     *     skills_improving: int,
+     *     skills_stable: int,
+     *     skills_needs_practice: int,
+     *     skills_declining: int,
+     *     games_played: int,
+     *     focus_duration_minutes: int,
+     *     task_accuracy: float
+     * }
+     */
+    private function buildSummary(array $currentSkills, array $sessionStats, int $gamesPlayed): array
+    {
+        $improving = 0;
+        $stable = 0;
+        $needsPractice = 0;
+        $declining = 0;
+        $totalPointsGained = 0;
+
+        foreach ($currentSkills as $skill) {
+            $change = $skill['change_from_baseline'];
+
+            if ($change > 0) {
+                $improving++;
+                $totalPointsGained += $change;
+            } elseif ($change < 0) {
+                $declining++;
+            } else {
+                $stable++;
+                $needsPractice++;
+            }
+        }
+
+        return [
+            'total_points_gained' => $totalPointsGained,
+            'skills_improving' => $improving,
+            'skills_stable' => $stable,
+            'skills_needs_practice' => $needsPractice,
+            'skills_declining' => $declining,
+            'games_played' => $gamesPlayed,
+            'focus_duration_minutes' => $sessionStats['focus_duration_minutes'],
+            'task_accuracy' => $sessionStats['task_accuracy'],
+        ];
+    }
+
+    /**
+     * Prefer zero-change skills (needs practice), then declining, then weakest gains.
+     *
+     * @param  list<array{
+     *     skill_id: int,
+     *     skill_name: string,
+     *     description: ?string,
+     *     score: int,
+     *     baseline_score: int,
+     *     change_from_baseline: int,
+     *     status: string
+     * }>  $currentSkills
+     * @return list<array{
+     *     skill_id: int,
+     *     skill_name: string,
+     *     description: ?string,
+     *     score: int,
+     *     baseline_score: int,
+     *     change_from_baseline: int,
+     *     status: string
+     * }>
+     */
+    private function selectFocusSkills(array $currentSkills, int $limit = 2): array
+    {
+        if ($currentSkills === [] || $limit < 1) {
+            return [];
+        }
+
+        $sorted = collect($currentSkills)
+            ->sort(function (array $left, array $right): int {
+                $priorityCompare = $this->focusPriority($left['change_from_baseline'])
+                    <=> $this->focusPriority($right['change_from_baseline']);
+
+                if ($priorityCompare !== 0) {
+                    return $priorityCompare;
+                }
+
+                $changeCompare = $left['change_from_baseline'] <=> $right['change_from_baseline'];
+
+                if ($changeCompare !== 0) {
+                    return $changeCompare;
+                }
+
+                $scoreCompare = $left['score'] <=> $right['score'];
+
+                if ($scoreCompare !== 0) {
+                    return $scoreCompare;
+                }
+
+                return strcmp($left['skill_name'], $right['skill_name']);
+            })
+            ->values();
+
+        return $sorted->take($limit)->values()->all();
+    }
+
+    private function focusPriority(int $changeFromBaseline): int
+    {
+        if ($changeFromBaseline === 0) {
+            return 0;
+        }
+
+        if ($changeFromBaseline < 0) {
+            return 1;
+        }
+
+        return 2;
+    }
+
+    private function skillStatus(int $changeFromBaseline): string
+    {
+        if ($changeFromBaseline > 0) {
+            return 'improving';
+        }
+
+        if ($changeFromBaseline < 0) {
+            return 'declining';
+        }
+
+        return 'needs_practice';
+    }
+
+    /**
+     * @param  Collection<int, Game>  $games
+     * @return list<array{id: int, name: string, route_path: ?string, description: ?string}>
+     */
+    private function mapRecommendedGames(Collection $games): array
+    {
+        return $games
+            ->map(fn (Game $game): array => [
+                'id' => $game->id,
+                'name' => $game->name,
+                'route_path' => $game->routePath,
+                'description' => $game->description,
+            ])
+            ->values()
+            ->all();
     }
 
     public function ensureOnboardingBaselineRecorded(User $user): void
@@ -160,7 +393,7 @@ class PlayerProgressService
         return SkillScoreHistory::query()
             ->where('user_id', $user->id)
             ->where('event_type', SkillScoreEventType::Onboarding)
-            ->with('skill')
+            ->with('skill:id,name,description')
             ->orderBy('occurred_at')
             ->get();
     }
@@ -180,6 +413,7 @@ class PlayerProgressService
                 'skills' => $onboardingRows->map(fn (SkillScoreHistory $row) => [
                     'skill_id' => $row->skill_id,
                     'skill_name' => $row->skill?->name ?? 'Unknown',
+                    'description' => $row->skill?->description,
                     'score' => $row->score_after,
                 ])->values()->all(),
             ];

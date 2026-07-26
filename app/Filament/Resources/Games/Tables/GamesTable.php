@@ -5,6 +5,8 @@ namespace App\Filament\Resources\Games\Tables;
 use App\Enums\GameEngine;
 use App\Enums\GameLevel;
 use App\Enums\GameStatus;
+use App\Models\Game;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -80,6 +82,11 @@ class GamesTable
                     )->all()),
             ])
             ->recordActions([
+                Action::make('openShadingBuilder')
+                    ->label('Open shading builder')
+                    ->icon('heroicon-o-paint-brush')
+                    ->url(fn (Game $record): string => route('shading.builder.edit', $record))
+                    ->visible(fn (Game $record): bool => $record->engine === GameEngine::Shading),
                 EditAction::make(),
             ])
             ->toolbarActions([

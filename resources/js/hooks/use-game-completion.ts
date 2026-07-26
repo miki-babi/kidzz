@@ -1,7 +1,14 @@
-import { useCallback, type RefObject } from 'react';
+import type { RefObject } from 'react';
 import { useGameCompletionState } from '@/components/game/game-play-context';
-import { elapsedGameSeconds } from '@/lib/game-timing';
 import { submitGameResult } from '@/lib/game-result';
+import { elapsedGameSeconds } from '@/lib/game-timing';
+import type { ShadingGameResultSummary } from '@/types/shading';
+
+export type GameCompletionDetails = {
+    hintCount?: number;
+    retryCount?: number;
+    shading?: ShadingGameResultSummary;
+};
 
 export function useGameCompletion(
     gameRoutePath: string,
@@ -12,29 +19,24 @@ export function useGameCompletion(
 ) {
     const { setNextGameRoute, setQueueResolved } = useGameCompletionState();
 
-    return useCallback(
-        (score: number) => {
-            setQueueResolved(false);
-            setNextGameRoute(null);
+    return (score: number, details: GameCompletionDetails = {}): void => {
+        setQueueResolved(false);
+        setNextGameRoute(null);
 
-            submitGameResult(gameRoutePath, skill, {
-                score,
-                duration: elapsedGameSeconds(startTime.current),
-                hintCount,
-                retryCount,
-            }, {
-                onNextQueuedGame: setNextGameRoute,
-                onQueueResolved: () => setQueueResolved(true),
-            });
-        },
-        [
+        submitGameResult(
             gameRoutePath,
             skill,
-            hintCount,
-            retryCount,
-            startTime,
-            setNextGameRoute,
-            setQueueResolved,
-        ],
-    );
+            {
+                score,
+                duration: elapsedGameSeconds(startTime.current),
+                hintCount: details.hintCount ?? hintCount,
+                retryCount: details.retryCount ?? retryCount,
+                shading: details.shading,
+            },
+            {
+                onNextQueuedGame: setNextGameRoute,
+                onQueueResolved: () => setQueueResolved(true),
+            },
+        );
+    };
 }

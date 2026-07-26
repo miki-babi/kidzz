@@ -1,14 +1,8 @@
-import {
-    createContext,
-    useContext,
-    useState
-    
-    
-    
-} from 'react';
-import type {Dispatch, ReactNode, SetStateAction} from 'react';
+import { createContext, useContext, useState } from 'react';
+import type { Dispatch, ReactNode, SetStateAction } from 'react';
+import type { ShadingDefinition } from '@/types/shading';
 
-export type GameEngine = 'react' | 'matching' | 'emotions';
+export type GameEngine = 'react' | 'matching' | 'emotions' | 'shading';
 
 export type LocalizedAudio = {
     en: string | null;
@@ -75,6 +69,7 @@ export interface GamePlayData {
     hint_used: boolean;
     matching?: MatchingPlayConfig | null;
     emotions?: EmotionsPlayConfig | null;
+    shading?: ShadingDefinition | null;
     voice?: GameVoicePayload | null;
 }
 

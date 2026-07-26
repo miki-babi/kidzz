@@ -4,6 +4,7 @@ import type { GamePlayData } from '@/components/game/game-play-context';
 import { CauseEffect } from '@/components/game/games/CauseEffect';
 import { DynamicEmotionsGame } from '@/components/game/games/DynamicEmotionsGame';
 import { DynamicMatchingGame } from '@/components/game/games/DynamicMatchingGame';
+import { DynamicShadingGame } from '@/components/game/games/DynamicShadingGame';
 import { TraceAmharic } from '@/components/game/games/TraceAmharic';
 import { TraceEnglish } from '@/components/game/games/TraceEnglish';
 
@@ -30,6 +31,14 @@ export default function GameShow({
         return (
             <GamePlayProvider game={game}>
                 <DynamicEmotionsGame />
+            </GamePlayProvider>
+        );
+    }
+
+    if (game.engine === 'shading') {
+        return (
+            <GamePlayProvider game={game}>
+                <DynamicShadingGame />
             </GamePlayProvider>
         );
     }

@@ -2,25 +2,24 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Games\CompleteGameSession;
 use App\Enums\GameEngine;
 use App\Models\Game;
-use App\Models\GameHistory;
 use App\Models\GameScore;
 use App\Services\ParentalControlService;
-use App\Services\SkillScoreService;
 use App\Services\UserGameQueueService;
 use App\Support\EmotionsConfigPresenter;
 use App\Support\MatchingConfigPresenter;
+use App\Support\ShadingConfigPresenter;
 use App\Support\VoiceConfigPresenter;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 
 class GameController extends Controller
 {
     public function __construct(
-        private SkillScoreService $skillScoreService,
+        private CompleteGameSession $completeGameSession,
         private UserGameQueueService $userGameQueueService,
         private ParentalControlService $parentalControlService,
     ) {}
@@ -28,6 +27,8 @@ class GameController extends Controller
     public function index()
     {
         $games = Game::query()
+            ->playable()
+            ->with('publishedVersion')
             ->orderBy('category')
             ->orderBy('name')
             ->get();
@@ -79,6 +80,11 @@ class GameController extends Controller
 
     public function show(Game $game)
     {
+        abort_unless(
+            Game::query()->whereKey($game->id)->playable()->exists(),
+            404,
+        );
+
         $user = request()->user();
 
         if ($user !== null) {
@@ -101,6 +107,16 @@ class GameController extends Controller
         }
 
         $engine = $game->engine ?? GameEngine::React;
+        $publishedShadingVersion = $engine === GameEngine::Shading
+            ? $game->publishedVersion()->first()
+            : null;
+        $shading = $engine === GameEngine::Shading
+            ? ShadingConfigPresenter::toPlayPayload($publishedShadingVersion)
+            : null;
+
+        if ($engine === GameEngine::Shading && $shading === null) {
+            abort(404);
+        }
 
         return Inertia::render('games/show', [
             'game' => [
@@ -120,6 +136,7 @@ class GameController extends Controller
                 'emotions' => $engine === GameEngine::Emotions
                     ? EmotionsConfigPresenter::toPlayPayload($game->emotions_config)
                     : null,
+                'shading' => $shading,
                 'voice' => VoiceConfigPresenter::toPlayPayload($game->voice_config),
             ],
         ]);
@@ -149,6 +166,12 @@ class GameController extends Controller
 
     public function storeResult(Request $request, Game $game)
     {
+        abort_if(
+            $game->engine === GameEngine::Shading,
+            409,
+            'Shading results must be submitted through the active attempt.',
+        );
+
         $validated = $request->validate([
             'score' => 'required|integer|min:0|max:100',
             'duration' => 'required|integer|min:0',
@@ -158,121 +181,20 @@ class GameController extends Controller
 
         $user = $request->user();
 
-        DB::transaction(function () use ($user, $game, $validated): void {
-            $hintCount = (int) ($validated['hint_count'] ?? 0);
-            $retryCount = (int) ($validated['retry_count'] ?? 0);
-            $regressionApplied = $this->calculateRegressionMultiplier(
-                $game,
-                $hintCount,
-                $retryCount,
-            );
-            $scoreRegression = max(0, (int) ($game->score_regression ?? 0));
-            $adjustedScore = max(
-                0,
-                (int) $validated['score'] - ($regressionApplied * $scoreRegression),
-            );
-
-            $gameScore = GameScore::query()
-                ->where('user_id', $user->id)
-                ->where('game_id', $game->id)
-                ->first();
-
-            if ($gameScore) {
-                $gameScore->update([
-                    'score' => max($gameScore->score, $adjustedScore),
-                    'hint_used' => $gameScore->hint_used || $hintCount > 0,
-                    'hint_count' => max((int) $gameScore->hint_count, $hintCount),
-                    'retry_count' => max((int) $gameScore->retry_count, $retryCount),
-                    'regression_applied' => max((int) $gameScore->regression_applied, $regressionApplied),
-                ]);
-            } else {
-                $gameScore = GameScore::query()->create([
-                    'user_id' => $user->id,
-                    'game_id' => $game->id,
-                    'score' => $adjustedScore,
-                    'hint_used' => $hintCount > 0,
-                    'hint_count' => $hintCount,
-                    'retry_count' => $retryCount,
-                    'regression_applied' => $regressionApplied,
-                ]);
-            }
-
-            $gameHistory = GameHistory::query()->create([
-                'user_id' => $user->id,
-                'game_id' => $game->id,
-                'game_score_id' => $gameScore->id,
-                'played_at' => now(),
-                'duration' => $validated['duration'],
-                'session_score' => $adjustedScore,
-                'hint_count' => $hintCount,
-                'retry_count' => $retryCount,
-                'regression_applied' => $regressionApplied,
-            ]);
-
-            $context = [
-                'hint_count' => $hintCount,
-                'retry_count' => $retryCount,
-                'regression_multiplier' => $regressionApplied,
-            ];
-
-            $awardChanges = $this->skillScoreService->applyGameAwards(
-                $user,
-                $game,
-                $adjustedScore,
-                $context,
-            );
-
-            $regressionChanges = $this->skillScoreService->applyGameRegressions(
-                $user,
-                $game,
-                $regressionApplied,
-                $context,
-            );
-
-            $this->skillScoreService->persistSkillScoreHistories(
-                $user,
-                $game,
-                $gameHistory,
-                array_merge($awardChanges, $regressionChanges),
-            );
-
-            $this->userGameQueueService->markCompleted($user, $game);
-
-            $games = Game::query()
-                ->orderBy('category')
-                ->orderBy('name')
-                ->get();
-
-            $this->userGameQueueService->generateQueue($user, $games);
-        });
+        $this->completeGameSession->handle(
+            $user,
+            $game,
+            (int) $validated['score'],
+            (int) $validated['duration'],
+            (int) ($validated['hint_count'] ?? 0),
+            (int) ($validated['retry_count'] ?? 0),
+        );
 
         $nextGame = $this->userGameQueueService->firstPendingGame($user);
 
         Inertia::flash('next_game_route', $nextGame?->routePath);
 
         return Inertia::back();
-    }
-
-    private function calculateRegressionMultiplier(
-        Game $game,
-        int $hintCount,
-        int $retryCount,
-    ): int {
-        $multiplier = 0;
-
-        $hintThreshold = (int) ($game->hint_penalty_threshold ?? 0);
-
-        if ($hintThreshold > 0) {
-            $multiplier += (int) floor($hintCount / $hintThreshold);
-        }
-
-        $retryThreshold = (int) ($game->retry_penalty_threshold ?? 0);
-
-        if ($retryThreshold > 0) {
-            $multiplier += (int) floor($retryCount / $retryThreshold);
-        }
-
-        return $multiplier;
     }
 
     public function results(Request $request)
