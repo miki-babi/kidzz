@@ -19,7 +19,7 @@ class GameFactory extends Factory
 
     public function definition(): array
     {
-        $name = fake()->unique()->words(3, true);
+        $name = (string) fake()->unique()->words(3, true);
 
         return [
             'name' => Str::title($name),

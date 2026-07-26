@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\GameVersionState;
 use Database\Factories\GameVersionFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -32,6 +33,10 @@ use LogicException;
  * @property int|null $difficulty_level
  * @property int|null $created_by
  * @property Carbon|null $published_at
+ * @property-read Game|null $game
+ * @property-read User|null $creator
+ * @property-read Collection<int, GameRegion> $regions
+ * @property-read Collection<int, GameAttempt> $attempts
  */
 class GameVersion extends Model
 {
@@ -99,21 +104,25 @@ class GameVersion extends Model
         ];
     }
 
+    /** @return BelongsTo<Game, $this> */
     public function game(): BelongsTo
     {
         return $this->belongsTo(Game::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    /** @return HasMany<GameRegion, $this> */
     public function regions(): HasMany
     {
         return $this->hasMany(GameRegion::class)->orderBy('sort_order');
     }
 
+    /** @return HasMany<GameAttempt, $this> */
     public function attempts(): HasMany
     {
         return $this->hasMany(GameAttempt::class);

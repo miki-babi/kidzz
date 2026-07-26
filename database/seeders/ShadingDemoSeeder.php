@@ -235,13 +235,19 @@ class ShadingDemoSeeder extends Seeder
         ]);
     }
 
+    /**
+     * @param  positive-int  $width
+     * @param  positive-int  $height
+     */
     private function createArtwork(int $width, int $height): \GdImage
     {
         $image = imagecreatetruecolor($width, $height);
+        assert($image !== false);
         $white = imagecolorallocate($image, 255, 255, 255);
         $black = imagecolorallocate($image, 24, 32, 51);
         $yellow = imagecolorallocate($image, 254, 240, 138);
         $flower = imagecolorallocate($image, 251, 207, 232);
+        assert($white !== false && $black !== false && $yellow !== false && $flower !== false);
         imagefilledrectangle($image, 0, 0, $width - 1, $height - 1, $white);
         imagesetthickness($image, 5);
         imageline($image, 0, 256, 511, 256, $black);
@@ -259,22 +265,32 @@ class ShadingDemoSeeder extends Seeder
         return $image;
     }
 
+    /**
+     * @param  positive-int  $width
+     * @param  positive-int  $height
+     */
     private function createMask(int $width, int $height): \GdImage
     {
         $mask = imagecreatetruecolor($width, $height);
+        assert($mask !== false);
         imagealphablending($mask, false);
         imagesavealpha($mask, true);
         $sky = imagecolorallocatealpha($mask, 1, 0, 0, 0);
         $garden = imagecolorallocatealpha($mask, 0, 1, 0, 0);
+        assert($sky !== false && $garden !== false);
         imagefilledrectangle($mask, 0, 0, $width - 1, 255, $sky);
         imagefilledrectangle($mask, 0, 256, $width - 1, $height - 1, $garden);
 
         return $mask;
     }
 
+    /**
+     * @param  positive-int  $size
+     */
     private function createThumbnail(\GdImage $source, int $size): \GdImage
     {
         $thumbnail = imagecreatetruecolor($size, $size);
+        assert($thumbnail !== false);
         imagecopyresampled(
             $thumbnail,
             $source,

@@ -1,4 +1,5 @@
-import { createStore, type StoreApi } from 'zustand/vanilla';
+import { createStore  } from 'zustand/vanilla';
+import type {StoreApi} from 'zustand/vanilla';
 import { allocateMaskColors } from '@/lib/shading/colors';
 import {
     defaultShadingRewards,

@@ -64,7 +64,7 @@ function idempotencyKey(): string {
 export function useShadingAttempt(gameRoutePath: string, enabled = true) {
     const [attemptId, setAttemptId] = useState<number | null>(null);
     const startPromiseRef = useRef<Promise<number> | null>(null);
-    const startedAtRef = useRef(performance.now());
+    const startedAtRef = useRef<number | null>(null);
     const startRequest = useHttp<Record<string, never>, AttemptResponse>({});
     const checkRequest = useHttp<CheckForm, CheckResponse>();
     const abandonRequest = useHttp<Record<string, never>, AttemptResponse>({});
@@ -116,7 +116,9 @@ export function useShadingAttempt(gameRoutePath: string, enabled = true) {
                 idempotency_key: idempotencyKey(),
                 duration_ms: Math.max(
                     0,
-                    Math.round(performance.now() - startedAtRef.current),
+                    Math.round(
+                        performance.now() - (startedAtRef.current ?? performance.now()),
+                    ),
                 ),
                 hint_count: event.hintCount,
                 undo_count: event.undoCount,

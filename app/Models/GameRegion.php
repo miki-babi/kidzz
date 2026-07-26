@@ -3,12 +3,34 @@
 namespace App\Models;
 
 use Database\Factories\GameRegionFactory;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use LogicException;
 
+/**
+ * @property int $id
+ * @property int $game_version_id
+ * @property string $key
+ * @property string $name
+ * @property string $mask_color
+ * @property string $target_color
+ * @property bool $required
+ * @property float $required_coverage
+ * @property int $color_tolerance
+ * @property string|null $hint
+ * @property int $points
+ * @property int $sort_order
+ * @property int|null $pixel_count
+ * @property array<string, mixed>|null $bounds_json
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read GameVersion|null $gameVersion
+ * @property-read Collection<int, RegionResult> $regionResults
+ */
 class GameRegion extends Model
 {
     /** @use HasFactory<GameRegionFactory> */
@@ -46,6 +68,9 @@ class GameRegion extends Model
         static::deleting($assertDraft);
     }
 
+    /**
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [
@@ -59,11 +84,13 @@ class GameRegion extends Model
         ];
     }
 
+    /** @return BelongsTo<GameVersion, $this> */
     public function gameVersion(): BelongsTo
     {
         return $this->belongsTo(GameVersion::class, 'game_version_id');
     }
 
+    /** @return HasMany<RegionResult, $this> */
     public function regionResults(): HasMany
     {
         return $this->hasMany(RegionResult::class);

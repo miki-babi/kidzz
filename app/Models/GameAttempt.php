@@ -4,11 +4,40 @@ namespace App\Models;
 
 use App\Enums\GameAttemptStatus;
 use Database\Factories\GameAttemptFactory;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property int $user_id
+ * @property int $game_id
+ * @property int $game_version_id
+ * @property int|null $game_history_id
+ * @property GameAttemptStatus $status
+ * @property Carbon|null $started_at
+ * @property Carbon|null $ended_at
+ * @property int|null $score
+ * @property int|null $stars
+ * @property int $check_count
+ * @property int $hint_count
+ * @property int $undo_count
+ * @property int $redo_count
+ * @property float|null $overall_coverage
+ * @property float|null $overall_color_accuracy
+ * @property float|null $out_of_bounds_percentage
+ * @property array<string, mixed>|null $summary_json
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read User|null $user
+ * @property-read Game|null $game
+ * @property-read GameVersion|null $version
+ * @property-read GameHistory|null $history
+ * @property-read Collection<int, GameAttemptCheck> $checks
+ */
 class GameAttempt extends Model
 {
     /** @use HasFactory<GameAttemptFactory> */
@@ -34,6 +63,9 @@ class GameAttempt extends Model
         'summary_json',
     ];
 
+    /**
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [
@@ -53,26 +85,31 @@ class GameAttempt extends Model
         ];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return BelongsTo<Game, $this> */
     public function game(): BelongsTo
     {
         return $this->belongsTo(Game::class);
     }
 
+    /** @return BelongsTo<GameVersion, $this> */
     public function version(): BelongsTo
     {
         return $this->belongsTo(GameVersion::class, 'game_version_id');
     }
 
+    /** @return BelongsTo<GameHistory, $this> */
     public function history(): BelongsTo
     {
         return $this->belongsTo(GameHistory::class, 'game_history_id');
     }
 
+    /** @return HasMany<GameAttemptCheck, $this> */
     public function checks(): HasMany
     {
         return $this->hasMany(GameAttemptCheck::class);

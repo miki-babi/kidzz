@@ -27,8 +27,8 @@ import { useStore } from 'zustand';
 import { store as uploadArtwork } from '@/actions/App/Http/Controllers/Shading/ShadingArtworkController';
 import { update as saveDraft } from '@/actions/App/Http/Controllers/Shading/ShadingDraftController';
 import { store as publishVersion } from '@/actions/App/Http/Controllers/Shading/ShadingPublishController';
-import { ClientBuilderCanvas } from '@/components/game-builder/shading/client-builder-canvas';
 import { ShadingGameLazy } from '@/components/game/shading/ShadingGameLazy';
+import { ClientBuilderCanvas } from '@/components/game-builder/shading/client-builder-canvas';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -43,20 +43,18 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
-import { createShadingBuilderStore } from '@/lib/shading/builder-store';
 import {
     generateMaskWithFallback,
     inspectExactMask,
     rgbaToPngBlob,
 } from '@/lib/shading';
+import { createShadingBuilderStore } from '@/lib/shading/builder-store';
 import type {
     BuilderMode,
     BuilderTool,
     EditorRegion,
     ShadingBuilderPayload,
     ShadingDefinition,
-    ShadingRewards,
-    ShadingSettings,
 } from '@/types/shading';
 
 type BuilderDraftResponse = {
@@ -390,6 +388,7 @@ export default function ShadingBuilderEdit({
                     }
 
                     const body = httpResponse.data;
+
                     if (
                         typeof body === 'string' &&
                         body.trimStart().startsWith('<')
@@ -408,6 +407,7 @@ export default function ShadingBuilderEdit({
                                       message?: string;
                                   })
                                 : (body as { message?: string } | null);
+
                         if (parsed?.message) {
                             setError(parsed.message);
                         }

@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import type Konva from 'konva';
+import type { KonvaEventObject } from 'konva/lib/Node';
 import { Maximize2, Minus, Plus } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
     Circle,
     Image as KonvaImage,
@@ -8,9 +10,8 @@ import {
     Rect,
     Stage,
 } from 'react-konva';
-import type Konva from 'konva';
-import type { KonvaEventObject } from 'konva/lib/Node';
 import { useStore } from 'zustand';
+import type { StoreApi } from 'zustand/vanilla';
 import {
     clampPointToCanvas,
     generateMaskWithFallback,
@@ -18,7 +19,6 @@ import {
 } from '@/lib/shading';
 import type { ShadingBuilderState } from '@/lib/shading/builder-store';
 import type { Point, StrokeCommand } from '@/types/shading';
-import type { StoreApi } from 'zustand/vanilla';
 
 type BuilderCanvasProps = {
     store: StoreApi<ShadingBuilderState>;
@@ -74,7 +74,12 @@ export default function BuilderCanvas({
     const [draftPolygon, setDraftPolygon] = useState<Point[]>([]);
     const [isPanning, setIsPanning] = useState(false);
     const [spacePressed, setSpacePressed] = useState(false);
-    const [brushSize, setBrushSize] = useState(16);
+    const [brushSize, setBrushSize] = useState(
+        () => store.getState().settings.defaultBrushSize,
+    );
+    const [prevDefaultBrushSize, setPrevDefaultBrushSize] = useState(
+        () => store.getState().settings.defaultBrushSize,
+    );
     const [view, setView] = useState({ x: 0, y: 0, scale: 1 });
 
     const regions = useStore(store, (state) => state.regions);
@@ -100,9 +105,10 @@ export default function BuilderCanvas({
         [regions, selectedRegionKey],
     );
 
-    useEffect(() => {
+    if (settings.defaultBrushSize !== prevDefaultBrushSize) {
+        setPrevDefaultBrushSize(settings.defaultBrushSize);
         setBrushSize(settings.defaultBrushSize);
-    }, [settings.defaultBrushSize]);
+    }
 
     useEffect(() => {
         const image = new Image();

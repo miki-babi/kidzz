@@ -12,9 +12,12 @@ use App\Support\EmotionsConfigPresenter;
 use App\Support\MatchingConfigPresenter;
 use App\Support\ShadingConfigPresenter;
 use App\Support\VoiceConfigPresenter;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 class GameController extends Controller
 {
@@ -24,7 +27,7 @@ class GameController extends Controller
         private ParentalControlService $parentalControlService,
     ) {}
 
-    public function index()
+    public function index(): InertiaResponse
     {
         $games = Game::query()
             ->playable()
@@ -78,7 +81,7 @@ class GameController extends Controller
         ]);
     }
 
-    public function show(Game $game)
+    public function show(Game $game): InertiaResponse|RedirectResponse
     {
         abort_unless(
             Game::query()->whereKey($game->id)->playable()->exists(),
@@ -142,7 +145,7 @@ class GameController extends Controller
         ]);
     }
 
-    public function markHintUsed(Request $request, Game $game)
+    public function markHintUsed(Request $request, Game $game): Response
     {
         $user = $request->user();
 
@@ -164,7 +167,7 @@ class GameController extends Controller
         return response()->noContent();
     }
 
-    public function storeResult(Request $request, Game $game)
+    public function storeResult(Request $request, Game $game): RedirectResponse
     {
         abort_if(
             $game->engine === GameEngine::Shading,
@@ -197,7 +200,7 @@ class GameController extends Controller
         return Inertia::back();
     }
 
-    public function results(Request $request)
+    public function results(Request $request): InertiaResponse
     {
         $user = $request->user();
 

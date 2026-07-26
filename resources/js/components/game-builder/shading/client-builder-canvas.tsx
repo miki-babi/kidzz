@@ -1,7 +1,7 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useSyncExternalStore } from 'react';
+import type { StoreApi } from 'zustand/vanilla';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { ShadingBuilderState } from '@/lib/shading/builder-store';
-import type { StoreApi } from 'zustand/vanilla';
 
 const BuilderCanvas = lazy(() => import('./builder-canvas'));
 
@@ -12,10 +12,16 @@ type ClientBuilderCanvasProps = {
     height: number;
 };
 
-export function ClientBuilderCanvas(props: ClientBuilderCanvasProps) {
-    const [mounted, setMounted] = useState(false);
+function subscribeToClientState(): () => void {
+    return () => undefined;
+}
 
-    useEffect(() => setMounted(true), []);
+export function ClientBuilderCanvas(props: ClientBuilderCanvasProps) {
+    const mounted = useSyncExternalStore(
+        subscribeToClientState,
+        () => true,
+        () => false,
+    );
 
     if (!mounted) {
         return <CanvasSkeleton />;

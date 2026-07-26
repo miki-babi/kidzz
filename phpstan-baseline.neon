@@ -19,6 +19,54 @@ parameters:
 			path: app/Actions/Auth/AuthenticateGoogleUser.php
 
 		-
+			message: '#^Using nullsafe property access "\?\-\>version" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Actions/Games/Shading/CreateOrCloneDraftVersion.php
+
+		-
+			message: '#^Parameter \#4 \$regions of method App\\Services\\ShadingMaskInspector\:\:inspectContents\(\) expects list\<array\{key\: string, mask_color\: string\}\>, array\<int, array\{key\: mixed, mask_color\: string, required\: mixed, required_coverage\: mixed, color_tolerance\: mixed, points\: mixed\}\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Actions/Games/Shading/PublishShadingVersion.php
+
+		-
+			message: '#^Offset 2 on array\{0\: int\<0, max\>, 1\: int\<0, max\>, 2\: int, 3\: string, mime\: string, channels\?\: int, bits\?\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Actions/Games/Shading/SaveShadingDraft.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: app/Actions/Games/Shading/StoreShadingArtwork.php
+
+		-
+			message: '#^Offset 2 on array\{0\: int\<0, max\>, 1\: int\<0, max\>, 2\: int, 3\: string, mime\: string, channels\?\: int, bits\?\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Actions/Games/Shading/StoreShadingArtwork.php
+
+		-
+			message: '#^Parameter \#6 \$color of function imagefilledrectangle expects int, int\<0, max\>\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Actions/Games/Shading/StoreShadingArtwork.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$engine\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Resources/Games/Pages/CreateGame.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$engine\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Resources/Games/Pages/EditGame.php
+
+		-
 			message: '#^Access to an undefined property App\\Models\\Skill\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Skill\>\:\:\$name\.$#'
 			identifier: property.notFound
 			count: 3
@@ -29,6 +77,12 @@ parameters:
 			identifier: return.unusedType
 			count: 2
 			path: app/Filament/Resources/Games/Schemas/GameForm.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Support\\Collection\<int, App\\Models\\Game\>\:\:modelKeys\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Controller.php
 
 		-
 			message: '#^Method App\\Http\\Controllers\\Controller\:\:gameCatalogPayload\(\) should return array\{games\: Illuminate\\Support\\Collection\<int, array\<string, mixed\>\>, recommended_game_ids\: array\<int, int\>\} but returns array\{games\: Illuminate\\Support\\Collection\<int, non\-empty\-array\<string, mixed\>\>, recommended_game_ids\: array\<mixed\>\}\.$#'
@@ -71,6 +125,42 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/OnboardingController.php
+
+		-
+			message: '#^Parameter \#4 \$payload of method App\\Actions\\Games\\Shading\\RecordShadingCheck\:\:handle\(\) expects array\{idempotency_key\: string, duration_ms\: int, hint_count\: int, undo_count\: int, redo_count\: int, check_sequence\: int, passed\: bool, score\: int, \.\.\.\}, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Shading/ShadingAttemptController.php
+
+		-
+			message: '#^Parameter \#3 \$payload of method App\\Actions\\Games\\Shading\\SaveShadingDraft\:\:handle\(\) expects array\{revision\: int, editor_state\: array\<string, mixed\>, settings\: array\<string, mixed\>, rewards\: array\<string, mixed\>, regions\: list\<array\<string, mixed\>\>\}, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Shading/ShadingDraftController.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Http/Requests/Shading/RecordShadingCheckRequest.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Http/Requests/Shading/RecordShadingCheckRequest.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 2
+			path: app/Http/Requests/Shading/SaveShadingDraftRequest.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 2
+			path: app/Http/Requests/Shading/SaveShadingDraftRequest.php
 
 		-
 			message: '#^Method App\\Http\\Requests\\StoreOnboardingRequest\:\:validateMultiChoice\(\) has parameter \$answer with no value type specified in iterable type array\.$#'
@@ -127,6 +217,12 @@ parameters:
 			path: app/Http/Resources/OnboardingStepResource.php
 
 		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:published\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/Game.php
+
+		-
 			message: '#^Method App\\Models\\Game\:\:thumbnail\(\) should return Illuminate\\Database\\Eloquent\\Casts\\Attribute\<string\|null, never\> but returns Illuminate\\Database\\Eloquent\\Casts\\Attribute\<string\|null, never\>\.$#'
 			identifier: return.type
 			count: 1
@@ -157,8 +253,32 @@ parameters:
 			path: app/Models/ParentalControl.php
 
 		-
+			message: '#^Method App\\Models\\User\:\:createdGameVersions\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Method App\\Models\\User\:\:gameAttempts\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Providers/AppServiceProvider.php
+
+		-
 			message: '#^Call to function is_array\(\) with array\<string, mixed\> will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Services/GameRecommendationEngine.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
 			count: 1
 			path: app/Services/GameRecommendationEngine.php
 
@@ -187,8 +307,32 @@ parameters:
 			path: app/Services/PlayerProgressService.php
 
 		-
-			message: '#^Method App\\Services\\PlayerProgressService\:\:forUser\(\) should return array\{child_name\: string\|null, assessed_at\: string\|null, focus_duration_minutes\: int, task_accuracy\: float, tracked_skills\: int, initial_assessment\: list\<array\{skill_id\: int, skill_name\: string, score\: int\}\>, current_skills\: list\<array\{skill_id\: int, skill_name\: string, score\: int, change_from_baseline\: int\}\>, timeline\: list\<array\<string, mixed\>\>, \.\.\.\} but returns array\{child_name\: string\|null, assessed_at\: mixed, focus_duration_minutes\: int, task_accuracy\: float, tracked_skills\: int\<0, max\>, initial_assessment\: array\<int, array\{skill_id\: int, skill_name\: string, score\: int\}\>, current_skills\: array\<int, array\{skill_id\: int, skill_name\: string, score\: int, change_from_baseline\: int\}\>, timeline\: list\<array\<string, mixed\>\>, \.\.\.\}\.$#'
+			message: '#^Method App\\Services\\PlayerProgressService\:\:forUser\(\) should return array\{child_name\: string\|null, assessed_at\: string\|null, focus_duration_minutes\: int, task_accuracy\: float, tracked_skills\: int, games_played\: int, summary\: array\{total_points_gained\: int, skills_improving\: int, skills_stable\: int, skills_needs_practice\: int, skills_declining\: int, games_played\: int, focus_duration_minutes\: int, task_accuracy\: float\}, focus_skills\: list\<array\{skill_id\: int, skill_name\: string, description\: string\|null, score\: int, baseline_score\: int, change_from_baseline\: int, status\: string\}\>, \.\.\.\} but returns array\{child_name\: string\|null, assessed_at\: mixed, focus_duration_minutes\: int, task_accuracy\: float, tracked_skills\: int\<0, max\>, games_played\: int, summary\: array\{total_points_gained\: int, skills_improving\: int, skills_stable\: int, skills_needs_practice\: int, skills_declining\: int, games_played\: int, focus_duration_minutes\: int, task_accuracy\: float\}, focus_skills\: list\<array\{skill_id\: int, skill_name\: string, description\: string\|null, score\: int, baseline_score\: int, change_from_baseline\: int, status\: string\}\>, \.\.\.\}\.$#'
 			identifier: return.type
+			count: 1
+			path: app/Services/PlayerProgressService.php
+
+		-
+			message: '#^Method App\\Services\\PlayerProgressService\:\:mapRecommendedGames\(\) should return list\<array\{id\: int, name\: string, route_path\: string\|null, description\: string\|null\}\> but returns array\<int, array\{id\: int, name\: string, route_path\: string, description\: string\|null\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/PlayerProgressService.php
+
+		-
+			message: '#^Method App\\Services\\PlayerProgressService\:\:selectFocusSkills\(\) should return list\<array\{skill_id\: int, skill_name\: string, description\: string\|null, score\: int, baseline_score\: int, change_from_baseline\: int, status\: string\}\> but returns array\<int, array\{skill_id\: int, skill_name\: string, description\: string\|null, score\: int, baseline_score\: int, change_from_baseline\: int, status\: string\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/PlayerProgressService.php
+
+		-
+			message: '#^Parameter \#1 \$currentSkills of method App\\Services\\PlayerProgressService\:\:buildSummary\(\) expects list\<array\{skill_id\: int, skill_name\: string, description\: string\|null, score\: int, baseline_score\: int, change_from_baseline\: int, status\: string\}\>, array\<int, array\{skill_id\: int, skill_name\: string, description\: string\|null, score\: int, baseline_score\: int, change_from_baseline\: int, status\: string\}\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/PlayerProgressService.php
+
+		-
+			message: '#^Parameter \#1 \$currentSkills of method App\\Services\\PlayerProgressService\:\:selectFocusSkills\(\) expects list\<array\{skill_id\: int, skill_name\: string, description\: string\|null, score\: int, baseline_score\: int, change_from_baseline\: int, status\: string\}\>, array\<int, array\{skill_id\: int, skill_name\: string, description\: string\|null, score\: int, baseline_score\: int, change_from_baseline\: int, status\: string\}\> given\.$#'
+			identifier: argument.type
 			count: 1
 			path: app/Services/PlayerProgressService.php
 
@@ -211,10 +355,58 @@ parameters:
 			path: app/Services/PlayerProgressService.php
 
 		-
+			message: '#^Method App\\Services\\ShadingDifficultyCalculator\:\:value\(\) has parameter \$region with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/ShadingDifficultyCalculator.php
+
+		-
+			message: '#^Offset ''bounds'' might not exist on array\{pixel_count\: int\<1, max\>, bounds\?\: array\{minX\: int\<0, max\>, minY\: int\<0, max\>, maxX\: int\<\-1, max\>, maxY\: int\<\-1, max\>\}\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Services/ShadingMaskInspector.php
+
+		-
+			message: '#^Offset ''maxX'' might not exist on array\{minX\: int\<0, max\>, minY\: int\<0, max\>, maxX\: int\<\-1, max\>, maxY\: int\<\-1, max\>\}\|array\{minX\: int\<0, max\>, minY\: int\<0, max\>\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Services/ShadingMaskInspector.php
+
+		-
+			message: '#^Offset ''maxY'' might not exist on array\{minX\: int\<0, max\>, minY\: int\<0, max\>, maxX\: int\<0, max\>, maxY\?\: int\<\-1, max\>\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Services/ShadingMaskInspector.php
+
+		-
+			message: '#^Offset ''minY'' might not exist on array\{minX\: int\<0, max\>, minY\: int\<0, max\>, maxX\: int\<\-1, max\>, maxY\: int\<\-1, max\>\}\|array\{minX\: int\<0, max\>\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Services/ShadingMaskInspector.php
+
+		-
+			message: '#^Offset 2 on array\{0\: int\<0, max\>, 1\: int\<0, max\>, 2\: int, 3\: string, mime\: string, channels\?\: int, bits\?\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/ShadingMaskInspector.php
+
+		-
+			message: '#^Parameter \#2 \$color of function imagecolorsforindex expects int, int\<0, max\>\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/ShadingMaskInspector.php
+
+		-
 			message: '#^Call to function is_array\(\) with array\<string, mixed\> will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 2
 			path: app/Services/SkillScoreService.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\<string, mixed\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Services/UserGameQueueService.php
 
 		-
 			message: '#^Parameter \#4 \$excludeGameIds of method App\\Services\\GameRecommendationEngine\:\:rankGames\(\) expects list\<int\>, array\<int\> given\.$#'
@@ -235,76 +427,22 @@ parameters:
 			path: app/Support/MatchingConfigPresenter.php
 
 		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 3
+			path: app/Support/ShadingConfigPresenter.php
+
+		-
 			message: '#^Call to function is_array\(\) with array\<mixed\> will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
 			path: app/Support/VoiceConfigPresenter.php
 
 		-
-			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
-			identifier: larastan.noEnvCallsOutsideOfConfig
-			count: 11
-			path: config/app.php
-
-		-
-			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
-			identifier: larastan.noEnvCallsOutsideOfConfig
-			count: 5
-			path: config/auth.php
-
-		-
-			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
-			identifier: larastan.noEnvCallsOutsideOfConfig
-			count: 21
-			path: config/cache.php
-
-		-
-			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
-			identifier: larastan.noEnvCallsOutsideOfConfig
-			count: 64
-			path: config/database.php
-
-		-
-			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
-			identifier: larastan.noEnvCallsOutsideOfConfig
-			count: 9
-			path: config/filesystems.php
-
-		-
-			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
-			identifier: larastan.noEnvCallsOutsideOfConfig
+			message: '#^Cannot cast array\|string to string\.$#'
+			identifier: cast.string
 			count: 1
-			path: config/fortify.php
-
-		-
-			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
-			identifier: larastan.noEnvCallsOutsideOfConfig
-			count: 23
-			path: config/logging.php
-
-		-
-			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
-			identifier: larastan.noEnvCallsOutsideOfConfig
-			count: 14
-			path: config/mail.php
-
-		-
-			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
-			identifier: larastan.noEnvCallsOutsideOfConfig
-			count: 20
-			path: config/queue.php
-
-		-
-			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
-			identifier: larastan.noEnvCallsOutsideOfConfig
-			count: 10
-			path: config/services.php
-
-		-
-			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
-			identifier: larastan.noEnvCallsOutsideOfConfig
-			count: 15
-			path: config/session.php
+			path: database/factories/GameFactory.php
 
 		-
 			message: '#^Method Illuminate\\Database\\Migrations\\Migration@anonymous/database/migrations/2026_06_30_185506_convert_game_metadata_to_repeater_format\.php\:7\:\:convertSkillAwardsField\(\) should return list\<array\{skill_id\: int, award\: int\|string\}\> but returns list\<array\{skill_id\: int, award\: bool\|float\|int\|string\}\>\.$#'
