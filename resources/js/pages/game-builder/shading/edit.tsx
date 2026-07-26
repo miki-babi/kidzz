@@ -264,11 +264,40 @@ export default function ShadingBuilderEdit({
 
         setError(null);
         setMessage(null);
+        uploadRequest.setData('artwork', file);
         uploadRequest.transform(() => ({ artwork: file }));
 
         try {
             const response = await uploadRequest.post(
                 uploadArtwork.url({ game: game.routePath }),
+                {
+                    onError: (errors) => {
+                        const first = Object.values(errors)[0];
+                        const message = Array.isArray(first) ? first[0] : first;
+
+                        if (typeof message === 'string' && message.length > 0) {
+                            setError(message);
+                        }
+                    },
+                    onHttpException: (httpResponse) => {
+                        const body = httpResponse.data;
+
+                        if (
+                            typeof body === 'string' &&
+                            body.trimStart().startsWith('<')
+                        ) {
+                            setError(
+                                `Artwork upload failed (HTTP ${httpResponse.status}). The server returned a page instead of JSON.`,
+                            );
+
+                            return;
+                        }
+
+                        setError(
+                            `Artwork upload failed (HTTP ${httpResponse.status}).`,
+                        );
+                    },
+                },
             );
             applyDraftResponse(response.draft);
             setMessage(
@@ -277,7 +306,9 @@ export default function ShadingBuilderEdit({
                     : 'Artwork uploaded. Add your first region.',
             );
         } catch {
-            setError('Artwork upload failed. Check the file and try again.');
+            if (!uploadRequest.hasErrors) {
+                setError('Artwork upload failed. Check the file and try again.');
+            }
         } finally {
             if (fileInputRef.current) {
                 fileInputRef.current.value = '';
