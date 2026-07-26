@@ -1,76 +1,71 @@
 import { Head } from '@inertiajs/react';
-import { BookOpen, ClipboardCheck, Target } from 'lucide-react';
-import { InitialAssessmentCard } from '@/components/parents/initial-assessment-card';
-import { MetricBadge } from '@/components/parents/metric-badge';
 import { ParentsPageHeader } from '@/components/parents/parents-page-header';
 import { ParentsPageShell } from '@/components/parents/parents-page-shell';
-import { ProgressTimeline } from '@/components/parents/progress-timeline';
-import { SkillTrendSummaryCard } from '@/components/parents/skill-trend-summary-card';
+import { ProgressJourney } from '@/components/parents/progress-journey';
+import { ProgressSummaryHero } from '@/components/parents/progress-summary-hero';
+import { RecentActivityCard } from '@/components/parents/recent-activity-card';
+import { RecommendedNextStepCard } from '@/components/parents/recommended-next-step-card';
+import { ShadingProgressCard } from '@/components/parents/shading-progress-card';
+import { SkillsAtAGlance } from '@/components/parents/skills-at-a-glance';
 import type { ParentsIndexProps } from '@/types/parents';
 
 export default function ParentsIndex({
     child_name,
     assessed_at,
-    focus_duration_minutes,
-    task_accuracy,
-    tracked_skills,
-    initial_assessment,
+    summary,
+    focus_skills,
+    recommended_games,
     current_skills,
     timeline,
+    shading_summary,
 }: ParentsIndexProps) {
     return (
         <>
-            <Head title="Progress Report" />
+            <Head title="Parent Overview" />
 
             <ParentsPageShell>
                 <ParentsPageHeader
                     title={
                         child_name
-                            ? `${child_name}'s Progress`
-                            : 'Child Progress'
+                            ? `Hi — here's how ${child_name} is doing`
+                            : "Hi — here's how your child is doing"
                     }
-                    subtitle="Skill journey from initial assessment through game play"
-                    active="progress"
+                    subtitle="Encouraging progress, clear focus areas, and the next best games to try"
+                    active="overview"
                 />
 
                 <div className="flex-1 space-y-6 lg:space-y-8">
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:gap-5">
-                        <MetricBadge
-                            icon={Target}
-                            value={focus_duration_minutes}
-                            suffix=" min"
-                            label="Focus Duration"
-                            bgClassName="bg-duo-yellowlight"
-                            iconClassName="text-duo-orange"
-                        />
-                        <MetricBadge
-                            icon={ClipboardCheck}
-                            value={task_accuracy}
-                            suffix="%"
-                            label="Task Accuracy"
-                            bgClassName="bg-[#E8F4FD]"
-                            iconClassName="text-duo-blue"
-                        />
-                        <MetricBadge
-                            icon={BookOpen}
-                            value={tracked_skills}
-                            label="Tracked Skills"
-                            bgClassName="bg-[#F3E8FF]"
-                            iconClassName="text-duo-purple"
-                        />
-                    </div>
+                    <ProgressSummaryHero
+                        childName={child_name}
+                        summary={summary}
+                    />
+
+                    <RecommendedNextStepCard
+                        childName={child_name}
+                        focusSkills={focus_skills}
+                        recommendedGames={recommended_games}
+                    />
 
                     <div className="grid grid-cols-1 gap-6 xl:grid-cols-2 xl:items-start xl:gap-8">
-                        <InitialAssessmentCard
+                        <SkillsAtAGlance
+                            childName={child_name}
+                            skills={current_skills}
+                        />
+                        <ProgressJourney
                             childName={child_name}
                             assessedAt={assessed_at}
-                            skills={initial_assessment}
+                            summary={summary}
+                            timeline={timeline}
+                            focusSkills={focus_skills}
                         />
-
-                        <SkillTrendSummaryCard skills={current_skills} />
                     </div>
 
-                    <ProgressTimeline timeline={timeline} />
+                    <RecentActivityCard
+                        childName={child_name}
+                        timeline={timeline}
+                    />
+
+                    <ShadingProgressCard summary={shading_summary} />
                 </div>
             </ParentsPageShell>
         </>

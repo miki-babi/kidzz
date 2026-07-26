@@ -366,6 +366,14 @@ class GameForm
                                     ->columnSpanFull(),
                             ])
                             ->columns(2),
+                        Tab::make('Shading')
+                            ->visible(fn (Get $get): bool => $get('engine') === GameEngine::Shading->value)
+                            ->schema([
+                                Placeholder::make('shading_builder_handoff')
+                                    ->label('No-code shading builder')
+                                    ->content('Save this game to open the dedicated artwork, region, rules, preview, and publishing workspace.')
+                                    ->columnSpanFull(),
+                            ]),
                         Tab::make('Voice')
                             ->schema([
                                 self::voiceFileUpload('voice_config.instruction.en')

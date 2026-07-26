@@ -1,14 +1,52 @@
+export type SkillProgressStatus =
+    | 'improving'
+    | 'needs_practice'
+    | 'declining'
+    | 'stable';
+
 export interface AssessmentSkill {
     skill_id: number;
     skill_name: string;
+    description: string | null;
     score: number;
 }
 
 export interface CurrentSkill {
     skill_id: number;
     skill_name: string;
+    description: string | null;
     score: number;
+    baseline_score: number;
     change_from_baseline: number;
+    status: SkillProgressStatus;
+}
+
+export interface FocusSkill {
+    skill_id: number;
+    skill_name: string;
+    description: string | null;
+    score: number;
+    baseline_score: number;
+    change_from_baseline: number;
+    status: SkillProgressStatus;
+}
+
+export interface RecommendedGame {
+    id: number;
+    name: string;
+    route_path: string | null;
+    description: string | null;
+}
+
+export interface ProgressSummary {
+    total_points_gained: number;
+    skills_improving: number;
+    skills_stable: number;
+    skills_needs_practice: number;
+    skills_declining: number;
+    games_played: number;
+    focus_duration_minutes: number;
+    task_accuracy: number;
 }
 
 export interface TimelineSkillChange {
@@ -43,9 +81,7 @@ export interface GameSessionTimelineEntry {
     skill_changes: TimelineSkillChange[];
 }
 
-export type TimelineEntry =
-    | OnboardingTimelineEntry
-    | GameSessionTimelineEntry;
+export type TimelineEntry = OnboardingTimelineEntry | GameSessionTimelineEntry;
 
 export interface SkillGraphPoint {
     occurred_at: string;
@@ -63,14 +99,32 @@ export interface SkillGraph {
     points: SkillGraphPoint[];
 }
 
+export interface ShadingSummary {
+    attempts: number;
+    completed_attempts: number;
+    completion_rate: number;
+    average_coverage: number;
+    average_color_accuracy: number;
+    boundary_control: number;
+    average_checks: number;
+    trend: 'improving' | 'steady' | 'declining' | 'not_enough_data';
+    target_level: 1 | 2 | 3 | null;
+    profile_score: number | null;
+}
+
 export interface ParentsIndexProps {
     child_name: string | null;
     assessed_at: string | null;
     focus_duration_minutes: number;
     task_accuracy: number;
     tracked_skills: number;
+    games_played: number;
+    summary: ProgressSummary;
+    focus_skills: FocusSkill[];
+    recommended_games: RecommendedGame[];
     initial_assessment: AssessmentSkill[];
     current_skills: CurrentSkill[];
     timeline: TimelineEntry[];
     skill_graphs: SkillGraph[];
+    shading_summary: ShadingSummary;
 }

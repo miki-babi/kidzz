@@ -32,6 +32,7 @@ class FullAppSeeder extends Seeder
             GameSeeder::class,
             OnboardingQuestionSeeder::class,
             AdminUserSeeder::class,
+            ShadingDemoSeeder::class,
         ]);
 
         $this->seedOnboardingChoiceScores();

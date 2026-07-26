@@ -8,6 +8,11 @@ use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\ParentalControlsController;
 use App\Http\Controllers\ParentsController;
 use App\Http\Controllers\PaymentTrackingController;
+use App\Http\Controllers\Shading\ShadingArtworkController;
+use App\Http\Controllers\Shading\ShadingAttemptController;
+use App\Http\Controllers\Shading\ShadingBuilderController;
+use App\Http\Controllers\Shading\ShadingDraftController;
+use App\Http\Controllers\Shading\ShadingPublishController;
 use App\Http\Middleware\EnsureOnboarded;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
@@ -54,6 +59,22 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::post('/onboarding', [OnboardingController::class, 'store'])->name('onboarding.store');
 
+    Route::middleware('can:manage,game')
+        ->prefix('game-builder/shading/{game}')
+        ->group(function (): void {
+            Route::get('/', [ShadingBuilderController::class, 'edit'])
+                ->name('shading.builder.edit');
+            Route::post('/artwork', [ShadingArtworkController::class, 'store'])
+                ->middleware('throttle:shading-uploads')
+                ->name('shading.builder.artwork');
+            Route::post('/draft', [ShadingDraftController::class, 'update'])
+                ->middleware('throttle:shading-uploads')
+                ->name('shading.builder.draft');
+            Route::post('/publish', [ShadingPublishController::class, 'store'])
+                ->middleware('throttle:shading-uploads')
+                ->name('shading.builder.publish');
+        });
+
     Route::middleware([EnsureOnboarded::class])->group(function () {
         Route::get('/parents', [ParentsController::class, 'index'])->name('parents.index');
         Route::get('/parents/controls', [ParentalControlsController::class, 'edit'])->name('parents.controls.edit');
@@ -66,6 +87,22 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/games/{game}', [GameController::class, 'show'])->name('games.show');
         Route::post('/games/{game}/result', [GameController::class, 'storeResult'])->name('games.result.store');
         Route::post('/games/{game}/hint-used', [GameController::class, 'markHintUsed'])->name('games.hint-used');
+
+        Route::scopeBindings()
+            ->middleware('throttle:shading-gameplay')
+            ->group(function (): void {
+                Route::post('/games/{game}/shading-attempts', [ShadingAttemptController::class, 'store'])
+                    ->name('shading.attempts.store');
+                Route::post(
+                    '/games/{game}/shading-attempts/{attempt}/checks',
+                    [ShadingAttemptController::class, 'storeCheck'],
+                )->name('shading.attempts.checks.store');
+                Route::patch(
+                    '/games/{game}/shading-attempts/{attempt}/abandon',
+                    [ShadingAttemptController::class, 'abandon'],
+                )->name('shading.attempts.abandon');
+            });
+
         Route::get('/pay', [DemoPaymentController::class, 'create'])->name('pay.create');
         Route::post('/pay', [DemoPaymentController::class, 'store'])->name('pay.store');
 

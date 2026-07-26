@@ -58,11 +58,20 @@ abstract class Controller
         }
 
         $queueService = app(UserGameQueueService::class);
-        $pendingGames = $queueService->pendingGames($user);
+        $availableGameIds = $games->modelKeys();
+        $pendingGames = $queueService->pendingGames($user)
+            ->filter(
+                fn (Game $game): bool => in_array($game->id, $availableGameIds, true),
+            )
+            ->values();
 
         if ($pendingGames->isEmpty()) {
             $queueService->generateQueue($user, $games);
-            $pendingGames = $queueService->pendingGames($user);
+            $pendingGames = $queueService->pendingGames($user)
+                ->filter(
+                    fn (Game $game): bool => in_array($game->id, $availableGameIds, true),
+                )
+                ->values();
         }
 
         if ($pendingGames->isNotEmpty()) {

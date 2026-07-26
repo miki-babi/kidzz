@@ -145,4 +145,69 @@ class UserGameQueueService
     {
         return $this->pendingGames($user)->first();
     }
+
+    /**
+     * Return up to $limit pending queue games, preferring those that target the given focus skills.
+     * Does not regenerate or re-rank the queue.
+     *
+     * @param  list<int>  $focusSkillIds
+     * @return Collection<int, Game>
+     */
+    public function recommendedGamesForFocus(User $user, array $focusSkillIds = [], int $limit = 3): Collection
+    {
+        $pendingGames = $this->pendingGames($user);
+
+        if ($pendingGames->isEmpty() || $limit < 1) {
+            return collect();
+        }
+
+        if ($focusSkillIds === []) {
+            return $pendingGames->take($limit)->values();
+        }
+
+        $focusSkillIdSet = array_fill_keys($focusSkillIds, true);
+
+        $matching = $pendingGames
+            ->filter(fn (Game $game): bool => $this->gameTargetsAnySkill($game, $focusSkillIdSet))
+            ->values();
+
+        if ($matching->count() >= $limit) {
+            return $matching->take($limit)->values();
+        }
+
+        $matchingIds = $matching->pluck('id')->all();
+
+        $fallback = $pendingGames
+            ->reject(fn (Game $game): bool => in_array($game->id, $matchingIds, true))
+            ->take($limit - $matching->count())
+            ->values();
+
+        return $matching->concat($fallback)->values();
+    }
+
+    /**
+     * @param  array<int, true>  $focusSkillIdSet
+     */
+    private function gameTargetsAnySkill(Game $game, array $focusSkillIdSet): bool
+    {
+        $targetSkills = $game->target_skills ?? [];
+
+        if (! is_array($targetSkills) || $targetSkills === []) {
+            return false;
+        }
+
+        foreach ($targetSkills as $target) {
+            if (! is_array($target)) {
+                continue;
+            }
+
+            $skillId = $target['skill_id'] ?? null;
+
+            if (is_numeric($skillId) && isset($focusSkillIdSet[(int) $skillId])) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }
