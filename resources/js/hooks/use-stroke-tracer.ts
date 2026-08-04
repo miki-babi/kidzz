@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { Glyph, Point } from '@/data/glyphs/trace-glyphs';
+import type { Point, TracingRound, TracingStroke } from '@/types/tracing';
 
 const DEFAULT_HIT_RADIUS = 12;
 
@@ -20,7 +20,7 @@ export type StrokeTracerState = {
 };
 
 export function useStrokeTracer(
-    glyph: Glyph,
+    round: TracingRound,
     hitRadius: number = DEFAULT_HIT_RADIUS,
 ) {
     const [strokeIndex, setStrokeIndex] = useState(0);
@@ -31,10 +31,11 @@ export function useStrokeTracer(
         setStrokeIndex(0);
         setWaypointIndex(0);
         setCompletedStrokeIds([]);
-    }, [glyph.id]);
+    }, [round.id]);
 
-    const activeStroke = glyph.strokes[strokeIndex] ?? null;
-    const isComplete = completedStrokeIds.length >= glyph.strokes.length;
+    const activeStroke: TracingStroke | null =
+        round.strokes[strokeIndex] ?? null;
+    const isComplete = completedStrokeIds.length >= round.strokes.length;
 
     const nextWaypoint = useMemo(() => {
         if (!activeStroke || isComplete) {
@@ -84,18 +85,27 @@ export function useStrokeTracer(
         ],
     );
 
-    const state: StrokeTracerState = {
+    const resetProgress = useCallback((): void => {
+        setStrokeIndex(0);
+        setWaypointIndex(0);
+        setCompletedStrokeIds([]);
+    }, []);
+
+    /** Clears partial progress on the current stroke only (keeps completed strokes). */
+    const resetActiveStrokeProgress = useCallback((): void => {
+        setWaypointIndex(0);
+    }, []);
+
+    return {
         strokeIndex,
         waypointIndex,
         completedStrokeIds,
         isComplete,
+        activeStroke,
         activeStrokeId: activeStroke?.id ?? null,
         nextWaypoint,
-    };
-
-    return {
-        ...state,
-        activeStroke,
         tryHit,
+        resetProgress,
+        resetActiveStrokeProgress,
     };
 }

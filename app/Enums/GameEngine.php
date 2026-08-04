@@ -8,6 +8,7 @@ enum GameEngine: string
     case Matching = 'matching';
     case Emotions = 'emotions';
     case Shading = 'shading';
+    case Tracing = 'tracing';
 
     public function label(): string
     {
@@ -16,6 +17,7 @@ enum GameEngine: string
             self::Matching => 'Matching shell',
             self::Emotions => 'Emotions shell',
             self::Shading => 'Shading',
+            self::Tracing => 'Tracing',
         };
     }
 }

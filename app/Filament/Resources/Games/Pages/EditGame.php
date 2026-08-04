@@ -23,6 +23,11 @@ class EditGame extends EditRecord
                 ->icon('heroicon-o-paint-brush')
                 ->url(fn (): string => route('shading.builder.edit', $this->getRecord()))
                 ->visible(fn (): bool => $this->getRecord()->engine === GameEngine::Shading),
+            Action::make('openTracingBuilder')
+                ->label('Open tracing builder')
+                ->icon('heroicon-o-pencil-square')
+                ->url(fn (): string => route('tracing.builder.edit', $this->getRecord()))
+                ->visible(fn (): bool => $this->getRecord()->engine === GameEngine::Tracing),
             DeleteAction::make(),
         ];
     }

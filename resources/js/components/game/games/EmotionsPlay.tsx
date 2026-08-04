@@ -1,14 +1,14 @@
 import { router } from '@inertiajs/react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { EmotionsGameShell } from '@/components/game/EmotionsGameShell';
 import { emotionsShellLayout as layout } from '@/components/game/emotions/emotions-shell-layout';
 import {
     gameChromeButtonImageClassName,
     gameChromeHintClassName,
-    gameChromeHintPanelClearanceClassName,
 } from '@/components/game/game-chrome';
 import { GameFaceMedia } from '@/components/game/GameFaceMedia';
 import type { GameFaceMediaType } from '@/components/game/GameFaceMedia';
+import { HintHand } from '@/components/game/HintHand';
 import { useGamePlay } from '@/components/game/game-play-context';
 import type { LocalizedAudio } from '@/components/game/game-play-context';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
@@ -18,6 +18,11 @@ import { useGameVoice } from '@/hooks/use-game-voice';
 import { playAudioUrl, playPop, playSuccess, playWrong, speak } from '@/lib/feedback';
 import { clearLastFailedGame, markLastFailedGame } from '@/lib/game-session';
 import { useGameStartTime } from '@/lib/game-timing';
+import {
+    createHintDemoController,
+    rectCenter,
+} from '@/lib/hint-demo';
+import type { HintDemoPoint } from '@/lib/hint-demo';
 import type { SkillId } from '@/lib/worlds';
 import { dashboard } from '@/routes';
 
@@ -51,9 +56,9 @@ export function EmotionsPlay({
 }: EmotionsPlayProps) {
     const game = useGamePlay();
     const {
-        hintText,
-        hintVisible,
+        demoPlaying,
         openHint,
+        endDemo,
         closeHint,
         registerMiss,
         resetMissStreak,
@@ -70,7 +75,10 @@ export function EmotionsPlay({
     const [paused, setPaused] = useState(false);
     const [wrongPick, setWrongPick] = useState<string | null>(null);
     const [correctPick, setCorrectPick] = useState<string | null>(null);
+    const [demoPick, setDemoPick] = useState<string | null>(null);
+    const [handPos, setHandPos] = useState<HintDemoPoint | null>(null);
     const [won, setWon] = useState(false);
+    const choiceRefs = useRef(new Map<string, HTMLDivElement>());
     const startTime = useGameStartTime();
     const complete = useGameCompletion(
         gameId,
@@ -123,9 +131,50 @@ export function EmotionsPlay({
         resolveClip,
     ]);
 
+    useEffect(() => {
+        if (!demoPlaying || !round) {
+            return;
+        }
+
+        const controller = createHintDemoController();
+        let cancelled = false;
+        const correctKey = round.correctKey;
+
+        void (async () => {
+            const node = choiceRefs.current.get(correctKey);
+            const rect = node?.getBoundingClientRect();
+
+            if (!rect) {
+                endDemo();
+
+                return;
+            }
+
+            const center = rectCenter(rect);
+            setHandPos(center);
+            setDemoPick(correctKey);
+            await controller.wait(1000).finished;
+
+            if (cancelled) {
+                return;
+            }
+
+            setDemoPick(null);
+            setHandPos(null);
+            endDemo();
+        })();
+
+        return () => {
+            cancelled = true;
+            controller.cancelAll();
+            setDemoPick(null);
+            setHandPos(null);
+        };
+    }, [demoPlaying, round, endDemo]);
+
     const handlePick = useCallback(
         (key: string) => {
-            if (!round || locked || paused || wrongPick) {
+            if (!round || locked || paused || wrongPick || demoPlaying) {
                 return;
             }
 
@@ -167,6 +216,7 @@ export function EmotionsPlay({
             locked,
             paused,
             wrongPick,
+            demoPlaying,
             completedRounds,
             rounds.length,
             complete,
@@ -202,30 +252,8 @@ export function EmotionsPlay({
             onPause={() => setPaused(true)}
             onResume={() => setPaused(false)}
             onExit={handleExit}
-            hint={
-                hintVisible ? (
-                    <div
-                        className={`absolute right-4 left-4 z-30 mx-auto max-w-lg rounded-2xl border-2 border-[#FFC800] bg-[#FFF8D6] px-4 py-3 ${gameChromeHintPanelClearanceClassName}`}
-                    >
-                        <div className="flex items-start justify-between gap-3">
-                            <p className="text-sm font-bold text-[#3C3C3C] sm:text-base">
-                                <span className="mr-1">💡</span>
-                                {hintText}
-                            </p>
-                            <button
-                                type="button"
-                                onClick={closeHint}
-                                aria-label="Close hint"
-                                className="shrink-0 text-sm font-black text-[#777777]"
-                            >
-                                ✕
-                            </button>
-                        </div>
-                    </div>
-                ) : null
-            }
         >
-            {!hintVisible && (
+            {!demoPlaying && (
                 <button
                     type="button"
                     onClick={openHint}
@@ -250,13 +278,25 @@ export function EmotionsPlay({
                 }}
             >
                 {round.choices.map((choice) => {
-                    const isCorrect = correctPick === choice.key;
+                    const isCorrect =
+                        correctPick === choice.key || demoPick === choice.key;
                     const isWrong = wrongPick === choice.key;
-                    const isDisabled = locked || paused || wrongPick !== null;
+                    const isDisabled =
+                        locked ||
+                        paused ||
+                        wrongPick !== null ||
+                        demoPlaying;
 
                     return (
                         <div
                             key={choice.key}
+                            ref={(node) => {
+                                if (node) {
+                                    choiceRefs.current.set(choice.key, node);
+                                } else {
+                                    choiceRefs.current.delete(choice.key);
+                                }
+                            }}
                             role="button"
                             tabIndex={isDisabled ? -1 : 0}
                             onClick={() => {
@@ -318,6 +358,8 @@ export function EmotionsPlay({
                     );
                 })}
             </div>
+
+            {handPos && <HintHand x={handPos.x} y={handPos.y} />}
 
             {wrongPick && (
                 <div className="absolute inset-x-0 bottom-16 z-30 flex flex-col items-center gap-3 px-4 sm:bottom-20 sm:px-8">

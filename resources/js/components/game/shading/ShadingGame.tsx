@@ -1,11 +1,9 @@
 import { router } from '@inertiajs/react';
-import { X } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
     gameChromeButtonImageClassName,
     gameChromeHintClassName,
-    gameChromeHintPanelClearanceClassName,
     gameChromePauseClassName,
     gameChromeStageClearanceClassName,
 } from '@/components/game/game-chrome';
@@ -44,7 +42,13 @@ export function ShadingGame({
     const { t } = useTranslation();
     const { isPortrait } = useKidOrientation(preview ? 'any' : 'landscape');
     const [paused, setPaused] = useState(false);
-    const runtime = useShadingRuntime({ definition, onCheck, onComplete });
+    const runtime = useShadingRuntime({
+        definition,
+        gameRoutePath,
+        enableStrokeAutosave: !preview && Boolean(gameRoutePath),
+        onCheck,
+        onComplete,
+    });
     const failedRegionKeys = useMemo(
         () =>
             runtime.validationResult?.regions
@@ -52,15 +56,8 @@ export function ShadingGame({
                 .map((region) => region.regionKey) ?? [],
         [runtime.validationResult],
     );
-    const hintRegion = definition.regions.find(
-        (region) => region.key === runtime.hintRegionKey,
-    );
-    const hintText =
-        hintRegion?.hint ??
-        (hintRegion
-            ? t('shading_default_hint', { region: hintRegion.name })
-            : null);
     const won = runtime.validationResult?.completed === true;
+    const interactionLocked = paused || won || runtime.demoPlaying;
 
     const handleExit = useCallback((): void => {
         if (onExit) {
@@ -91,7 +88,7 @@ export function ShadingGame({
                 />
             </button>
 
-            {definition.settings.allowHints && !runtime.hintRegionKey && (
+            {definition.settings.allowHints && !runtime.demoPlaying && (
                 <button
                     type="button"
                     onClick={runtime.showHint}
@@ -107,30 +104,6 @@ export function ShadingGame({
                 </button>
             )}
 
-            {hintText && (
-                <div
-                    className={`absolute right-4 left-4 z-30 mx-auto max-w-xl rounded-2xl border-2 border-[#FFC800] bg-[#FFF8D6] px-4 py-3 shadow-lg ${gameChromeHintPanelClearanceClassName}`}
-                    role="status"
-                >
-                    <div className="flex items-start justify-between gap-3">
-                        <p className="text-sm font-bold text-[#3C3C3C] sm:text-base">
-                            <span className="mr-1" aria-hidden="true">
-                                💡
-                            </span>
-                            {hintText}
-                        </p>
-                        <button
-                            type="button"
-                            onClick={runtime.dismissHint}
-                            aria-label={t('shading_close_hint')}
-                            className="grid size-11 shrink-0 place-items-center rounded-xl text-[#777777] outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-[#E2A600]"
-                        >
-                            <X className="size-5" aria-hidden="true" />
-                        </button>
-                    </div>
-                </div>
-            )}
-
             <main
                 className={`grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] gap-3 overflow-hidden px-3 pb-3 md:grid-cols-[minmax(0,1fr)_18rem] md:grid-rows-1 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-4 lg:px-4 lg:pb-4 ${gameChromeStageClearanceClassName}`}
             >
@@ -138,14 +111,15 @@ export function ShadingGame({
                     definition={definition}
                     strokes={runtime.strokes}
                     activeStroke={runtime.activeStroke}
+                    selectedRegionKey={runtime.selectedRegionKey}
+                    maskImageData={runtime.maskImageData}
+                    tool={runtime.tool}
                     failedRegionKeys={failedRegionKeys}
                     hintRegionKey={runtime.hintRegionKey}
-                    disabled={paused || won}
+                    disabled={interactionLocked}
                     ariaLabel={t('shading_canvas_label')}
-                    zoomLabel={t('shading_zoom')}
-                    zoomInLabel={t('shading_zoom_in')}
-                    zoomOutLabel={t('shading_zoom_out')}
-                    resetViewLabel={t('shading_reset_view')}
+                    onHitTestRegion={runtime.hitTestRegion}
+                    onSelectRegion={runtime.selectRegion}
                     onBeginStroke={runtime.beginStroke}
                     onAppendStrokePoint={runtime.appendStrokePoint}
                     onFinishStroke={runtime.finishStroke}
@@ -158,17 +132,18 @@ export function ShadingGame({
                         selectedColor={runtime.selectedColor}
                         label={t('shading_palette')}
                         selectColorLabel={t('shading_select_color')}
-                        disabled={paused || won}
+                        disabled={interactionLocked}
                         onSelect={(color) => {
                             runtime.setSelectedColor(color);
-                            runtime.setTool('brush');
+
+                            if (runtime.selectedRegionKey) {
+                                runtime.setTool('brush');
+                            }
                         }}
                     />
 
                     <ShadingControls
                         tool={runtime.tool}
-                        brushSize={runtime.brushSize}
-                        brushSizes={definition.settings.brushSizes}
                         allowUndo={definition.settings.allowUndo}
                         allowEraser={definition.settings.allowEraser}
                         allowHints={definition.settings.allowHints}
@@ -177,9 +152,8 @@ export function ShadingGame({
                         canCheck={runtime.canCheck}
                         hasDrawing={runtime.strokes.length > 0}
                         checking={runtime.checking}
-                        disabled={paused || won}
-                        onToolChange={runtime.setTool}
-                        onBrushSizeChange={runtime.setBrushSize}
+                        disabled={interactionLocked}
+                        onToolChange={runtime.toggleTool}
                         onUndo={runtime.undo}
                         onRedo={runtime.redo}
                         onReset={runtime.reset}
@@ -190,6 +164,7 @@ export function ShadingGame({
                     <ShadingFeedback
                         result={runtime.validationResult}
                         regions={definition.regions}
+                        selectedRegionKey={runtime.selectedRegionKey}
                         loading={runtime.maskLoading}
                         checking={runtime.checking}
                         error={runtime.runtimeError}

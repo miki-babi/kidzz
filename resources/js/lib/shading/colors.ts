@@ -7,6 +7,10 @@ export function clamp01(value: number): number {
 }
 
 export function normalizeHex(color: string): HexColor {
+    if (typeof color !== 'string' || color.length === 0) {
+        throw new Error(`Invalid hex color: ${String(color)}`);
+    }
+
     const trimmed = color.trim().toLowerCase();
     const short = /^#([0-9a-f]{3})$/i.exec(trimmed);
 

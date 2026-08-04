@@ -13,10 +13,16 @@ import type {
     UniqueIdentifier,
 } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
-import { useState } from 'react';
-import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties, ReactNode, Ref } from 'react';
+import { HintHand } from '@/components/game/HintHand';
 import { matchingShellLayout as layout } from '@/components/game/matching/matching-shell-layout';
 import { playSuccess, playWrong } from '@/lib/feedback';
+import {
+    createHintDemoController,
+    runMatchingDragDemo,
+} from '@/lib/hint-demo';
+import type { HintDemoPoint } from '@/lib/hint-demo';
 
 export const MATCH_SOURCE_ID = 'match-source';
 
@@ -43,6 +49,9 @@ interface MatchingRoundProps {
     onIncorrect: () => void;
     /** Disable drag while feedback / transition is running. */
     locked?: boolean;
+    /** When true, play a show-then-reset drag demo (does not call onCorrect). */
+    demoPlaying?: boolean;
+    onDemoComplete?: () => void;
 }
 
 type TokenSize = 'source' | 'rail' | 'overlay';
@@ -140,10 +149,14 @@ function DraggableSource({
     target,
     disabled,
     isDragging,
+    demoHidden,
+    nodeRef,
 }: {
     target: MatchingTarget;
     disabled: boolean;
     isDragging: boolean;
+    demoHidden?: boolean;
+    nodeRef?: Ref<HTMLButtonElement>;
 }) {
     const { attributes, listeners, setNodeRef, transform } = useDraggable({
         id: MATCH_SOURCE_ID,
@@ -153,6 +166,16 @@ function DraggableSource({
 
     const shape = target.shape ?? 'circle';
     const isNatural = shape === 'natural';
+
+    const assignRef = (node: HTMLButtonElement | null): void => {
+        setNodeRef(node);
+
+        if (typeof nodeRef === 'function') {
+            nodeRef(node);
+        } else if (nodeRef) {
+            nodeRef.current = node;
+        }
+    };
 
     const style: CSSProperties = {
         ...(isNatural
@@ -168,14 +191,14 @@ function DraggableSource({
               }),
         ...(transform
             ? { transform: CSS.Translate.toString(transform), opacity: 0 }
-            : isDragging
+            : isDragging || demoHidden
               ? { opacity: 0 }
               : {}),
     };
 
     return (
         <button
-            ref={setNodeRef}
+            ref={assignRef}
             type="button"
             style={style}
             className="relative flex touch-none cursor-grab appearance-none items-center justify-center border-0 bg-transparent p-0 active:cursor-grabbing"
@@ -196,7 +219,7 @@ function DraggableSource({
             <ChoiceToken
                 size="source"
                 shape={shape}
-                dimmed={disabled && !isDragging}
+                dimmed={disabled && !isDragging && !demoHidden}
             >
                 {target.render()}
             </ChoiceToken>
@@ -207,26 +230,35 @@ function DraggableSource({
 function DroppableChoice({
     choice,
     wiggling,
+    highlighted = false,
+    nodeRef,
 }: {
     choice: MatchingChoice;
     wiggling: boolean;
+    highlighted?: boolean;
+    nodeRef?: (node: HTMLDivElement | null) => void;
 }) {
     const { setNodeRef, isOver } = useDroppable({
         id: choice.id,
     });
 
+    const assignRef = (node: HTMLDivElement | null): void => {
+        setNodeRef(node);
+        nodeRef?.(node);
+    };
+
     return (
         <div
-            ref={setNodeRef}
+            ref={assignRef}
             className="transition-transform duration-200"
             style={{
-                transform: isOver
+                transform: isOver || highlighted
                     ? `scale(${layout.choice.hoverScale})`
                     : 'scale(1)',
             }}
         >
             <ChoiceToken
-                highlighted={isOver}
+                highlighted={isOver || highlighted}
                 wiggling={wiggling}
                 shape={choice.shape ?? 'circle'}
             >
@@ -236,6 +268,11 @@ function DroppableChoice({
     );
 }
 
+type DemoOverlayState = {
+    position: HintDemoPoint;
+    hand: HintDemoPoint;
+};
+
 export function MatchingRound({
     target,
     choices,
@@ -243,9 +280,19 @@ export function MatchingRound({
     onCorrect,
     onIncorrect,
     locked = false,
+    demoPlaying = false,
+    onDemoComplete,
 }: MatchingRoundProps) {
     const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
     const [wrongId, setWrongId] = useState<string | null>(null);
+    const [demoOverlay, setDemoOverlay] = useState<DemoOverlayState | null>(
+        null,
+    );
+    const [demoHighlight, setDemoHighlight] = useState(false);
+    const sourceRef = useRef<HTMLButtonElement | null>(null);
+    const choiceRefs = useRef(new Map<string, HTMLDivElement>());
+    const onDemoCompleteRef = useRef(onDemoComplete);
+    onDemoCompleteRef.current = onDemoComplete;
 
     const sensors = useSensors(
         useSensor(PointerSensor, {
@@ -254,9 +301,56 @@ export function MatchingRound({
     );
 
     const isDragging = activeId === MATCH_SOURCE_ID;
+    const inputLocked = locked || demoPlaying;
+
+    useEffect(() => {
+        if (!demoPlaying) {
+            return;
+        }
+
+        const controller = createHintDemoController();
+        let cancelled = false;
+
+        void (async () => {
+            await runMatchingDragDemo({
+                getSourceRect: () =>
+                    sourceRef.current?.getBoundingClientRect() ?? null,
+                getTargetRect: () =>
+                    choiceRefs.current
+                        .get(correctId)
+                        ?.getBoundingClientRect() ?? null,
+                onFrame: (overlay) => {
+                    if (!cancelled) {
+                        setDemoOverlay(overlay);
+                    }
+                },
+                onHighlight: (active) => {
+                    if (!cancelled) {
+                        setDemoHighlight(active);
+                    }
+                },
+                controller,
+            });
+
+            if (cancelled) {
+                return;
+            }
+
+            setDemoOverlay(null);
+            setDemoHighlight(false);
+            onDemoCompleteRef.current?.();
+        })();
+
+        return () => {
+            cancelled = true;
+            controller.cancelAll();
+            setDemoOverlay(null);
+            setDemoHighlight(false);
+        };
+    }, [demoPlaying, correctId]);
 
     const handleDragStart = (event: DragStartEvent): void => {
-        if (locked) {
+        if (inputLocked) {
             return;
         }
 
@@ -268,7 +362,7 @@ export function MatchingRound({
         const { over } = event;
         setActiveId(null);
 
-        if (locked || !over) {
+        if (inputLocked || !over) {
             return;
         }
 
@@ -313,7 +407,7 @@ export function MatchingRound({
     };
 
     return (
-        <div className="flex min-h-0 w-full flex-1 items-stretch">
+        <div className="relative flex min-h-0 w-full flex-1 items-stretch">
             <DndContext
                 sensors={sensors}
                 onDragStart={handleDragStart}
@@ -324,8 +418,10 @@ export function MatchingRound({
                     <div className="flex flex-1 items-center justify-center px-6">
                         <DraggableSource
                             target={target}
-                            disabled={locked}
+                            disabled={inputLocked}
                             isDragging={isDragging}
+                            demoHidden={demoOverlay !== null}
+                            nodeRef={sourceRef}
                         />
                     </div>
 
@@ -339,6 +435,16 @@ export function MatchingRound({
                                 key={choice.id}
                                 choice={choice}
                                 wiggling={wrongId === choice.id}
+                                highlighted={
+                                    demoHighlight && choice.id === correctId
+                                }
+                                nodeRef={(node) => {
+                                    if (node) {
+                                        choiceRefs.current.set(choice.id, node);
+                                    } else {
+                                        choiceRefs.current.delete(choice.id);
+                                    }
+                                }}
                             />
                         ))}
                     </div>
@@ -355,6 +461,32 @@ export function MatchingRound({
                     ) : null}
                 </DragOverlay>
             </DndContext>
+
+            {demoOverlay && (
+                <>
+                    <div
+                        className="pointer-events-none fixed z-50"
+                        style={{
+                            left: demoOverlay.position.x,
+                            top: demoOverlay.position.y,
+                            transform: 'translate(-50%, -50%)',
+                        }}
+                    >
+                        <ChoiceToken
+                            size="overlay"
+                            shape={target.shape ?? 'circle'}
+                            highlighted
+                        >
+                            {target.render()}
+                        </ChoiceToken>
+                    </div>
+                    <HintHand
+                        x={demoOverlay.hand.x}
+                        y={demoOverlay.hand.y}
+                        motionClassName=""
+                    />
+                </>
+            )}
         </div>
     );
 }

@@ -245,6 +245,15 @@ export type ShadingBuilderPayload = {
         editorState: {
             regions: EditorRegion[];
         };
+        /**
+         * Region metadata from game_regions. Editor geometry lives in
+         * editorState; these rows supply maskColor and scoring rules.
+         */
+        regions: Array<
+            Omit<ShadingDefinitionRegion, 'bounds'> & {
+                bounds: ShadingDefinitionRegion['bounds'] | null;
+            }
+        >;
         settings: ShadingSettings;
         rewards: ShadingRewards;
         difficultyScore: number | null;

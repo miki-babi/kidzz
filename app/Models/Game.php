@@ -150,7 +150,10 @@ class Game extends Model
                 $query
                     ->where(function (Builder $query): void {
                         $query
-                            ->where('engine', '!=', GameEngine::Shading)
+                            ->whereNotIn('engine', [
+                                GameEngine::Shading,
+                                GameEngine::Tracing,
+                            ])
                             ->orWhereNull('engine');
                     })
                     ->orWhereHas('publishedVersion');

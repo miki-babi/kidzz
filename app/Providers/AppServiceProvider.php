@@ -65,5 +65,11 @@ class AppServiceProvider extends ServiceProvider
                 max(1, (int) config('shading.rate_limit_gameplay_per_minute', 60)),
             )->by($request->user()?->id ?? $request->ip());
         });
+
+        RateLimiter::for('tracing-uploads', function (Request $request): Limit {
+            return Limit::perMinute(
+                max(1, (int) config('tracing.rate_limit_uploads_per_minute', 20)),
+            )->by($request->user()?->id ?? $request->ip());
+        });
     }
 }

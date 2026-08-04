@@ -13,6 +13,10 @@ use App\Http\Controllers\Shading\ShadingAttemptController;
 use App\Http\Controllers\Shading\ShadingBuilderController;
 use App\Http\Controllers\Shading\ShadingDraftController;
 use App\Http\Controllers\Shading\ShadingPublishController;
+use App\Http\Controllers\Tracing\TracingArtworkController;
+use App\Http\Controllers\Tracing\TracingBuilderController;
+use App\Http\Controllers\Tracing\TracingDraftController;
+use App\Http\Controllers\Tracing\TracingPublishController;
 use App\Http\Middleware\EnsureOnboarded;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +29,7 @@ Route::get('/clear', function () {
         'config:clear',
         'route:clear',
         'cache:clear',
+        'optimize',
     ];
 
     $results = [];
@@ -64,6 +69,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->group(function (): void {
             Route::get('/', [ShadingBuilderController::class, 'edit'])
                 ->name('shading.builder.edit');
+            Route::get('/preview', [ShadingBuilderController::class, 'preview'])
+                ->name('shading.builder.preview');
             Route::post('/artwork', [ShadingArtworkController::class, 'store'])
                 ->middleware('throttle:shading-uploads')
                 ->name('shading.builder.artwork');
@@ -73,6 +80,24 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/publish', [ShadingPublishController::class, 'store'])
                 ->middleware('throttle:shading-uploads')
                 ->name('shading.builder.publish');
+        });
+
+    Route::middleware('can:manage,game')
+        ->prefix('game-builder/tracing/{game}')
+        ->group(function (): void {
+            Route::get('/', [TracingBuilderController::class, 'edit'])
+                ->name('tracing.builder.edit');
+            Route::get('/preview', [TracingBuilderController::class, 'preview'])
+                ->name('tracing.builder.preview');
+            Route::post('/artwork', [TracingArtworkController::class, 'store'])
+                ->middleware('throttle:tracing-uploads')
+                ->name('tracing.builder.artwork');
+            Route::post('/draft', [TracingDraftController::class, 'update'])
+                ->middleware('throttle:tracing-uploads')
+                ->name('tracing.builder.draft');
+            Route::post('/publish', [TracingPublishController::class, 'store'])
+                ->middleware('throttle:tracing-uploads')
+                ->name('tracing.builder.publish');
         });
 
     Route::middleware([EnsureOnboarded::class])->group(function () {

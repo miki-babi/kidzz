@@ -1,5 +1,4 @@
 import { createInertiaApp } from '@inertiajs/react';
-import { BackgroundMusic } from '@/components/kid/background-music';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
@@ -37,11 +36,10 @@ createInertiaApp({
         }
     },
     strictMode: true,
-    withApp(app, { page }) {
+    withApp(app) {
         return (
             <TooltipProvider delayDuration={0}>
                 {app}
-                <BackgroundMusic initialComponent={page.component} />
                 <Toaster />
             </TooltipProvider>
         );

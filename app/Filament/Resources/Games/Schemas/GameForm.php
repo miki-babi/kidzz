@@ -374,6 +374,14 @@ class GameForm
                                     ->content('Save this game to open the dedicated artwork, region, rules, preview, and publishing workspace.')
                                     ->columnSpanFull(),
                             ]),
+                        Tab::make('Tracing')
+                            ->visible(fn (Get $get): bool => $get('engine') === GameEngine::Tracing->value)
+                            ->schema([
+                                Placeholder::make('tracing_builder_handoff')
+                                    ->label('No-code tracing builder')
+                                    ->content('Save this game to open the dedicated word-image, stroke, waypoint, preview, and publishing workspace.')
+                                    ->columnSpanFull(),
+                            ]),
                         Tab::make('Voice')
                             ->schema([
                                 self::voiceFileUpload('voice_config.instruction.en')

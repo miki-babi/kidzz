@@ -18,6 +18,12 @@ describe('shading colors', () => {
         expect(normalizeHex('#A1B2C3')).toBe('#a1b2c3');
     });
 
+    it('rejects missing hex colors with a clear error', () => {
+        expect(() => normalizeHex(undefined as unknown as string)).toThrow(
+            /Invalid hex color/,
+        );
+    });
+
     it('round-trips rgb and hex', () => {
         expect(rgbToHex(hexToRgb('#ff8800'))).toBe('#ff8800');
     });

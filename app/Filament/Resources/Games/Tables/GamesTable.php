@@ -87,6 +87,11 @@ class GamesTable
                     ->icon('heroicon-o-paint-brush')
                     ->url(fn (Game $record): string => route('shading.builder.edit', $record))
                     ->visible(fn (Game $record): bool => $record->engine === GameEngine::Shading),
+                Action::make('openTracingBuilder')
+                    ->label('Open tracing builder')
+                    ->icon('heroicon-o-pencil-square')
+                    ->url(fn (Game $record): string => route('tracing.builder.edit', $record))
+                    ->visible(fn (Game $record): bool => $record->engine === GameEngine::Tracing),
                 EditAction::make(),
             ])
             ->toolbarActions([

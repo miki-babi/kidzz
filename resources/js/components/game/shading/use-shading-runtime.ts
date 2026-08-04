@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import {
     loadImageData,
+    pointInRegion,
     rasterizeStrokesToImageData,
+    regionKeyAtPoint,
+    resolveHintRegionKey,
+    sampleRegionDemoPoints,
     toBoundedShadingSummary,
 } from '@/components/game/shading/drawing-layer';
 import type {
@@ -9,6 +13,13 @@ import type {
     ShadingStroke,
 } from '@/components/game/shading/drawing-layer';
 import { simplifyPolyline } from '@/lib/shading/coords';
+import { createHintDemoController } from '@/lib/hint-demo';
+import {
+    clearShadingStrokes,
+    loadShadingStrokes,
+    saveShadingStrokes,
+    shadingStrokeAutosaveKey,
+} from '@/lib/shading/stroke-autosave';
 import { validateDrawingWithFallback } from '@/lib/shading/workers';
 import type {
     Point,
@@ -18,8 +29,9 @@ import type {
 } from '@/types/shading';
 
 const MAX_UNDO_STEPS = 50;
+export const PLAYER_BRUSH_SIZE = 28;
 
-type DrawingState = {
+export type DrawingState = {
     strokes: ShadingStroke[];
     activeStroke: ShadingStroke | null;
     redoStack: ShadingStroke[];
@@ -33,15 +45,32 @@ type DrawingAction =
     | { type: 'cancel' }
     | { type: 'undo' }
     | { type: 'redo' }
-    | { type: 'reset' };
+    | { type: 'reset' }
+    | { type: 'hydrate'; strokes: ShadingStroke[] }
+    | { type: 'removeIds'; ids: string[] };
 
-function drawingReducer(
+export function drawingReducer(
     state: DrawingState,
     action: DrawingAction,
 ): DrawingState {
     switch (action.type) {
-        case 'start':
-            return { ...state, activeStroke: action.stroke };
+        case 'start': {
+            const pending = state.activeStroke;
+
+            if (!pending || pending.points.length === 0) {
+                return { ...state, activeStroke: action.stroke };
+            }
+
+            return {
+                strokes: [...state.strokes, pending],
+                activeStroke: action.stroke,
+                redoStack: [],
+                undoableCount: Math.min(
+                    MAX_UNDO_STEPS,
+                    state.undoableCount + 1,
+                ),
+            };
+        }
         case 'append':
             if (!state.activeStroke) {
                 return state;
@@ -108,7 +137,42 @@ function drawingReducer(
                 redoStack: [],
                 undoableCount: 0,
             };
+        case 'hydrate':
+            return {
+                strokes: action.strokes,
+                activeStroke: null,
+                redoStack: [],
+                undoableCount: Math.min(MAX_UNDO_STEPS, action.strokes.length),
+            };
+        case 'removeIds': {
+            const ids = new Set(action.ids);
+            const strokes = state.strokes.filter(
+                (stroke) => !ids.has(stroke.id),
+            );
+            const activeStroke =
+                state.activeStroke && ids.has(state.activeStroke.id)
+                    ? null
+                    : state.activeStroke;
+
+            return {
+                strokes,
+                activeStroke,
+                redoStack: state.redoStack.filter(
+                    (stroke) => !ids.has(stroke.id),
+                ),
+                undoableCount: Math.min(state.undoableCount, strokes.length),
+            };
+        }
     }
+}
+
+function commitStrokePoints(stroke: ShadingStroke): ShadingStroke {
+    const points =
+        stroke.points.length > 2
+            ? simplifyPolyline(stroke.points, 0.65)
+            : stroke.points;
+
+    return { ...stroke, points };
 }
 
 function createStrokeId(): string {
@@ -138,12 +202,16 @@ export type ShadingCheckEvent = {
 
 type UseShadingRuntimeOptions = {
     definition: ShadingDefinition;
+    gameRoutePath?: string;
+    enableStrokeAutosave?: boolean;
     onCheck?: (event: ShadingCheckEvent) => Promise<void> | void;
     onComplete?: (completion: ShadingCompletion) => void;
 };
 
 export function useShadingRuntime({
     definition,
+    gameRoutePath,
+    enableStrokeAutosave = false,
     onCheck,
     onComplete,
 }: UseShadingRuntimeOptions) {
@@ -157,18 +225,21 @@ export function useShadingRuntime({
         redoStack: [],
         undoableCount: 0,
     });
-    const [tool, setToolState] = useState<ShadingDrawingTool>('brush');
-    const [selectedColor, setSelectedColor] = useState(initialColor);
-    const [brushSize, setBrushSize] = useState(
-        definition.settings.defaultBrushSize,
+    const [tool, setToolState] = useState<ShadingDrawingTool>('none');
+    const [selectedRegionKey, setSelectedRegionKey] = useState<string | null>(
+        null,
     );
+    const [selectedColor, setSelectedColor] = useState(initialColor);
+    const brushSize = PLAYER_BRUSH_SIZE;
     const [validationResult, setValidationResult] =
         useState<ValidationResult | null>(null);
     const [checking, setChecking] = useState(false);
     const [maskLoading, setMaskLoading] = useState(true);
+    const [maskImageData, setMaskImageData] = useState<ImageData | null>(null);
     const [runtimeError, setRuntimeError] = useState<string | null>(null);
     const [hintRegionKey, setHintRegionKey] = useState<string | null>(null);
     const [hintCount, setHintCount] = useState(0);
+    const [demoPlaying, setDemoPlaying] = useState(false);
     const [retryCount, setRetryCount] = useState(0);
     const [undoCount, setUndoCount] = useState(0);
     const [redoCount, setRedoCount] = useState(0);
@@ -177,8 +248,18 @@ export function useShadingRuntime({
     const maskPromiseRef = useRef<Promise<ImageData> | null>(null);
     const activeStrokeRef = useRef<ShadingStroke | null>(null);
     const completionNotifiedRef = useRef(false);
+    const demoPlayingRef = useRef(false);
+    const demoControllerRef = useRef(createHintDemoController());
     const onCheckRef = useRef(onCheck);
     const onCompleteRef = useRef(onComplete);
+    const autosaveKey =
+        enableStrokeAutosave && gameRoutePath
+            ? shadingStrokeAutosaveKey(
+                  gameRoutePath,
+                  definition.gameVersionId,
+              )
+            : null;
+    const [autosaveHydrated, setAutosaveHydrated] = useState(false);
 
     useEffect(() => {
         onCheckRef.current = onCheck;
@@ -187,6 +268,60 @@ export function useShadingRuntime({
     useEffect(() => {
         onCompleteRef.current = onComplete;
     }, [onComplete]);
+
+    useEffect(() => {
+        const controller = demoControllerRef.current;
+
+        return () => {
+            controller.cancelAll();
+            demoPlayingRef.current = false;
+        };
+    }, []);
+
+    useEffect(() => {
+        if (!autosaveKey) {
+            setAutosaveHydrated(true);
+
+            return;
+        }
+
+        setAutosaveHydrated(false);
+
+        const restored = loadShadingStrokes(
+            autosaveKey,
+            definition.gameVersionId,
+        );
+
+        if (restored.length > 0) {
+            dispatch({ type: 'hydrate', strokes: restored });
+        }
+
+        setAutosaveHydrated(true);
+    }, [autosaveKey, definition.gameVersionId]);
+
+    useEffect(() => {
+        if (
+            !autosaveKey ||
+            !autosaveHydrated ||
+            drawing.activeStroke ||
+            validationResult?.completed
+        ) {
+            return;
+        }
+
+        saveShadingStrokes(
+            autosaveKey,
+            drawing.strokes,
+            definition.gameVersionId,
+        );
+    }, [
+        autosaveHydrated,
+        autosaveKey,
+        definition.gameVersionId,
+        drawing.activeStroke,
+        drawing.strokes,
+        validationResult?.completed,
+    ]);
 
     const ensureMaskData = useCallback(async (): Promise<ImageData> => {
         if (maskDataRef.current) {
@@ -214,8 +349,14 @@ export function useShadingRuntime({
         completionNotifiedRef.current = false;
 
         void ensureMaskData()
+            .then((imageData) => {
+                if (active) {
+                    setMaskImageData(imageData);
+                }
+            })
             .catch((error: unknown) => {
                 if (active) {
+                    setMaskImageData(null);
                     setRuntimeError(
                         error instanceof Error
                             ? error.message
@@ -234,47 +375,123 @@ export function useShadingRuntime({
         };
     }, [ensureMaskData]);
 
+    const selectRegion = useCallback((regionKey: string): void => {
+        setSelectedRegionKey(regionKey);
+        setToolState('brush');
+        setHintRegionKey((current) => (current === regionKey ? current : null));
+    }, []);
+
+    const hitTestRegion = useCallback(
+        (point: Point): string | null => {
+            const mask = maskDataRef.current;
+
+            if (!mask) {
+                return null;
+            }
+
+            return regionKeyAtPoint(mask, definition.regions, point);
+        },
+        [definition.regions],
+    );
+
     const beginStroke = useCallback(
-        (point: Point): void => {
+        (point: Point, regionKeyOverride?: string): void => {
             if (checking || validationResult?.completed) {
                 return;
             }
 
+            const regionKey = regionKeyOverride ?? selectedRegionKey;
+
+            if (!regionKey) {
+                return;
+            }
+
+            // Selecting a region (or clicking with the brush off) always
+            // resumes painting, so start the stroke with the brush.
+            const strokeTool =
+                tool === 'none' || regionKey !== selectedRegionKey
+                    ? 'brush'
+                    : tool;
+            const mask = maskDataRef.current;
+
+            if (
+                !mask ||
+                !pointInRegion(mask, definition.regions, regionKey, point)
+            ) {
+                return;
+            }
+
+            const pending = activeStrokeRef.current;
+
+            if (pending && pending.points.length > 0) {
+                dispatch({
+                    type: 'finish',
+                    stroke: commitStrokePoints(pending),
+                });
+            }
+
             const stroke: ShadingStroke = {
                 id: createStrokeId(),
-                tool,
+                tool: strokeTool,
                 color: selectedColor,
                 brushSize,
                 points: [point],
+                regionKey,
             };
             activeStrokeRef.current = stroke;
             dispatch({ type: 'start', stroke });
         },
-        [brushSize, checking, selectedColor, tool, validationResult?.completed],
+        [
+            brushSize,
+            checking,
+            definition.regions,
+            selectedColor,
+            selectedRegionKey,
+            tool,
+            validationResult?.completed,
+        ],
     );
 
-    const appendStrokePoint = useCallback((point: Point): void => {
-        const activeStroke = activeStrokeRef.current;
+    const appendStrokePoint = useCallback(
+        (point: Point): void => {
+            const activeStroke = activeStrokeRef.current;
 
-        if (!activeStroke) {
-            return;
-        }
+            if (!activeStroke) {
+                return;
+            }
 
-        const previous = activeStroke.points[activeStroke.points.length - 1];
+            const mask = maskDataRef.current;
 
-        if (
-            previous &&
-            Math.hypot(point.x - previous.x, point.y - previous.y) < 0.25
-        ) {
-            return;
-        }
+            if (
+                !mask ||
+                !pointInRegion(
+                    mask,
+                    definition.regions,
+                    activeStroke.regionKey,
+                    point,
+                )
+            ) {
+                return;
+            }
 
-        activeStrokeRef.current = {
-            ...activeStroke,
-            points: [...activeStroke.points, point],
-        };
-        dispatch({ type: 'append', point });
-    }, []);
+            const previous =
+                activeStroke.points[activeStroke.points.length - 1];
+
+            if (
+                previous &&
+                Math.hypot(point.x - previous.x, point.y - previous.y) < 0.25
+            ) {
+                return;
+            }
+
+            activeStrokeRef.current = {
+                ...activeStroke,
+                points: [...activeStroke.points, point],
+            };
+            dispatch({ type: 'append', point });
+        },
+        [definition.regions],
+    );
 
     const finishStroke = useCallback((): void => {
         const activeStroke = activeStrokeRef.current;
@@ -286,13 +503,9 @@ export function useShadingRuntime({
             return;
         }
 
-        const points =
-            activeStroke.points.length > 2
-                ? simplifyPolyline(activeStroke.points, 0.65)
-                : activeStroke.points;
         dispatch({
             type: 'finish',
-            stroke: { ...activeStroke, points },
+            stroke: commitStrokePoints(activeStroke),
         });
     }, []);
 
@@ -308,6 +521,19 @@ export function useShadingRuntime({
             }
 
             setToolState(nextTool);
+        },
+        [definition.settings.allowEraser],
+    );
+
+    const toggleTool = useCallback(
+        (nextTool: Exclude<ShadingDrawingTool, 'none'>): void => {
+            if (nextTool === 'eraser' && !definition.settings.allowEraser) {
+                return;
+            }
+
+            setToolState((current) =>
+                current === nextTool ? 'none' : nextTool,
+            );
         },
         [definition.settings.allowEraser],
     );
@@ -336,30 +562,169 @@ export function useShadingRuntime({
         setValidationResult(null);
         setHintRegionKey(null);
         setRuntimeError(null);
-    }, []);
+        setToolState('none');
+
+        if (autosaveKey) {
+            clearShadingStrokes(autosaveKey);
+        }
+    }, [autosaveKey]);
 
     const showHint = useCallback((): void => {
-        if (!definition.settings.allowHints) {
+        if (!definition.settings.allowHints || demoPlayingRef.current) {
             return;
         }
 
-        const failedKey = validationResult?.regions.find(
-            (region) => !region.passed,
-        )?.regionKey;
-        const regionKey =
-            failedKey ??
-            definition.regions.find((region) => region.required)?.key ??
-            definition.regions[0]?.key ??
-            null;
+        const regionKey = resolveHintRegionKey(
+            definition.regions,
+            validationResult?.regions,
+        );
+
+        if (!regionKey) {
+            return;
+        }
+
+        const region = definition.regions.find(
+            (entry) => entry.key === regionKey,
+        );
+
+        if (!region) {
+            return;
+        }
+
+        demoPlayingRef.current = true;
+        setDemoPlaying(true);
         setHintRegionKey(regionKey);
+        setSelectedRegionKey(regionKey);
+        setToolState('brush');
         setHintCount((count) => count + 1);
+
+        const controller = demoControllerRef.current;
+        controller.cancelAll();
+
+        void (async () => {
+            try {
+                const mask = await ensureMaskData();
+
+                if (!demoPlayingRef.current) {
+                    return;
+                }
+
+                const points = sampleRegionDemoPoints(
+                    mask,
+                    definition.regions,
+                    region,
+                );
+
+                if (points.length < 2) {
+                    await controller.wait(900).finished;
+
+                    if (!demoPlayingRef.current) {
+                        return;
+                    }
+
+                    setHintRegionKey(null);
+                    demoPlayingRef.current = false;
+                    setDemoPlaying(false);
+
+                    return;
+                }
+
+                const strokeId = createStrokeId();
+                const stroke: ShadingStroke = {
+                    id: strokeId,
+                    tool: 'brush',
+                    color: region.targetColor,
+                    brushSize: PLAYER_BRUSH_SIZE,
+                    points: [points[0]],
+                    regionKey,
+                };
+                activeStrokeRef.current = stroke;
+                dispatch({ type: 'start', stroke });
+
+                const move = controller.tween({
+                    durationMs: Math.min(1600, 400 + points.length * 40),
+                    onUpdate: (progress) => {
+                        if (!demoPlayingRef.current) {
+                            return;
+                        }
+
+                        const index = Math.max(
+                            1,
+                            Math.ceil(progress * points.length) - 1,
+                        );
+                        const point = points[index];
+
+                        if (!point || !activeStrokeRef.current) {
+                            return;
+                        }
+
+                        const previous =
+                            activeStrokeRef.current.points[
+                                activeStrokeRef.current.points.length - 1
+                            ];
+
+                        if (
+                            previous &&
+                            previous.x === point.x &&
+                            previous.y === point.y
+                        ) {
+                            return;
+                        }
+
+                        activeStrokeRef.current = {
+                            ...activeStrokeRef.current,
+                            points: [...activeStrokeRef.current.points, point],
+                        };
+                        dispatch({ type: 'append', point });
+                    },
+                });
+                await move.finished;
+
+                if (!demoPlayingRef.current) {
+                    return;
+                }
+
+                const finished = activeStrokeRef.current;
+                activeStrokeRef.current = null;
+
+                if (finished && finished.points.length > 0) {
+                    dispatch({
+                        type: 'finish',
+                        stroke: commitStrokePoints(finished),
+                    });
+                } else {
+                    dispatch({ type: 'finish', stroke: null });
+                }
+
+                await controller.wait(500).finished;
+
+                if (!demoPlayingRef.current) {
+                    return;
+                }
+
+                dispatch({ type: 'removeIds', ids: [strokeId] });
+                setHintRegionKey(null);
+                demoPlayingRef.current = false;
+                setDemoPlaying(false);
+            } catch {
+                activeStrokeRef.current = null;
+                dispatch({ type: 'cancel' });
+                setHintRegionKey(null);
+                demoPlayingRef.current = false;
+                setDemoPlaying(false);
+            }
+        })();
     }, [
         definition.regions,
         definition.settings.allowHints,
+        ensureMaskData,
         validationResult?.regions,
     ]);
 
     const dismissHint = useCallback((): void => {
+        demoControllerRef.current.cancelAll();
+        demoPlayingRef.current = false;
+        setDemoPlaying(false);
         setHintRegionKey(null);
     }, []);
 
@@ -377,6 +742,10 @@ export function useShadingRuntime({
                 definition.width,
                 definition.height,
                 drawing.strokes,
+                {
+                    mask,
+                    regions: definition.regions,
+                },
             );
             const result = await validateDrawingWithFallback({
                 width: definition.width,
@@ -428,6 +797,11 @@ export function useShadingRuntime({
 
             if (!completionNotifiedRef.current) {
                 completionNotifiedRef.current = true;
+
+                if (autosaveKey) {
+                    clearShadingStrokes(autosaveKey);
+                }
+
                 onCompleteRef.current?.({
                     score: Math.min(100, Math.max(0, Math.round(result.score))),
                     summary,
@@ -449,6 +823,7 @@ export function useShadingRuntime({
             setChecking(false);
         }
     }, [
+        autosaveKey,
         checkSequence,
         checking,
         definition.height,
@@ -467,14 +842,17 @@ export function useShadingRuntime({
         strokes: drawing.strokes,
         activeStroke: drawing.activeStroke,
         tool,
+        selectedRegionKey,
         selectedColor,
         brushSize,
         validationResult,
         checking,
         maskLoading,
+        maskImageData,
         runtimeError,
         hintRegionKey,
         hintCount,
+        demoPlaying,
         retryCount,
         undoCount,
         redoCount,
@@ -490,9 +868,11 @@ export function useShadingRuntime({
         appendStrokePoint,
         finishStroke,
         cancelStroke,
+        selectRegion,
+        hitTestRegion,
         setTool,
+        toggleTool,
         setSelectedColor,
-        setBrushSize,
         undo,
         redo,
         reset,

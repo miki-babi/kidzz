@@ -8,6 +8,7 @@ import type {
 type ShadingFeedbackProps = {
     result: ValidationResult | null;
     regions: ShadingDefinitionRegion[];
+    selectedRegionKey: string | null;
     loading: boolean;
     checking: boolean;
     error: string | null;
@@ -16,6 +17,7 @@ type ShadingFeedbackProps = {
 export function ShadingFeedback({
     result,
     regions,
+    selectedRegionKey,
     loading,
     checking,
     error,
@@ -24,8 +26,15 @@ export function ShadingFeedback({
     const regionsByKey = new Map(regions.map((region) => [region.key, region]));
     const failedRegions =
         result?.regions.filter((region) => !region.passed) ?? [];
+    const selectedRegion = selectedRegionKey
+        ? regionsByKey.get(selectedRegionKey)
+        : null;
 
-    let announcement = t('shading_ready_feedback');
+    let announcement = selectedRegion
+        ? t('shading_selected_region_feedback', {
+              region: selectedRegion.name,
+          })
+        : t('shading_select_region_feedback');
 
     if (loading) {
         announcement = t('shading_loading_feedback');

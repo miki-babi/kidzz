@@ -3,7 +3,6 @@ import { useCallback, useEffect, useState } from 'react';
 import {
     gameChromeButtonImageClassName,
     gameChromeHintClassName,
-    gameChromeHintPanelClearanceClassName,
 } from '@/components/game/game-chrome';
 import { GameFaceImage } from '@/components/game/GameFaceImage';
 import { useGamePlay } from '@/components/game/game-play-context';
@@ -84,10 +83,9 @@ export function MatchPairs({
 }: MatchPairsProps) {
     const game = useGamePlay();
     const {
-        hintText,
-        hintVisible,
+        demoPlaying,
         openHint,
-        closeHint,
+        endDemo,
         registerMiss,
         resetMissStreak,
         hintCount,
@@ -205,30 +203,8 @@ export function MatchPairs({
             onPause={() => setPaused(true)}
             onResume={() => setPaused(false)}
             onExit={handleExit}
-            hint={
-                hintVisible ? (
-                    <div
-                        className={`absolute right-4 left-4 z-30 mx-auto max-w-lg rounded-2xl border-2 border-[#FFC800] bg-[#FFF8D6] px-4 py-3 ${gameChromeHintPanelClearanceClassName}`}
-                    >
-                        <div className="flex items-start justify-between gap-3">
-                            <p className="text-sm font-bold text-[#3C3C3C] sm:text-base">
-                                <span className="mr-1">💡</span>
-                                {hintText}
-                            </p>
-                            <button
-                                type="button"
-                                onClick={closeHint}
-                                aria-label="Close hint"
-                                className="shrink-0 text-sm font-black text-[#777777]"
-                            >
-                                ✕
-                            </button>
-                        </div>
-                    </div>
-                ) : null
-            }
         >
-            {!hintVisible && (
+            {!demoPlaying && (
                 <button
                     type="button"
                     onClick={openHint}
@@ -256,6 +232,8 @@ export function MatchPairs({
                 onCorrect={handleCorrect}
                 onIncorrect={handleIncorrect}
                 locked={locked || paused}
+                demoPlaying={demoPlaying}
+                onDemoComplete={endDemo}
             />
 
             {won && <RewardOverlay stars={3} gameRoute={gameId} />}

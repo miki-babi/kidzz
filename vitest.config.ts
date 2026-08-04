@@ -13,7 +13,7 @@ export default defineConfig({
     },
     test: {
         environment: 'node',
-        pool: 'forks',
+        pool: 'vmForks',
         include: ['resources/js/**/*.test.ts'],
         exclude: ['resources/js/**/*.browser.test.ts', 'node_modules/**'],
     },

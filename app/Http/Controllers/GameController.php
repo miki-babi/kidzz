@@ -11,6 +11,7 @@ use App\Services\UserGameQueueService;
 use App\Support\EmotionsConfigPresenter;
 use App\Support\MatchingConfigPresenter;
 use App\Support\ShadingConfigPresenter;
+use App\Support\TracingConfigPresenter;
 use App\Support\VoiceConfigPresenter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -118,6 +119,17 @@ class GameController extends Controller
             abort(404);
         }
 
+        $publishedTracingVersion = $engine === GameEngine::Tracing
+            ? $game->publishedVersion()->first()
+            : null;
+        $tracing = $engine === GameEngine::Tracing
+            ? TracingConfigPresenter::toPlayPayload($publishedTracingVersion)
+            : null;
+
+        if ($engine === GameEngine::Tracing && $tracing === null) {
+            abort(404);
+        }
+
         return Inertia::render('games/show', [
             'game' => [
                 'id' => $game->id,
@@ -137,6 +149,7 @@ class GameController extends Controller
                     ? EmotionsConfigPresenter::toPlayPayload($game->emotions_config)
                     : null,
                 'shading' => $shading,
+                'tracing' => $tracing,
                 'voice' => VoiceConfigPresenter::toPlayPayload($game->voice_config),
             ],
         ]);

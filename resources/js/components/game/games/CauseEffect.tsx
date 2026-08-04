@@ -1,10 +1,10 @@
 import { router } from '@inertiajs/react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
     gameChromeButtonImageClassName,
     gameChromeHintClassName,
-    gameChromeHintPanelClearanceClassName,
 } from '@/components/game/game-chrome';
+import { HintHand } from '@/components/game/HintHand';
 import { useGamePlay } from '@/components/game/game-play-context';
 import { MatchingGameShell } from '@/components/game/MatchingGameShell';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
@@ -14,6 +14,11 @@ import { useGameVoice } from '@/hooks/use-game-voice';
 import { playPop, playSuccess, playWrong } from '@/lib/feedback';
 import { clearLastFailedGame, markLastFailedGame } from '@/lib/game-session';
 import { useGameStartTime } from '@/lib/game-timing';
+import {
+    createHintDemoController,
+    rectCenter,
+} from '@/lib/hint-demo';
+import type { HintDemoPoint } from '@/lib/hint-demo';
 import { dashboard } from '@/routes';
 
 const CHOICES = [
@@ -23,14 +28,14 @@ const CHOICES = [
 ];
 const DEFAULT_HINT = 'A thirsty plant needs water.';
 const TOTAL_ROUNDS = 1;
+const CORRECT_KEY = 'water';
 
 export function CauseEffect() {
     const game = useGamePlay();
     const {
-        hintText,
-        hintVisible,
+        demoPlaying,
         openHint,
-        closeHint,
+        endDemo,
         registerMiss,
         resetMissStreak,
         hintCount,
@@ -43,6 +48,9 @@ export function CauseEffect() {
     const [paused, setPaused] = useState(false);
     const [won, setWon] = useState(false);
     const [completedRounds, setCompletedRounds] = useState(0);
+    const [demoHighlight, setDemoHighlight] = useState(false);
+    const [handPos, setHandPos] = useState<HintDemoPoint | null>(null);
+    const choiceRefs = useRef(new Map<string, HTMLButtonElement>());
     const startTime = useGameStartTime();
     const complete = useGameCompletion(
         game.routePath,
@@ -56,12 +64,52 @@ export function CauseEffect() {
         instruction('The plant is sad. What does it need?');
     }, [instruction]);
 
+    useEffect(() => {
+        if (!demoPlaying) {
+            return;
+        }
+
+        const controller = createHintDemoController();
+        let cancelled = false;
+
+        void (async () => {
+            const node = choiceRefs.current.get(CORRECT_KEY);
+            const rect = node?.getBoundingClientRect();
+
+            if (!rect) {
+                endDemo();
+
+                return;
+            }
+
+            const center = rectCenter(rect);
+            setHandPos(center);
+            setDemoHighlight(true);
+            await controller.wait(900).finished;
+
+            if (cancelled) {
+                return;
+            }
+
+            setDemoHighlight(false);
+            setHandPos(null);
+            endDemo();
+        })();
+
+        return () => {
+            cancelled = true;
+            controller.cancelAll();
+            setDemoHighlight(false);
+            setHandPos(null);
+        };
+    }, [demoPlaying, endDemo]);
+
     const handleExit = useCallback(() => {
         router.visit(dashboard.url());
     }, []);
 
     function pick(choice: (typeof CHOICES)[number]): void {
-        if (locked || paused || won) {
+        if (locked || paused || won || demoPlaying) {
             return;
         }
 
@@ -95,47 +143,8 @@ export function CauseEffect() {
             onPause={() => setPaused(true)}
             onResume={() => setPaused(false)}
             onExit={handleExit}
-            hint={
-                hintVisible ? (
-                    <div
-                        className={`absolute right-4 left-4 z-30 mx-auto max-w-lg rounded-2xl border-2 border-[#FFC800] bg-[#FFF8D6] px-4 py-3 ${gameChromeHintPanelClearanceClassName}`}
-                    >
-                        <div className="flex items-start justify-between gap-3">
-                            <div className="flex-1 space-y-3">
-                                <p className="text-sm font-bold text-[#3C3C3C] sm:text-base">
-                                    <span className="mr-1">💡</span>
-                                    {hintText}
-                                </p>
-                                <div className="relative rounded-xl border-2 border-[#FFE082] bg-white/60 p-3">
-                                    <p className="mb-2 text-xs font-bold text-[#777777]">
-                                        Demo: water helps plants grow
-                                    </p>
-                                    <div className="flex items-center justify-center gap-2">
-                                        <span className="text-4xl">🥀</span>
-                                        <span className="text-xl font-black text-[#B8B8B8]">
-                                            + 💧
-                                        </span>
-                                        <span className="text-4xl">🌻</span>
-                                    </div>
-                                    <span className="hint-hand-demo hint-hand-tap top-1/2 left-[52%]">
-                                        👆
-                                    </span>
-                                </div>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={closeHint}
-                                aria-label="Close hint"
-                                className="shrink-0 text-sm font-black text-[#777777]"
-                            >
-                                ✕
-                            </button>
-                        </div>
-                    </div>
-                ) : null
-            }
         >
-            {!hintVisible && (
+            {!demoPlaying && (
                 <button
                     type="button"
                     onClick={openHint}
@@ -166,25 +175,41 @@ export function CauseEffect() {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-5">
-                    {CHOICES.map((choice) => (
-                        <button
-                            key={choice.key}
-                            type="button"
-                            disabled={locked || paused || won}
-                            onClick={() => {
-                                playPop();
-                                pick(choice);
-                            }}
-                            aria-label={choice.key}
-                            className={`flex size-24 items-center justify-center rounded-3xl bg-white text-5xl shadow-[0_6px_0_rgba(0,0,0,0.12)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_0_rgba(0,0,0,0.12)] active:translate-y-0.5 active:scale-[0.97] active:shadow-[0_3px_0_rgba(0,0,0,0.12)] disabled:pointer-events-none disabled:opacity-70 sm:size-28 sm:text-6xl ${
-                                shake === choice.key ? 'animate-wiggle' : ''
-                            }`}
-                        >
-                            {choice.emoji}
-                        </button>
-                    ))}
+                    {CHOICES.map((choice) => {
+                        const isDemoTarget =
+                            demoHighlight && choice.key === CORRECT_KEY;
+
+                        return (
+                            <button
+                                key={choice.key}
+                                ref={(node) => {
+                                    if (node) {
+                                        choiceRefs.current.set(choice.key, node);
+                                    } else {
+                                        choiceRefs.current.delete(choice.key);
+                                    }
+                                }}
+                                type="button"
+                                disabled={
+                                    locked || paused || won || demoPlaying
+                                }
+                                onClick={() => {
+                                    playPop();
+                                    pick(choice);
+                                }}
+                                aria-label={choice.key}
+                                className={`flex size-24 items-center justify-center rounded-3xl bg-white text-5xl shadow-[0_6px_0_rgba(0,0,0,0.12)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_0_rgba(0,0,0,0.12)] active:translate-y-0.5 active:scale-[0.97] active:shadow-[0_3px_0_rgba(0,0,0,0.12)] disabled:pointer-events-none disabled:opacity-70 sm:size-28 sm:text-6xl ${
+                                    shake === choice.key ? 'animate-wiggle' : ''
+                                } ${isDemoTarget ? 'ring-4 ring-[#58CC02] ring-offset-2' : ''}`}
+                            >
+                                {choice.emoji}
+                            </button>
+                        );
+                    })}
                 </div>
             </div>
+
+            {handPos && <HintHand x={handPos.x} y={handPos.y} />}
 
             {won && <RewardOverlay stars={3} gameRoute={game.routePath} />}
         </MatchingGameShell>

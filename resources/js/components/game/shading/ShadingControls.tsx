@@ -13,8 +13,6 @@ import type { ShadingDrawingTool } from '@/components/game/shading/drawing-layer
 
 type ShadingControlsProps = {
     tool: ShadingDrawingTool;
-    brushSize: number;
-    brushSizes: number[];
     allowUndo: boolean;
     allowEraser: boolean;
     allowHints: boolean;
@@ -24,8 +22,7 @@ type ShadingControlsProps = {
     hasDrawing: boolean;
     checking: boolean;
     disabled?: boolean;
-    onToolChange: (tool: ShadingDrawingTool) => void;
-    onBrushSizeChange: (size: number) => void;
+    onToolChange: (tool: Exclude<ShadingDrawingTool, 'none'>) => void;
     onUndo: () => void;
     onRedo: () => void;
     onReset: () => void;
@@ -41,8 +38,6 @@ const actionButtonClassName =
 
 export function ShadingControls({
     tool,
-    brushSize,
-    brushSizes,
     allowUndo,
     allowEraser,
     allowHints,
@@ -53,7 +48,6 @@ export function ShadingControls({
     checking,
     disabled = false,
     onToolChange,
-    onBrushSizeChange,
     onUndo,
     onRedo,
     onReset,
@@ -105,30 +99,6 @@ export function ShadingControls({
                     </button>
                 )}
             </div>
-
-            <label className="flex min-h-12 items-center gap-2 rounded-2xl border-2 border-slate-200 bg-white px-3 text-sm font-black text-[#1E3A5F]">
-                <span className="hidden md:inline">
-                    {t('shading_brush_size')}
-                </span>
-                <span className="md:hidden" aria-hidden="true">
-                    {brushSize}px
-                </span>
-                <select
-                    value={brushSize}
-                    onChange={(event) =>
-                        onBrushSizeChange(Number(event.target.value))
-                    }
-                    disabled={disabled}
-                    aria-label={t('shading_brush_size')}
-                    className="min-h-10 rounded-xl bg-slate-100 px-2 font-black outline-none focus-visible:ring-2 focus-visible:ring-duo-blue"
-                >
-                    {brushSizes.map((size) => (
-                        <option key={size} value={size}>
-                            {size}px
-                        </option>
-                    ))}
-                </select>
-            </label>
 
             {allowUndo && (
                 <div

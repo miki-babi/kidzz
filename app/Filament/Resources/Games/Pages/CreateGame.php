@@ -30,6 +30,10 @@ class CreateGame extends CreateRecord
             return route('shading.builder.edit', $this->getRecord());
         }
 
+        if ($this->getRecord()->engine === GameEngine::Tracing) {
+            return route('tracing.builder.edit', $this->getRecord());
+        }
+
         return parent::getRedirectUrl();
     }
 }

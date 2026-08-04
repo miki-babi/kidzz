@@ -3,11 +3,13 @@
 namespace Tests\Feature\Shading;
 
 use App\Models\Game;
+use App\Models\GameRegion;
 use App\Models\GameVersion;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class ShadingDraftSaveTest extends TestCase
@@ -53,15 +55,6 @@ class ShadingDraftSaveTest extends TestCase
                 'regions' => [
                     [
                         'key' => 'sun',
-                        'name' => 'Sun',
-                        'maskColor' => '#ff0000',
-                        'targetColor' => '#f59e0b',
-                        'required' => true,
-                        'requiredCoverage' => 0.8,
-                        'colorTolerance' => 32,
-                        'hint' => null,
-                        'points' => 10,
-                        'sortOrder' => 0,
                         'commands' => [
                             [
                                 'type' => 'polygon',
@@ -107,7 +100,12 @@ class ShadingDraftSaveTest extends TestCase
         $response->assertOk()
             ->assertJsonPath('draft.revision', 2)
             ->assertJsonPath('draft.regions.0.key', 'sun')
-            ->assertJsonPath('draft.regions.0.pixelCount', 25);
+            ->assertJsonPath('draft.regions.0.pixelCount', 25)
+            ->assertJsonPath('draft.editorState.regions.0.key', 'sun')
+            ->assertJsonPath('draft.editorState.regions.0.maskColor', '#ff0000')
+            ->assertJsonPath('draft.editorState.regions.0.targetColor', '#f59e0b')
+            ->assertJsonPath('draft.editorState.regions.0.name', 'Sun')
+            ->assertJsonPath('draft.editorState.regions.0.commands.0.type', 'polygon');
 
         $this->assertDatabaseHas('game_regions', [
             'game_version_id' => $draft->id,
@@ -116,8 +114,113 @@ class ShadingDraftSaveTest extends TestCase
         ]);
 
         $draft->refresh();
+        $this->assertSame(
+            ['key', 'commands'],
+            array_keys($draft->editor_state['regions'][0] ?? []),
+        );
         $this->assertNotNull($draft->mask_path);
         Storage::disk('public')->assertExists($draft->mask_path);
+    }
+
+    public function test_builder_payload_merges_region_metadata_into_editor_state(): void
+    {
+        Storage::fake('public');
+
+        $admin = User::factory()->create([
+            'is_admin' => true,
+            'email_verified_at' => now(),
+        ]);
+        $game = Game::factory()->shading()->create([
+            'routePath' => 'shade-merge',
+        ]);
+        $draft = GameVersion::factory()->forGame($game)->draft()->create([
+            'version' => 1,
+            'revision' => 1,
+            'width' => 8,
+            'height' => 8,
+            'editor_state' => [
+                'regions' => [
+                    [
+                        'key' => 'body',
+                        'commands' => [
+                            [
+                                'type' => 'polygon',
+                                'points' => [
+                                    ['x' => 1, 'y' => 1],
+                                    ['x' => 4, 'y' => 1],
+                                    ['x' => 4, 'y' => 4],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+            'settings' => [
+                'allowUndo' => true,
+                'allowEraser' => true,
+                'allowHints' => true,
+                'palette' => ['#ef4444'],
+                'brushSizes' => [8],
+                'defaultBrushSize' => 8,
+            ],
+            'rewards' => [
+                'starThresholds' => [70, 85, 95],
+            ],
+        ]);
+
+        GameRegion::factory()->create([
+            'game_version_id' => $draft->id,
+            'key' => 'body',
+            'name' => 'Body',
+            'mask_color' => '#010000',
+            'target_color' => '#22c55e',
+            'required' => true,
+            'required_coverage' => 0.75,
+            'color_tolerance' => 28,
+            'points' => 12,
+            'sort_order' => 0,
+        ]);
+
+        $response = $this->actingAs($admin)->get(
+            route('shading.builder.edit', $game),
+        );
+
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('game-builder/shading/edit')
+            ->where('draft.editorState.regions.0.key', 'body')
+            ->where('draft.editorState.regions.0.maskColor', '#010000')
+            ->where('draft.editorState.regions.0.targetColor', '#22c55e')
+            ->where('draft.editorState.regions.0.name', 'Body')
+            ->where('draft.editorState.regions.0.requiredCoverage', 0.75)
+            ->has('draft.editorState.regions.0.commands', 1)
+        );
+    }
+
+    public function test_admin_can_open_the_standalone_draft_preview_page(): void
+    {
+        $admin = User::factory()->create([
+            'is_admin' => true,
+            'email_verified_at' => now(),
+        ]);
+        $game = Game::factory()->shading()->create([
+            'name' => 'Standalone Preview',
+            'routePath' => 'standalone-preview',
+        ]);
+
+        $response = $this->actingAs($admin)->get(
+            route('shading.builder.preview', [
+                'game' => $game,
+                'channel' => 'preview-channel',
+            ]),
+        );
+
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('game-builder/shading/preview')
+            ->where('gameName', 'Standalone Preview')
+            ->where('channel', 'preview-channel')
+        );
     }
 
     public function test_draft_save_rejects_revision_conflicts_with_json(): void

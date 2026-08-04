@@ -4,23 +4,38 @@ import { persistHintUsed, resolveHintText } from '@/lib/game-hints';
 
 const MISSES_BEFORE_HINT = 3;
 
-export function useGameHint(fallbackHint: string) {
+/**
+ * Shared hint lifecycle for shell games.
+ * `openHint` starts a live show-then-reset demo (`demoPlaying`);
+ * shells call `endDemo` when the animation finishes.
+ */
+export function useGameHint(fallbackHint: string = '') {
     const game = useGamePlay();
-    const [hintVisible, setHintVisible] = useState(false);
+    const [demoPlaying, setDemoPlaying] = useState(false);
     const [hintCount, setHintCount] = useState(0);
     const [retryCount, setRetryCount] = useState(0);
     const missStreakRef = useRef(0);
+    const demoPlayingRef = useRef(false);
     const hintText = resolveHintText(game.hints, fallbackHint);
 
     const openHint = useCallback(() => {
-        setHintVisible(true);
+        if (demoPlayingRef.current) {
+            return;
+        }
+
+        demoPlayingRef.current = true;
+        setDemoPlaying(true);
         setHintCount((count) => count + 1);
         void persistHintUsed(game.routePath);
     }, [game.routePath]);
 
-    const closeHint = useCallback(() => {
-        setHintVisible(false);
+    const endDemo = useCallback(() => {
+        demoPlayingRef.current = false;
+        setDemoPlaying(false);
     }, []);
+
+    /** @deprecated Prefer endDemo — kept for retry flows that previously closed text panels. */
+    const closeHint = endDemo;
 
     const registerMiss = useCallback(() => {
         missStreakRef.current += 1;
@@ -40,8 +55,12 @@ export function useGameHint(fallbackHint: string) {
 
     return {
         hintText,
-        hintVisible,
+        /** True while a live hint demo is animating on the playfield. */
+        demoPlaying,
+        /** @deprecated Use demoPlaying — text panels are no longer shown. */
+        hintVisible: demoPlaying,
         openHint,
+        endDemo,
         closeHint,
         registerMiss,
         resetMissStreak,

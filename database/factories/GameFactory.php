@@ -58,6 +58,15 @@ class GameFactory extends Factory
         ]);
     }
 
+    public function tracing(): static
+    {
+        return $this->state(fn (): array => [
+            'engine' => GameEngine::Tracing,
+            'routePath' => 'trace-'.fake()->unique()->numerify('####'),
+            'category' => 'Communication Skill',
+        ]);
+    }
+
     public function matching(): static
     {
         return $this->state(fn (): array => [

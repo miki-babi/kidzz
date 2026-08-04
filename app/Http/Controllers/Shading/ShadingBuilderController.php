@@ -25,4 +25,15 @@ class ShadingBuilderController extends Controller
             ShadingConfigPresenter::toBuilderPayload($game, $draft->load('regions')),
         );
     }
+
+    public function preview(Request $request, Game $game): Response
+    {
+        abort_unless($request->user()?->can('manage', $game), 403);
+        abort_unless($game->engine === GameEngine::Shading, 404);
+
+        return Inertia::render('game-builder/shading/preview', [
+            'gameName' => $game->name,
+            'channel' => $request->string('channel')->limit(100)->toString(),
+        ]);
+    }
 }

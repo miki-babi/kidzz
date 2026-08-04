@@ -386,6 +386,14 @@
     pointer-events: none;
 }
 
+.hint-hand-demo__img {
+    display: block;
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    user-select: none;
+}
+
 .hint-hand-tap {
     animation: hint-hand-tap 1.2s ease-in-out infinite;
 }

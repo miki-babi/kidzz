@@ -3,8 +3,10 @@
 namespace App\Support;
 
 use App\Models\Game;
+use App\Models\GameRegion;
 use App\Models\GameVersion;
 use Illuminate\Filesystem\FilesystemAdapter;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 
 class ShadingConfigPresenter
@@ -73,27 +75,88 @@ class ShadingConfigPresenter
                 'previewArtworkUrl' => self::url($disk, $draft->preview_artwork_path),
                 'thumbnailUrl' => self::url($disk, $draft->thumbnail_path),
                 'maskUrl' => self::url($disk, $draft->mask_path),
-                'editorState' => $draft->editor_state ?? ['regions' => []],
+                'editorState' => self::mergeEditorState(
+                    $draft->editor_state ?? ['regions' => []],
+                    $draft->regions,
+                ),
                 'settings' => $draft->settings ?? [],
                 'rewards' => $draft->rewards ?? ['starThresholds' => [70, 85, 95]],
                 'difficultyScore' => $draft->difficulty_score,
                 'difficultyLevel' => $draft->difficulty_level,
-                'regions' => $draft->regions->map(fn ($region) => [
+                'regions' => $draft->regions->map(fn (GameRegion $region) => [
                     'key' => $region->key,
                     'name' => $region->name,
                     'maskColor' => $region->mask_color,
                     'targetColor' => $region->target_color,
-                    'required' => $region->required,
-                    'requiredCoverage' => $region->required_coverage,
-                    'colorTolerance' => $region->color_tolerance,
+                    'required' => (bool) $region->required,
+                    'requiredCoverage' => (float) $region->required_coverage,
+                    'colorTolerance' => (int) $region->color_tolerance,
                     'hint' => $region->hint,
-                    'points' => $region->points,
-                    'sortOrder' => $region->sort_order,
-                    'pixelCount' => $region->pixel_count,
+                    'points' => (int) $region->points,
+                    'sortOrder' => (int) $region->sort_order,
+                    'pixelCount' => (int) $region->pixel_count,
                     'bounds' => $region->bounds_json,
                 ])->values()->all(),
             ],
         ];
+    }
+
+    /**
+     * Editor state only persists geometry (key + commands) after FormRequest
+     * validation. Rebuild full editor regions from game_regions metadata.
+     *
+     * @param  array<string, mixed>  $editorState
+     * @param  Collection<int, GameRegion>  $regions
+     * @return array{regions: list<array<string, mixed>>}
+     */
+    public static function mergeEditorState(array $editorState, Collection $regions): array
+    {
+        /** @var Collection<string, GameRegion> $metadataByKey */
+        $metadataByKey = $regions->keyBy(fn (GameRegion $region): string => $region->key);
+        $editorRegions = $editorState['regions'] ?? [];
+
+        if (! is_array($editorRegions)) {
+            $editorRegions = [];
+        }
+
+        $merged = [];
+
+        foreach ($editorRegions as $editorRegion) {
+            if (! is_array($editorRegion) || ! is_string($editorRegion['key'] ?? null)) {
+                continue;
+            }
+
+            $key = $editorRegion['key'];
+            $meta = $metadataByKey->get($key);
+            $commands = is_array($editorRegion['commands'] ?? null)
+                ? $editorRegion['commands']
+                : [];
+
+            if (! $meta instanceof GameRegion) {
+                $merged[] = [
+                    'key' => $key,
+                    'commands' => $commands,
+                ];
+
+                continue;
+            }
+
+            $merged[] = [
+                'key' => $meta->key,
+                'name' => $meta->name,
+                'maskColor' => $meta->mask_color,
+                'targetColor' => $meta->target_color,
+                'required' => (bool) $meta->required,
+                'requiredCoverage' => (float) $meta->required_coverage,
+                'colorTolerance' => (int) $meta->color_tolerance,
+                'hint' => $meta->hint,
+                'points' => (int) $meta->points,
+                'sortOrder' => (int) $meta->sort_order,
+                'commands' => $commands,
+            ];
+        }
+
+        return ['regions' => $merged];
     }
 
     private static function url(FilesystemAdapter $disk, ?string $path): ?string

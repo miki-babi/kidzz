@@ -161,6 +161,7 @@ class GameSeeder extends Seeder
                 'description' => 'Trace A, B, C, and D by following the green dots.',
                 'category' => 'Communication Skill',
                 'routePath' => 'trace-english',
+                'engine' => 'tracing',
                 'imagePath' => 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=600',
                 'metadata' => $this->gameMetadata(
                     level: 1,
@@ -201,6 +202,7 @@ class GameSeeder extends Seeder
                 'description' => 'Trace ሀ, ለ, ጠ, and በ by following the green dots.',
                 'category' => 'Communication Skill',
                 'routePath' => 'trace-amharic',
+                'engine' => 'tracing',
                 'imagePath' => 'https://images.unsplash.com/photo-1456513086600-f7857adb3f63?w=600',
                 'metadata' => $this->gameMetadata(
                     level: 1,
@@ -238,11 +240,13 @@ class GameSeeder extends Seeder
             ],
         ];
 
+        $seedTracing = new Support\SeedTracingGameVersions;
+
         foreach ($games as $game) {
             $metadata = $game['metadata'] ?? [];
             unset($game['metadata']);
 
-            Game::query()->updateOrCreate(
+            $record = Game::query()->updateOrCreate(
                 ['routePath' => $game['routePath']],
                 [
                     ...$game,
@@ -250,6 +254,14 @@ class GameSeeder extends Seeder
                     ...$metadata,
                 ],
             );
+
+            if ($record->routePath === 'trace-english') {
+                $seedTracing->handle($record, Support\TracingGlyphSeedData::latin());
+            }
+
+            if ($record->routePath === 'trace-amharic') {
+                $seedTracing->handle($record, Support\TracingGlyphSeedData::amharic());
+            }
         }
     }
 

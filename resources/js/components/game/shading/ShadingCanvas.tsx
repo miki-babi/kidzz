@@ -1,45 +1,40 @@
 import type Konva from 'konva';
 import type { KonvaEventObject } from 'konva/lib/Node';
-import { Maximize2, Minus, Plus } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-    Circle,
-    Group,
-    Image as KonvaImage,
-    Layer,
-    Line,
-    Rect,
-    Stage,
-} from 'react-konva';
+import { Group, Image as KonvaImage, Layer, Rect, Stage } from 'react-konva';
 import type { ShadingStroke } from '@/components/game/shading/drawing-layer';
-import { clampZoom } from '@/lib/shading/coords';
+import {
+    createRegionOverlayCanvases,
+    DEFAULT_REGION_BORDER_THICKNESS,
+    rasterizeClippedStrokeToImageData,
+    rasterizeStrokesToImageData,
+} from '@/components/game/shading/drawing-layer';
 import type { Point, ShadingDefinition } from '@/types/shading';
+
+const REGION_BASE_BORDER_COLOR = { r: 0, g: 0, b: 0 } as const;
+const SELECTION_BORDER_COLOR = { r: 37, g: 99, b: 235 } as const;
+const HINT_BORDER_COLOR = { r: 245, g: 158, b: 11 } as const;
+const FAILED_BORDER_COLOR = { r: 239, g: 68, b: 68 } as const;
 
 type ViewState = {
     x: number;
     y: number;
-    zoom: number;
-};
-
-type PinchState = {
-    startDistance: number;
-    startZoom: number;
-    nativeCenter: Point;
 };
 
 type ShadingCanvasProps = {
     definition: ShadingDefinition;
     strokes: ShadingStroke[];
     activeStroke: ShadingStroke | null;
+    selectedRegionKey: string | null;
+    maskImageData: ImageData | null;
+    tool: 'brush' | 'eraser' | 'none';
     failedRegionKeys: string[];
     hintRegionKey: string | null;
     disabled?: boolean;
     ariaLabel: string;
-    zoomLabel: string;
-    zoomInLabel: string;
-    zoomOutLabel: string;
-    resetViewLabel: string;
-    onBeginStroke: (point: Point) => void;
+    onHitTestRegion: (point: Point) => string | null;
+    onSelectRegion: (regionKey: string) => void;
+    onBeginStroke: (point: Point, regionKey?: string) => void;
     onAppendStrokePoint: (point: Point) => void;
     onFinishStroke: () => void;
     onCancelStroke: () => void;
@@ -83,33 +78,38 @@ function useCanvasImage(url: string): {
     return { image, error };
 }
 
-function flattenPoints(points: Point[]): number[] {
-    return points.flatMap((point) => [point.x, point.y]);
-}
+function imageDataToCanvas(imageData: ImageData): HTMLCanvasElement | null {
+    if (typeof document === 'undefined') {
+        return null;
+    }
 
-function pointerDistance(a: Point, b: Point): number {
-    return Math.hypot(a.x - b.x, a.y - b.y);
-}
+    const canvas = document.createElement('canvas');
+    canvas.width = imageData.width;
+    canvas.height = imageData.height;
+    const context = canvas.getContext('2d');
 
-function pointerCenter(a: Point, b: Point): Point {
-    return {
-        x: (a.x + b.x) / 2,
-        y: (a.y + b.y) / 2,
-    };
+    if (!context) {
+        return null;
+    }
+
+    context.putImageData(imageData, 0, 0);
+
+    return canvas;
 }
 
 export function ShadingCanvas({
     definition,
     strokes,
     activeStroke,
+    selectedRegionKey,
+    maskImageData,
+    tool,
     failedRegionKeys,
     hintRegionKey,
     disabled = false,
     ariaLabel,
-    zoomLabel,
-    zoomInLabel,
-    zoomOutLabel,
-    resetViewLabel,
+    onHitTestRegion,
+    onSelectRegion,
     onBeginStroke,
     onAppendStrokePoint,
     onFinishStroke,
@@ -118,20 +118,17 @@ export function ShadingCanvas({
     const containerRef = useRef<HTMLDivElement>(null);
     const stageRef = useRef<Konva.Stage>(null);
     const viewportRef = useRef({ width: 0, height: 0 });
-    const viewRef = useRef<ViewState>({ x: 0, y: 0, zoom: 1 });
+    const viewRef = useRef<ViewState>({ x: 0, y: 0 });
     const initializedRef = useRef(false);
     const spacePressedRef = useRef(false);
     const drawingPointerRef = useRef<number | null>(null);
     const panningPointerRef = useRef<number | null>(null);
     const panLastRef = useRef<Point | null>(null);
     const touchPointersRef = useRef(new Map<number, Point>());
-    const pinchRef = useRef<PinchState | null>(null);
-    const pinchActiveRef = useRef(false);
     const [viewport, setViewport] = useState({ width: 0, height: 0 });
     const [view, setViewState] = useState<ViewState>({
         x: 0,
         y: 0,
-        zoom: 1,
     });
     const { image: artwork, error: artworkError } = useCanvasImage(
         definition.artworkUrl,
@@ -150,7 +147,7 @@ export function ShadingCanvas({
             ),
         );
     }, [definition.height, definition.width, viewport.height, viewport.width]);
-    const actualScale = baseScale * view.zoom;
+    const actualScale = baseScale;
 
     const setView = useCallback(
         (next: ViewState | ((current: ViewState) => ViewState)): void => {
@@ -184,7 +181,7 @@ export function ShadingCanvas({
 
             if (!initializedRef.current) {
                 initializedRef.current = true;
-                setView({ x: next.width / 2, y: next.height / 2, zoom: 1 });
+                setView({ x: next.width / 2, y: next.height / 2 });
 
                 return;
             }
@@ -258,10 +255,13 @@ export function ShadingCanvas({
     const toNativePoint = useCallback(
         (screenPoint: Point, shouldClamp = true): Point => {
             const current = viewRef.current;
-            const scale = baseScale * current.zoom;
             const point = {
-                x: (screenPoint.x - current.x) / scale + definition.width / 2,
-                y: (screenPoint.y - current.y) / scale + definition.height / 2,
+                x:
+                    (screenPoint.x - current.x) / baseScale +
+                    definition.width / 2,
+                y:
+                    (screenPoint.y - current.y) / baseScale +
+                    definition.height / 2,
             };
 
             if (!shouldClamp) {
@@ -275,76 +275,6 @@ export function ShadingCanvas({
         },
         [baseScale, definition.height, definition.width],
     );
-
-    const zoomAt = useCallback(
-        (screenPoint: Point, nextZoom: number): void => {
-            const current = viewRef.current;
-            const zoom = clampZoom(nextZoom);
-            const oldScale = baseScale * current.zoom;
-            const nextScale = baseScale * zoom;
-            const native = {
-                x:
-                    (screenPoint.x - current.x) / oldScale +
-                    definition.width / 2,
-                y:
-                    (screenPoint.y - current.y) / oldScale +
-                    definition.height / 2,
-            };
-
-            setView({
-                zoom,
-                x:
-                    screenPoint.x -
-                    (native.x - definition.width / 2) * nextScale,
-                y:
-                    screenPoint.y -
-                    (native.y - definition.height / 2) * nextScale,
-            });
-        },
-        [baseScale, definition.height, definition.width, setView],
-    );
-
-    const beginPinch = useCallback((): void => {
-        const points = [...touchPointersRef.current.values()];
-
-        if (points.length < 2) {
-            return;
-        }
-
-        const center = pointerCenter(points[0], points[1]);
-        pinchRef.current = {
-            startDistance: Math.max(1, pointerDistance(points[0], points[1])),
-            startZoom: viewRef.current.zoom,
-            nativeCenter: toNativePoint(center, false),
-        };
-        pinchActiveRef.current = true;
-        drawingPointerRef.current = null;
-        onCancelStroke();
-    }, [onCancelStroke, toNativePoint]);
-
-    const updatePinch = useCallback((): void => {
-        const points = [...touchPointersRef.current.values()];
-        const pinch = pinchRef.current;
-
-        if (points.length < 2 || !pinch) {
-            return;
-        }
-
-        const center = pointerCenter(points[0], points[1]);
-        const distance = pointerDistance(points[0], points[1]);
-        const zoom = clampZoom(
-            pinch.startZoom * (distance / pinch.startDistance),
-        );
-        const scale = baseScale * zoom;
-
-        setView({
-            zoom,
-            x: center.x - (pinch.nativeCenter.x - definition.width / 2) * scale,
-            y:
-                center.y -
-                (pinch.nativeCenter.y - definition.height / 2) * scale,
-        });
-    }, [baseScale, definition.height, definition.width, setView]);
 
     const handlePointerDown = useCallback(
         (event: KonvaEventObject<PointerEvent>): void => {
@@ -371,7 +301,8 @@ export function ShadingCanvas({
                 touchPointersRef.current.set(event.evt.pointerId, screenPoint);
 
                 if (touchPointersRef.current.size >= 2) {
-                    beginPinch();
+                    drawingPointerRef.current = null;
+                    onCancelStroke();
 
                     return;
                 }
@@ -396,18 +327,31 @@ export function ShadingCanvas({
                 return;
             }
 
+            const regionAtPoint = onHitTestRegion(native);
+
+            if (!regionAtPoint) {
+                return;
+            }
+
+            if (regionAtPoint !== selectedRegionKey || tool === 'none') {
+                onSelectRegion(regionAtPoint);
+            }
+
             drawingPointerRef.current = event.evt.pointerId;
-            onBeginStroke(native);
+            onBeginStroke(native, regionAtPoint);
         },
         [
-            beginPinch,
             definition.height,
             definition.width,
             disabled,
             onBeginStroke,
             onCancelStroke,
+            onHitTestRegion,
+            onSelectRegion,
+            selectedRegionKey,
             stagePointFromClient,
             toNativePoint,
+            tool,
         ],
     );
 
@@ -421,12 +365,7 @@ export function ShadingCanvas({
             if (event.evt.pointerType === 'touch') {
                 touchPointersRef.current.set(event.evt.pointerId, screenPoint);
 
-                if (
-                    touchPointersRef.current.size >= 2 ||
-                    pinchActiveRef.current
-                ) {
-                    updatePinch();
-
+                if (touchPointersRef.current.size >= 2) {
                     return;
                 }
             }
@@ -458,7 +397,6 @@ export function ShadingCanvas({
             setView,
             stagePointFromClient,
             toNativePoint,
-            updatePinch,
         ],
     );
 
@@ -469,18 +407,6 @@ export function ShadingCanvas({
             if (panningPointerRef.current === event.evt.pointerId) {
                 panningPointerRef.current = null;
                 panLastRef.current = null;
-            }
-
-            if (pinchActiveRef.current) {
-                if (touchPointersRef.current.size < 2) {
-                    pinchRef.current = null;
-                }
-
-                if (touchPointersRef.current.size === 0) {
-                    pinchActiveRef.current = false;
-                }
-
-                return;
             }
 
             if (drawingPointerRef.current === event.evt.pointerId) {
@@ -497,57 +423,139 @@ export function ShadingCanvas({
             drawingPointerRef.current = null;
             panningPointerRef.current = null;
             panLastRef.current = null;
-            pinchRef.current = null;
-            pinchActiveRef.current = false;
             onCancelStroke();
         },
         [onCancelStroke],
     );
 
-    const handleWheel = useCallback(
-        (event: KonvaEventObject<WheelEvent>): void => {
-            event.evt.preventDefault();
-            const pointer = stageRef.current?.getPointerPosition();
-
-            if (!pointer) {
-                return;
-            }
-
-            const factor = Math.exp(-event.evt.deltaY * 0.0015);
-            zoomAt(pointer, viewRef.current.zoom * factor);
-        },
-        [zoomAt],
+    const selectedRegion = useMemo(
+        () =>
+            definition.regions.find(
+                (region) => region.key === selectedRegionKey,
+            ) ?? null,
+        [definition.regions, selectedRegionKey],
     );
+    const hintRegion = useMemo(
+        () =>
+            definition.regions.find((region) => region.key === hintRegionKey) ??
+            null,
+        [definition.regions, hintRegionKey],
+    );
+    const baseRegionOverlays = useMemo(() => {
+        if (!maskImageData) {
+            return [];
+        }
 
-    const resetView = useCallback((): void => {
-        setView({
-            x: viewportRef.current.width / 2,
-            y: viewportRef.current.height / 2,
-            zoom: 1,
+        return definition.regions.map((region) => ({
+            key: region.key,
+            overlay: createRegionOverlayCanvases(maskImageData, region, {
+                borderColor: REGION_BASE_BORDER_COLOR,
+                borderThickness: DEFAULT_REGION_BORDER_THICKNESS,
+            }),
+        }));
+    }, [definition.regions, maskImageData]);
+    const selectionOverlay = useMemo(() => {
+        if (!maskImageData || !selectedRegion) {
+            return null;
+        }
+
+        return createRegionOverlayCanvases(maskImageData, selectedRegion, {
+            borderColor: SELECTION_BORDER_COLOR,
+            borderThickness: DEFAULT_REGION_BORDER_THICKNESS,
         });
-    }, [setView]);
+    }, [maskImageData, selectedRegion]);
+    const hintOverlay = useMemo(() => {
+        if (
+            !maskImageData ||
+            !hintRegion ||
+            hintRegion.key === selectedRegionKey
+        ) {
+            return null;
+        }
 
-    const zoomFromCenter = useCallback(
-        (factor: number): void => {
-            zoomAt(
-                {
-                    x: viewportRef.current.width / 2,
-                    y: viewportRef.current.height / 2,
-                },
-                viewRef.current.zoom * factor,
-            );
-        },
-        [zoomAt],
-    );
+        return createRegionOverlayCanvases(maskImageData, hintRegion, {
+            borderColor: HINT_BORDER_COLOR,
+            borderThickness: DEFAULT_REGION_BORDER_THICKNESS,
+        });
+    }, [hintRegion, maskImageData, selectedRegionKey]);
+    const failedOverlays = useMemo(() => {
+        if (!maskImageData || failedRegionKeys.length === 0) {
+            return [];
+        }
 
-    const failedRegions = definition.regions.filter((region) =>
-        failedRegionKeys.includes(region.key),
-    );
-    const hintRegion = definition.regions.find(
-        (region) => region.key === hintRegionKey,
-    );
-    const visibleStrokes = activeStroke ? [...strokes, activeStroke] : strokes;
-    const zoomPercent = Math.round(view.zoom * 100);
+        return definition.regions
+            .filter(
+                (region) =>
+                    failedRegionKeys.includes(region.key) &&
+                    region.key !== selectedRegionKey,
+            )
+            .map((region) => ({
+                key: region.key,
+                overlay: createRegionOverlayCanvases(maskImageData, region, {
+                    borderColor: FAILED_BORDER_COLOR,
+                    borderThickness: DEFAULT_REGION_BORDER_THICKNESS,
+                }),
+            }));
+    }, [
+        definition.regions,
+        failedRegionKeys,
+        maskImageData,
+        selectedRegionKey,
+    ]);
+    const finishedStrokesCanvas = useMemo(() => {
+        if (strokes.length === 0) {
+            return null;
+        }
+
+        return imageDataToCanvas(
+            rasterizeStrokesToImageData(
+                definition.width,
+                definition.height,
+                strokes,
+                maskImageData
+                    ? {
+                          mask: maskImageData,
+                          regions: definition.regions,
+                      }
+                    : undefined,
+            ),
+        );
+    }, [
+        definition.height,
+        definition.regions,
+        definition.width,
+        maskImageData,
+        strokes,
+    ]);
+    const activeStrokeCanvas = useMemo(() => {
+        if (!activeStroke || !maskImageData) {
+            return null;
+        }
+
+        const region = definition.regions.find(
+            (entry) => entry.key === activeStroke.regionKey,
+        );
+
+        if (!region) {
+            return null;
+        }
+
+        return imageDataToCanvas(
+            rasterizeClippedStrokeToImageData(
+                definition.width,
+                definition.height,
+                activeStroke,
+                maskImageData,
+                region,
+            ),
+        );
+    }, [
+        activeStroke,
+        definition.height,
+        definition.regions,
+        definition.width,
+        maskImageData,
+    ]);
 
     return (
         <div
@@ -566,10 +574,17 @@ export function ShadingCanvas({
                     onPointerMove={handlePointerMove}
                     onPointerUp={handlePointerUp}
                     onPointerCancel={handlePointerCancel}
-                    onWheel={handleWheel}
                     className="touch-none"
+                    style={{
+                        cursor:
+                            tool === 'none'
+                                ? 'pointer'
+                                : tool === 'eraser'
+                                  ? 'cell'
+                                  : 'crosshair',
+                    }}
                 >
-                    <Layer>
+                    <Layer listening={false}>
                         <Group
                             x={view.x}
                             y={view.y}
@@ -584,8 +599,36 @@ export function ShadingCanvas({
                                 width={definition.width}
                                 height={definition.height}
                                 fill="#ffffff"
-                                listening={false}
                             />
+                            {artwork && (
+                                <KonvaImage
+                                    image={artwork}
+                                    x={0}
+                                    y={0}
+                                    width={definition.width}
+                                    height={definition.height}
+                                />
+                            )}
+                            {baseRegionOverlays.map(({ key, overlay }) => (
+                                <KonvaImage
+                                    key={`region-fill-${key}`}
+                                    image={overlay.fill}
+                                    x={0}
+                                    y={0}
+                                    width={definition.width}
+                                    height={definition.height}
+                                />
+                            ))}
+                            {baseRegionOverlays.map(({ key, overlay }) => (
+                                <KonvaImage
+                                    key={`region-border-${key}`}
+                                    image={overlay.border}
+                                    x={0}
+                                    y={0}
+                                    width={definition.width}
+                                    height={definition.height}
+                                />
+                            ))}
                         </Group>
                     </Layer>
 
@@ -598,55 +641,29 @@ export function ShadingCanvas({
                             scaleX={actualScale}
                             scaleY={actualScale}
                         >
-                            {visibleStrokes.map((stroke) => {
-                                const compositeOperation =
-                                    stroke.tool === 'eraser'
-                                        ? 'destination-out'
-                                        : 'source-over';
-
-                                if (stroke.points.length === 1) {
-                                    return (
-                                        <Circle
-                                            key={stroke.id}
-                                            x={stroke.points[0].x}
-                                            y={stroke.points[0].y}
-                                            radius={Math.max(
-                                                0.5,
-                                                stroke.brushSize / 2,
-                                            )}
-                                            fill={stroke.color}
-                                            globalCompositeOperation={
-                                                compositeOperation
-                                            }
-                                            listening={false}
-                                        />
-                                    );
-                                }
-
-                                return (
-                                    <Line
-                                        key={stroke.id}
-                                        points={flattenPoints(stroke.points)}
-                                        stroke={stroke.color}
-                                        strokeWidth={stroke.brushSize}
-                                        lineCap="round"
-                                        lineJoin="round"
-                                        globalCompositeOperation={
-                                            compositeOperation
-                                        }
-                                        listening={false}
-                                    />
-                                );
-                            })}
-
-                            {artwork && (
+                            {finishedStrokesCanvas && (
                                 <KonvaImage
-                                    image={artwork}
+                                    image={finishedStrokesCanvas}
                                     x={0}
                                     y={0}
                                     width={definition.width}
                                     height={definition.height}
-                                    globalCompositeOperation="multiply"
+                                    listening={false}
+                                />
+                            )}
+
+                            {activeStrokeCanvas && activeStroke && (
+                                <KonvaImage
+                                    image={activeStrokeCanvas}
+                                    x={0}
+                                    y={0}
+                                    width={definition.width}
+                                    height={definition.height}
+                                    globalCompositeOperation={
+                                        activeStroke.tool === 'eraser'
+                                            ? 'destination-out'
+                                            : 'source-over'
+                                    }
                                     listening={false}
                                 />
                             )}
@@ -662,46 +679,34 @@ export function ShadingCanvas({
                             scaleX={actualScale}
                             scaleY={actualScale}
                         >
-                            {failedRegions.map((region) => (
-                                <Rect
-                                    key={`failed-${region.key}`}
-                                    x={region.bounds.minX}
-                                    y={region.bounds.minY}
-                                    width={
-                                        region.bounds.maxX -
-                                        region.bounds.minX +
-                                        1
-                                    }
-                                    height={
-                                        region.bounds.maxY -
-                                        region.bounds.minY +
-                                        1
-                                    }
-                                    stroke="#ef4444"
-                                    strokeWidth={3 / actualScale}
-                                    dash={[8 / actualScale, 6 / actualScale]}
-                                    fill="rgba(239,68,68,0.08)"
+                            {failedOverlays.map(({ key, overlay }) => (
+                                <KonvaImage
+                                    key={`failed-border-${key}`}
+                                    image={overlay.border}
+                                    x={0}
+                                    y={0}
+                                    width={definition.width}
+                                    height={definition.height}
                                 />
                             ))}
 
-                            {hintRegion && (
-                                <Rect
-                                    x={hintRegion.bounds.minX}
-                                    y={hintRegion.bounds.minY}
-                                    width={
-                                        hintRegion.bounds.maxX -
-                                        hintRegion.bounds.minX +
-                                        1
-                                    }
-                                    height={
-                                        hintRegion.bounds.maxY -
-                                        hintRegion.bounds.minY +
-                                        1
-                                    }
-                                    stroke="#f59e0b"
-                                    strokeWidth={4 / actualScale}
-                                    dash={[10 / actualScale, 6 / actualScale]}
-                                    fill="rgba(245,158,11,0.12)"
+                            {hintOverlay && (
+                                <KonvaImage
+                                    image={hintOverlay.border}
+                                    x={0}
+                                    y={0}
+                                    width={definition.width}
+                                    height={definition.height}
+                                />
+                            )}
+
+                            {selectionOverlay && (
+                                <KonvaImage
+                                    image={selectionOverlay.border}
+                                    x={0}
+                                    y={0}
+                                    width={definition.width}
+                                    height={definition.height}
                                 />
                             )}
                         </Group>
@@ -714,42 +719,6 @@ export function ShadingCanvas({
                     Unable to load the artwork.
                 </div>
             )}
-
-            <div className="absolute right-3 bottom-3 flex items-center gap-1 rounded-2xl bg-slate-900/75 p-1.5 text-white shadow-lg backdrop-blur-sm">
-                <button
-                    type="button"
-                    onClick={() => zoomFromCenter(1 / 1.25)}
-                    disabled={view.zoom <= 0.25}
-                    aria-label={zoomOutLabel}
-                    className="grid size-11 place-items-center rounded-xl hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-40 motion-safe:transition motion-safe:active:scale-95"
-                >
-                    <Minus className="size-5" aria-hidden="true" />
-                </button>
-                <output
-                    aria-live="polite"
-                    aria-label={zoomLabel}
-                    className="min-w-16 text-center text-sm font-black tabular-nums"
-                >
-                    {zoomPercent}%
-                </output>
-                <button
-                    type="button"
-                    onClick={() => zoomFromCenter(1.25)}
-                    disabled={view.zoom >= 16}
-                    aria-label={zoomInLabel}
-                    className="grid size-11 place-items-center rounded-xl hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-40 motion-safe:transition motion-safe:active:scale-95"
-                >
-                    <Plus className="size-5" aria-hidden="true" />
-                </button>
-                <button
-                    type="button"
-                    onClick={resetView}
-                    aria-label={resetViewLabel}
-                    className="grid size-11 place-items-center rounded-xl hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition motion-safe:active:scale-95"
-                >
-                    <Maximize2 className="size-5" aria-hidden="true" />
-                </button>
-            </div>
         </div>
     );
 }

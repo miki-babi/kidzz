@@ -25,38 +25,33 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import { useStore } from 'zustand';
 import { store as uploadArtwork } from '@/actions/App/Http/Controllers/Shading/ShadingArtworkController';
+import { preview as previewDraft } from '@/actions/App/Http/Controllers/Shading/ShadingBuilderController';
 import { update as saveDraft } from '@/actions/App/Http/Controllers/Shading/ShadingDraftController';
 import { store as publishVersion } from '@/actions/App/Http/Controllers/Shading/ShadingPublishController';
 import { ClientBuilderCanvas } from '@/components/game-builder/shading/client-builder-canvas';
-import { ShadingGameLazy } from '@/components/game/shading/ShadingGameLazy';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
-import { createShadingBuilderStore } from '@/lib/shading/builder-store';
 import {
     generateMaskWithFallback,
     inspectExactMask,
     rgbaToPngBlob,
 } from '@/lib/shading';
+import { createShadingBuilderStore } from '@/lib/shading/builder-store';
+import {
+    isShadingPreviewReadyMessage,
+    SHADING_PREVIEW_DATA,
+} from '@/lib/shading/preview-channel';
+import type { ShadingPreviewDataMessage } from '@/lib/shading/preview-channel';
 import type {
     BuilderMode,
     BuilderTool,
     EditorRegion,
     ShadingBuilderPayload,
-    ShadingDefinition,
-    ShadingRewards,
-    ShadingSettings,
 } from '@/types/shading';
 
 type BuilderDraftResponse = {
@@ -132,8 +127,48 @@ function regionPayload(region: EditorRegion): SaveRegionForm {
 }
 
 function draftSnapshot(draft: ShadingBuilderPayload['draft']) {
+    const metadataByKey = new Map(
+        (draft.regions ?? []).map((region) => [region.key, region]),
+    );
+
+    const regions: EditorRegion[] = (draft.editorState.regions ?? []).map(
+        (editorRegion) => {
+            const meta = metadataByKey.get(editorRegion.key);
+
+            if (!meta) {
+                return {
+                    key: editorRegion.key,
+                    name: editorRegion.name ?? editorRegion.key,
+                    maskColor: editorRegion.maskColor ?? '#010000',
+                    targetColor: editorRegion.targetColor ?? '#ef4444',
+                    required: editorRegion.required ?? true,
+                    requiredCoverage: editorRegion.requiredCoverage ?? 0.8,
+                    colorTolerance: editorRegion.colorTolerance ?? 40,
+                    hint: editorRegion.hint ?? null,
+                    points: editorRegion.points ?? 10,
+                    sortOrder: editorRegion.sortOrder ?? 0,
+                    commands: editorRegion.commands ?? [],
+                };
+            }
+
+            return {
+                key: meta.key,
+                name: meta.name,
+                maskColor: meta.maskColor,
+                targetColor: meta.targetColor,
+                required: meta.required,
+                requiredCoverage: meta.requiredCoverage,
+                colorTolerance: meta.colorTolerance,
+                hint: meta.hint,
+                points: meta.points,
+                sortOrder: meta.sortOrder,
+                commands: editorRegion.commands ?? [],
+            };
+        },
+    );
+
     return {
-        regions: draft.editorState.regions ?? [],
+        regions,
         settings: draft.settings,
         rewards: draft.rewards,
     };
@@ -164,10 +199,6 @@ export default function ShadingBuilderEdit({
     const [message, setMessage] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [hasRevisionConflict, setHasRevisionConflict] = useState(false);
-    const [previewOpen, setPreviewOpen] = useState(false);
-    const [previewDefinition, setPreviewDefinition] =
-        useState<ShadingDefinition | null>(null);
-    const [previewMaskUrl, setPreviewMaskUrl] = useState<string | null>(null);
     const [previewLoading, setPreviewLoading] = useState(false);
     const [published, setPublished] = useState<
         PublishedResponse['published'] | null
@@ -218,15 +249,6 @@ export default function ShadingBuilderEdit({
 
         return () => window.removeEventListener('beforeunload', onBeforeUnload);
     }, [dirty]);
-
-    useEffect(
-        () => () => {
-            if (previewMaskUrl) {
-                URL.revokeObjectURL(previewMaskUrl);
-            }
-        },
-        [previewMaskUrl],
-    );
 
     const applyDraftResponse = useCallback(
         (responseDraft: ShadingBuilderPayload['draft']): void => {
@@ -333,7 +355,12 @@ export default function ShadingBuilderEdit({
             return {
                 payload: JSON.stringify({
                     revision,
-                    editor_state: { regions },
+                    editor_state: {
+                        regions: regions.map((region) => ({
+                            key: region.key,
+                            commands: region.commands,
+                        })),
+                    },
                     settings,
                     rewards,
                     regions: regions.map((region) => ({
@@ -390,6 +417,7 @@ export default function ShadingBuilderEdit({
                     }
 
                     const body = httpResponse.data;
+
                     if (
                         typeof body === 'string' &&
                         body.trimStart().startsWith('<')
@@ -408,6 +436,7 @@ export default function ShadingBuilderEdit({
                                       message?: string;
                                   })
                                 : (body as { message?: string } | null);
+
                         if (parsed?.message) {
                             setError(parsed.message);
                         }
@@ -458,6 +487,46 @@ export default function ShadingBuilderEdit({
             return;
         }
 
+        const channel = crypto.randomUUID();
+        const previewWindow = window.open(
+            previewDraft.url({ game: game.routePath }, { query: { channel } }),
+            '_blank',
+        );
+
+        if (!previewWindow) {
+            setError('Allow pop-ups to open the draft preview in a new tab.');
+
+            return;
+        }
+
+        let previewReady = false;
+        let previewPayload: ShadingPreviewDataMessage | null = null;
+        const sendPreview = (): void => {
+            if (!previewReady || !previewPayload || previewWindow.closed) {
+                return;
+            }
+
+            previewWindow.postMessage(previewPayload, window.location.origin);
+            window.removeEventListener('message', receivePreviewReady);
+            window.clearTimeout(channelTimeout);
+        };
+        const receivePreviewReady = (event: MessageEvent<unknown>): void => {
+            if (
+                event.origin !== window.location.origin ||
+                event.source !== previewWindow ||
+                !isShadingPreviewReadyMessage(event.data, channel)
+            ) {
+                return;
+            }
+
+            previewReady = true;
+            sendPreview();
+        };
+        const channelTimeout = window.setTimeout(() => {
+            window.removeEventListener('message', receivePreviewReady);
+        }, 120_000);
+
+        window.addEventListener('message', receivePreviewReady);
         setPreviewLoading(true);
         setError(null);
 
@@ -498,37 +567,39 @@ export default function ShadingBuilderEdit({
                 assets.height,
             );
 
-            if (previewMaskUrl) {
-                URL.revokeObjectURL(previewMaskUrl);
-            }
-
-            const maskUrl = URL.createObjectURL(blob);
-            setPreviewMaskUrl(maskUrl);
-            setPreviewDefinition({
-                version: draft.version,
-                width: assets.width,
-                height: assets.height,
-                artworkUrl: assets.previewArtworkUrl,
-                maskUrl,
-                regions: regions.map((region) => ({
-                    key: region.key,
-                    name: region.name,
-                    maskColor: region.maskColor,
-                    targetColor: region.targetColor,
-                    required: region.required,
-                    requiredCoverage: region.requiredCoverage,
-                    colorTolerance: region.colorTolerance,
-                    hint: region.hint,
-                    points: region.points,
-                    sortOrder: region.sortOrder,
-                    pixelCount: inspection[region.key].pixelCount,
-                    bounds: inspection[region.key].bounds,
-                })),
-                settings,
-                rewards,
-            });
-            setPreviewOpen(true);
+            previewPayload = {
+                type: SHADING_PREVIEW_DATA,
+                channel,
+                mask: blob,
+                definition: {
+                    version: draft.version,
+                    width: assets.width,
+                    height: assets.height,
+                    artworkUrl: assets.previewArtworkUrl,
+                    regions: regions.map((region) => ({
+                        key: region.key,
+                        name: region.name,
+                        maskColor: region.maskColor,
+                        targetColor: region.targetColor,
+                        required: region.required,
+                        requiredCoverage: region.requiredCoverage,
+                        colorTolerance: region.colorTolerance,
+                        hint: region.hint,
+                        points: region.points,
+                        sortOrder: region.sortOrder,
+                        pixelCount: inspection[region.key].pixelCount,
+                        bounds: inspection[region.key].bounds,
+                    })),
+                    settings,
+                    rewards,
+                },
+            };
+            sendPreview();
+            previewWindow.focus();
         } catch (exception) {
+            window.removeEventListener('message', receivePreviewReady);
+            window.clearTimeout(channelTimeout);
+            previewWindow.close();
             setError(
                 exception instanceof Error
                     ? exception.message
@@ -558,6 +629,47 @@ export default function ShadingBuilderEdit({
 
             const response = await publishRequest.post(
                 publishVersion.url({ game: game.routePath }),
+                {
+                    onError: (errors) => {
+                        const first = Object.values(errors)[0];
+                        const message = Array.isArray(first) ? first[0] : first;
+
+                        if (typeof message === 'string' && message.length > 0) {
+                            setError(message);
+                        }
+                    },
+                    onHttpException: (httpResponse) => {
+                        const body = httpResponse.data;
+
+                        if (
+                            typeof body === 'string' &&
+                            body.trimStart().startsWith('<')
+                        ) {
+                            setError(
+                                `Publish failed (HTTP ${httpResponse.status}). The server returned a page instead of JSON.`,
+                            );
+
+                            return;
+                        }
+
+                        try {
+                            const parsed =
+                                typeof body === 'string'
+                                    ? (JSON.parse(body) as {
+                                          message?: string;
+                                      })
+                                    : (body as { message?: string } | null);
+
+                            if (parsed?.message) {
+                                setError(parsed.message);
+                            }
+                        } catch {
+                            setError(
+                                `Publish failed (HTTP ${httpResponse.status}).`,
+                            );
+                        }
+                    },
+                },
             );
             setPublished(response.published);
             applyDraftResponse(response.draft);
@@ -565,11 +677,22 @@ export default function ShadingBuilderEdit({
                 `Version ${response.published.version} published at difficulty level ${response.published.difficultyLevel}.`,
             );
         } catch (exception) {
-            setError(
-                exception instanceof Error
+            setError((current) => {
+                if (current) {
+                    return current;
+                }
+
+                if (
+                    exception instanceof Error &&
+                    exception.message.includes('Unexpected token')
+                ) {
+                    return 'Publish failed because the server returned HTML instead of JSON. Try again after refreshing.';
+                }
+
+                return exception instanceof Error
                     ? exception.message
-                    : 'Unable to publish this version.',
-            );
+                    : 'Unable to publish this version.';
+            });
         }
     };
 
@@ -771,27 +894,6 @@ export default function ShadingBuilderEdit({
                     </aside>
                 </main>
             </div>
-
-            <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
-                <DialogContent className="h-[92dvh] w-[96vw] max-w-none overflow-hidden p-0">
-                    <DialogHeader className="sr-only">
-                        <DialogTitle>Draft preview</DialogTitle>
-                        <DialogDescription>
-                            Preview uses your unsaved rules and never creates an
-                            attempt or score.
-                        </DialogDescription>
-                    </DialogHeader>
-                    {previewDefinition && (
-                        <div className="h-full overflow-hidden [&>div]:h-full [&>div]:max-h-full">
-                            <ShadingGameLazy
-                                definition={previewDefinition}
-                                preview
-                                onExit={() => setPreviewOpen(false)}
-                            />
-                        </div>
-                    )}
-                </DialogContent>
-            </Dialog>
         </>
     );
 }

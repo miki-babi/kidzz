@@ -5,13 +5,10 @@ import { CauseEffect } from '@/components/game/games/CauseEffect';
 import { DynamicEmotionsGame } from '@/components/game/games/DynamicEmotionsGame';
 import { DynamicMatchingGame } from '@/components/game/games/DynamicMatchingGame';
 import { DynamicShadingGame } from '@/components/game/games/DynamicShadingGame';
-import { TraceAmharic } from '@/components/game/games/TraceAmharic';
-import { TraceEnglish } from '@/components/game/games/TraceEnglish';
+import { DynamicTracingGame } from '@/components/game/games/DynamicTracingGame';
 
 const GAME_COMPONENTS: Record<string, ComponentType> = {
     'cause-effect': CauseEffect,
-    'trace-english': TraceEnglish,
-    'trace-amharic': TraceAmharic,
 };
 
 export default function GameShow({
@@ -39,6 +36,14 @@ export default function GameShow({
         return (
             <GamePlayProvider game={game}>
                 <DynamicShadingGame />
+            </GamePlayProvider>
+        );
+    }
+
+    if (game.engine === 'tracing') {
+        return (
+            <GamePlayProvider game={game}>
+                <DynamicTracingGame />
             </GamePlayProvider>
         );
     }

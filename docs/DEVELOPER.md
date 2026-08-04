@@ -333,7 +333,7 @@ Details and diagrams: [FLOW-DIAGRAMS.md](./FLOW-DIAGRAMS.md).
 
 | Enum                     | Use                                        |
 | ------------------------ | ------------------------------------------ |
-| `GameEngine`             | `react`, `matching`, `emotions`, `shading` |
+| `GameEngine`             | `react`, `matching`, `emotions`, `shading`, `tracing` |
 | `GameStatus`             | Catalog / recommendation active filter     |
 | `GameLevel`              | Difficulty label                           |
 | `GameVersionState`       | Shading draft vs published                 |
@@ -368,7 +368,8 @@ Shading DB / builder design: [drawing.md](./drawing.md).
 2. Kid opens `GET /games/{game}` (`Game` uses `routePath` as route key) → `GameController@show` → `games/show.tsx`.
 3. Frontend resolution (`resources/js/pages/games/show.tsx`):
   - `engine === matching|emotions|shading` → dynamic shell components
-  - else `GAME_COMPONENTS[routePath]` (`cause-effect`, `trace-english`, `trace-amharic`)
+  - else if `engine === tracing` → `DynamicTracingGame` (published version from tracing builder)
+  - else `GAME_COMPONENTS[routePath]` (`cause-effect`)
   - missing registration → **"Game Not Found"**
 
 Concrete React games live under `resources/js/components/game/games/`.
