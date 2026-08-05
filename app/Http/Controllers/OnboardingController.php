@@ -31,9 +31,11 @@ class OnboardingController extends Controller
     {
         $user = Auth::user();
 
-        if ($user?->onboarded) {
-            return redirect()->route('dashboard');
-        }
+        // TEMP (dev preview): always show onboarding, even for onboarded users.
+        // Remove this override to restore the redirect to dashboard.
+        // if ($user?->onboarded) {
+        //     return redirect()->route('dashboard');
+        // }
 
         $steps = OnboardingQuestion::query()
             ->where('step_id', '>', 0)
