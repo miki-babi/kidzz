@@ -173,14 +173,12 @@ class GameController extends Controller
                         'routePath' => $game->routePath,
                         'imagePath' => $game->thumbnail,
                         'description' => $game->description,
-                        'level' => $game->level?->value,
+                        'level' => $game->level->value,
                         'target_skills' => $game->target_skills,
                         'hints' => $game->hints,
-                        'config' => match ($engine) {
-                            GameEngine::Matching => $game->matching_config,
-                            GameEngine::Emotions => $game->emotions_config,
-                            default => null,
-                        },
+                        'config' => $engine === GameEngine::Matching
+                            ? $game->matching_config
+                            : $game->emotions_config,
                     ],
                     'children' => [],
                 ],

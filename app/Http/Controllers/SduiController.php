@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\GameQueueStatus;
 use App\Models\Game;
 use App\Models\OnboardingQuestion;
+use App\Models\OnboardingQuestionChoice;
 use App\Models\Score;
 use App\Models\Skill;
 use App\Models\UserGameQueue;
@@ -69,7 +70,7 @@ class SduiController extends Controller
                         'routePath' => $game->routePath,
                         'imagePath' => $game->thumbnail,
                         'description' => $game->description,
-                        'level' => $game->level?->value,
+                        'level' => $game->level->value,
                         'target_skills' => $game->target_skills,
                         'config' => $config,
                     ],
@@ -552,7 +553,7 @@ class SduiController extends Controller
         }
 
         $profile = $user->userProfile()->first();
-        $childName = $profile?->child_name ?? 'Kid';
+        $childName = $profile->child_name ?? 'Kid';
 
         $pendingGames = UserGameQueue::query()
             ->where('user_id', $user->id)
@@ -748,8 +749,8 @@ class SduiController extends Controller
                 'category' => $game->category,
                 'route_path' => $game->routePath,
                 'image_path' => $game->thumbnail,
-                'engine' => $game->engine?->value,
-                'level' => $game->level?->value,
+                'engine' => $game->engine->value,
+                'level' => $game->level->value,
             ],
             'children' => [],
         ]);
@@ -814,7 +815,7 @@ class SduiController extends Controller
         }
 
         $profile = $user->userProfile()->first();
-        $childName = $profile?->child_name ?? 'Kid';
+        $childName = $profile->child_name ?? 'Kid';
 
         $scores = Score::query()
             ->where('user_id', $user->id)
@@ -948,7 +949,7 @@ class SduiController extends Controller
         $progressData = $this->playerProgressService->forUser($user);
         $childName = $progressData['child_name'] ?? 'Child';
 
-        $skillBars = collect($progressData['current_skills'] ?? [])->map(fn (array $skill) => [
+        $skillBars = collect($progressData['current_skills'])->map(fn (array $skill) => [
             'type' => 'skill_bar',
             'properties' => [
                 'skill_id' => $skill['skill_id'],
@@ -963,7 +964,7 @@ class SduiController extends Controller
             'children' => [],
         ]);
 
-        $recommendedGameCards = collect($progressData['recommended_games'] ?? [])->map(fn (array $game) => [
+        $recommendedGameCards = collect($progressData['recommended_games'])->map(fn (array $game) => [
             'type' => 'game_card',
             'properties' => [
                 'game_id' => $game['id'],
@@ -974,7 +975,7 @@ class SduiController extends Controller
             'children' => [],
         ]);
 
-        $summary = $progressData['summary'] ?? [];
+        $summary = $progressData['summary'];
 
         return response()->json([
             'type' => 'screen',
@@ -1013,7 +1014,7 @@ class SduiController extends Controller
                                 [
                                     'type' => 'text',
                                     'properties' => [
-                                        'text' => 'Overall Score: '.($summary['total_points_gained'] ?? 0).' points gained',
+                                        'text' => 'Overall Score: '.$summary['total_points_gained'].' points gained',
                                         'font_size' => 16,
                                         'color' => 'rgba(255,255,255,0.9)',
                                     ],
@@ -1035,7 +1036,7 @@ class SduiController extends Controller
                                                 [
                                                     'type' => 'text',
                                                     'properties' => [
-                                                        'text' => (string) ($summary['skills_improving'] ?? 0),
+                                                        'text' => (string) $summary['skills_improving'],
                                                         'font_size' => 24,
                                                         'bold' => true,
                                                         'color' => '#FFFFFF',
@@ -1060,7 +1061,7 @@ class SduiController extends Controller
                                                 [
                                                     'type' => 'text',
                                                     'properties' => [
-                                                        'text' => (string) ($summary['games_played'] ?? 0),
+                                                        'text' => (string) $summary['games_played'],
                                                         'font_size' => 24,
                                                         'bold' => true,
                                                         'color' => '#FFFFFF',
@@ -1085,7 +1086,7 @@ class SduiController extends Controller
                                                 [
                                                     'type' => 'text',
                                                     'properties' => [
-                                                        'text' => ($summary['focus_duration_minutes'] ?? 0).'m',
+                                                        'text' => $summary['focus_duration_minutes'].'m',
                                                         'font_size' => 24,
                                                         'bold' => true,
                                                         'color' => '#FFFFFF',
@@ -1282,7 +1283,7 @@ class SduiController extends Controller
                                 [
                                     'type' => 'text',
                                     'properties' => [
-                                        'text' => $controls?->timezone ?? 'Not set',
+                                        'text' => $controls->timezone ?? 'Not set',
                                         'font_size' => 14,
                                         'color' => '#6B7280',
                                     ],
@@ -1601,22 +1602,28 @@ class SduiController extends Controller
             ->get()
             ->groupBy('step_id');
 
-        $steps = $questions->map(fn ($qGroup, $stepId) => [
-            'step_id' => (int) $stepId,
-            'questions' => $qGroup->map(fn (OnboardingQuestion $q) => [
-                'id' => $q->id,
-                'question' => $q->question,
-                'type' => $q->type->value,
-                'is_required' => $q->is_required,
-                'placeholder' => $q->placeholder,
-                'profile_key' => $q->profile_key,
-                'choices' => $q->choices->map(fn ($choice) => [
-                    'id' => $choice->id,
-                    'label' => $choice->label,
-                    'value' => $choice->value,
-                ]),
-            ])->values(),
-        ])->values();
+        $steps = $questions->map(function ($qGroup, $stepId): array {
+            return [
+                'step_id' => (int) $stepId,
+                'questions' => $qGroup->map(function (OnboardingQuestion $q): array {
+                    return [
+                        'id' => $q->id,
+                        'question' => $q->question,
+                        'type' => $q->type->value,
+                        'is_required' => $q->is_required,
+                        'placeholder' => $q->placeholder,
+                        'profile_key' => $q->profile_key,
+                        'choices' => $q->choices->map(function (OnboardingQuestionChoice $choice): array {
+                            return [
+                                'id' => $choice->id,
+                                'label' => $choice->label,
+                                'value' => $choice->value,
+                            ];
+                        })->values()->all(),
+                    ];
+                })->values()->all(),
+            ];
+        })->values();
 
         return response()->json([
             'type' => 'screen',
@@ -1681,7 +1688,7 @@ class SduiController extends Controller
                                     'properties' => ['height' => 8],
                                     'children' => [],
                                 ],
-                                ...collect($step['questions'])->map(fn (array $q) => [
+                                ...array_map(fn (array $q) => [
                                     'type' => 'column',
                                     'properties' => ['spacing' => 8],
                                     'children' => [
@@ -1696,7 +1703,7 @@ class SduiController extends Controller
                                             'children' => [],
                                         ],
                                         ...match ($q['type']) {
-                                            'single_choice', 'multi_choice' => collect($q['choices'])->map(fn (array $choice) => [
+                                            'single_choice', 'multi_choice' => array_map(fn (array $choice) => [
                                                 'type' => 'card',
                                                 'properties' => ['padding' => 12, 'color' => '#F3F4F6'],
                                                 'children' => [
@@ -1710,7 +1717,7 @@ class SduiController extends Controller
                                                         'children' => [],
                                                     ],
                                                 ],
-                                            ])->values()->all(),
+                                            ], $q['choices']),
                                             default => [
                                                 [
                                                     'type' => 'text',
@@ -1729,7 +1736,7 @@ class SduiController extends Controller
                                             'children' => [],
                                         ],
                                     ],
-                                ])->all(),
+                                ], $step['questions']),
                             ],
                         ])->all(),
                     ],
