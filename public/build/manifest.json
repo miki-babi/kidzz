@@ -7,20 +7,8 @@
       "_lib-Cn3nu0L_.js"
     ]
   },
-  "_RewardOverlay-B-Mj1aaY.js": {
-    "file": "assets/RewardOverlay-B-Mj1aaY.js",
-    "name": "RewardOverlay",
-    "imports": [
-      "_scheduler-Dv7qBQl3.js",
-      "_dist-RoPYU4l7.js",
-      "_jsx-runtime-C_iYtnJ4.js",
-      "_house-C01sjczv.js",
-      "_useTranslation-eCzr3XCM.js",
-      "_games-CC3BJ8XC.js"
-    ]
-  },
-  "_ShadingGameLazy-DoQ9fGsn.js": {
-    "file": "assets/ShadingGameLazy-DoQ9fGsn.js",
+  "_ShadingGameLazy-Cnsa5shx.js": {
+    "file": "assets/ShadingGameLazy-Cnsa5shx.js",
     "name": "ShadingGameLazy",
     "imports": [
       "_scheduler-Dv7qBQl3.js",
@@ -31,6 +19,21 @@
       "_lib-Cn3nu0L_.js",
       "_ReactKonva-BvSHI4Ry.js",
       "resources/js/components/game/shading/ShadingGame.tsx"
+    ]
+  },
+  "_TraceLetters-CbGu9KX_.js": {
+    "file": "assets/TraceLetters-CbGu9KX_.js",
+    "name": "TraceLetters",
+    "imports": [
+      "_scheduler-Dv7qBQl3.js",
+      "_dist-RoPYU4l7.js",
+      "_jsx-runtime-C_iYtnJ4.js",
+      "_use-kid-orientation-B76ntox2.js",
+      "_routes-DuzWrug3.js",
+      "_games-CC3BJ8XC.js",
+      "_hint-demo-H5-p6EvF.js",
+      "_tracing-DfW0BBZ7.js",
+      "_game-session-Bi5hILeQ.js"
     ]
   },
   "_alert-5LUwARpZ.js": {
@@ -283,6 +286,18 @@
       "_wayfinder-Dp7PqxvV.js"
     ]
   },
+  "_hint-demo-H5-p6EvF.js": {
+    "file": "assets/hint-demo-H5-p6EvF.js",
+    "name": "hint-demo",
+    "imports": [
+      "_scheduler-Dv7qBQl3.js",
+      "_dist-RoPYU4l7.js",
+      "_jsx-runtime-C_iYtnJ4.js",
+      "_house-C01sjczv.js",
+      "_useTranslation-eCzr3XCM.js",
+      "_games-CC3BJ8XC.js"
+    ]
+  },
   "_house-C01sjczv.js": {
     "file": "assets/house-C01sjczv.js",
     "name": "house",
@@ -505,12 +520,23 @@
     "file": "assets/preview-channel-BgI_7mh6.js",
     "name": "preview-channel"
   },
+  "_preview-channel-CuX87sk3.js": {
+    "file": "assets/preview-channel-CuX87sk3.js",
+    "name": "preview-channel"
+  },
   "_react-C6Ki6O1O.js": {
     "file": "assets/react-C6Ki6O1O.js",
     "name": "react",
     "imports": [
       "_scheduler-Dv7qBQl3.js",
       "_createLucideIcon-D8eNXG6_.js"
+    ]
+  },
+  "_react-DgaQwf3b.js": {
+    "file": "assets/react-DgaQwf3b.js",
+    "name": "react",
+    "imports": [
+      "_scheduler-Dv7qBQl3.js"
     ]
   },
   "_rotate-ccw-BjaDc0EL.js": {
@@ -548,12 +574,9 @@
       "_jsx-runtime-C_iYtnJ4.js"
     ]
   },
-  "_shading-CCKaCJOt.js": {
-    "file": "assets/shading-CCKaCJOt.js",
-    "name": "shading",
-    "imports": [
-      "_scheduler-Dv7qBQl3.js"
-    ]
+  "_shading-CZcPjmmW.js": {
+    "file": "assets/shading-CZcPjmmW.js",
+    "name": "shading"
   },
   "_shield-check-BhCo2grk.js": {
     "file": "assets/shield-check-BhCo2grk.js",
@@ -616,6 +639,10 @@
       "_dist-BG58rMeY.js",
       "_utils-BNhDZxi-.js"
     ]
+  },
+  "_tracing-DfW0BBZ7.js": {
+    "file": "assets/tracing-DfW0BBZ7.js",
+    "name": "tracing"
   },
   "_trash-2-Ds09MCNv.js": {
     "file": "assets/trash-2-Ds09MCNv.js",
@@ -684,6 +711,13 @@
     "file": "assets/utils-BNhDZxi-.js",
     "name": "utils"
   },
+  "_vanilla-DBaI-qER.js": {
+    "file": "assets/vanilla-DBaI-qER.js",
+    "name": "vanilla",
+    "imports": [
+      "_createLucideIcon-D8eNXG6_.js"
+    ]
+  },
   "_verification-BOcn3HIw.js": {
     "file": "assets/verification-BOcn3HIw.js",
     "name": "verification",
@@ -714,7 +748,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-I46zDEqa.css",
+    "file": "assets/app-DsTlVaP0.css",
     "name": "app",
     "names": [
       "app.css"
@@ -723,7 +757,7 @@
     "isEntry": true
   },
   "resources/js/app.tsx": {
-    "file": "assets/app-Dh_2-HUo.js",
+    "file": "assets/app-6rLOccWE.js",
     "name": "app",
     "src": "resources/js/app.tsx",
     "isEntry": true,
@@ -765,6 +799,8 @@
       "resources/js/pages/dashboard.tsx",
       "resources/js/pages/game-builder/shading/edit.tsx",
       "resources/js/pages/game-builder/shading/preview.tsx",
+      "resources/js/pages/game-builder/tracing/edit.tsx",
+      "resources/js/pages/game-builder/tracing/preview.tsx",
       "resources/js/pages/games/index.tsx",
       "resources/js/pages/games/results.tsx",
       "resources/js/pages/games/show.tsx",
@@ -781,7 +817,7 @@
     ]
   },
   "resources/js/components/game-builder/shading/builder-canvas.tsx": {
-    "file": "assets/builder-canvas-bQUQ88fg.js",
+    "file": "assets/builder-canvas-DMPsa46J.js",
     "name": "builder-canvas",
     "src": "resources/js/components/game-builder/shading/builder-canvas.tsx",
     "isDynamicEntry": true,
@@ -792,13 +828,14 @@
       "_minus-BaYYHK1M.js",
       "_plus-B_XpdkQU.js",
       "_ReactKonva-BvSHI4Ry.js",
-      "_shading-CCKaCJOt.js",
+      "_react-DgaQwf3b.js",
       "_workers-foZmIOVN.js",
-      "_coords-feXA5LU5.js"
+      "_coords-feXA5LU5.js",
+      "_shading-CZcPjmmW.js"
     ]
   },
   "resources/js/components/game/shading/ShadingGame.tsx": {
-    "file": "assets/ShadingGame-fES433NC.js",
+    "file": "assets/ShadingGame-CArK5yj7.js",
     "name": "ShadingGame",
     "src": "resources/js/components/game/shading/ShadingGame.tsx",
     "isDynamicEntry": true,
@@ -814,14 +851,13 @@
       "_lightbulb-CzMM2VoB.js",
       "_loader-circle-D8T3oF9I.js",
       "_rotate-ccw-BjaDc0EL.js",
-      "_x-CyCKAYcz.js",
       "_use-kid-orientation-B76ntox2.js",
       "_routes-DuzWrug3.js",
       "_useTranslation-eCzr3XCM.js",
       "_ReactKonva-BvSHI4Ry.js",
       "_workers-foZmIOVN.js",
       "_coords-feXA5LU5.js",
-      "_RewardOverlay-B-Mj1aaY.js"
+      "_hint-demo-H5-p6EvF.js"
     ]
   },
   "resources/js/pages/auth/confirm-password.tsx": {
@@ -967,7 +1003,7 @@
     ]
   },
   "resources/js/pages/game-builder/shading/edit.tsx": {
-    "file": "assets/edit-CmOfaDmF.js",
+    "file": "assets/edit-Dv4QECGi.js",
     "name": "edit",
     "src": "resources/js/pages/game-builder/shading/edit.tsx",
     "isDynamicEntry": true,
@@ -980,6 +1016,7 @@
       "_utils-BNhDZxi-.js",
       "_button-Bl2D-av0.js",
       "_createLucideIcon-D8eNXG6_.js",
+      "_vanilla-DBaI-qER.js",
       "_arrow-left-BauTOgFR.js",
       "_brush-CHO3Vr_r.js",
       "_check-BU1-1KZW.js",
@@ -993,8 +1030,9 @@
       "_separator-BrT07dFc.js",
       "_skeleton-CSV33WQt.js",
       "_wayfinder-Dp7PqxvV.js",
-      "_shading-CCKaCJOt.js",
+      "_react-DgaQwf3b.js",
       "_workers-foZmIOVN.js",
+      "_shading-CZcPjmmW.js",
       "_label-C1NNXH4e.js",
       "_checkbox-BbfJ2dGG.js",
       "_alert-5LUwARpZ.js",
@@ -1005,7 +1043,7 @@
     ]
   },
   "resources/js/pages/game-builder/shading/preview.tsx": {
-    "file": "assets/preview-DLlLuBtP.js",
+    "file": "assets/preview-NbaVxoze.js",
     "name": "preview",
     "src": "resources/js/pages/game-builder/shading/preview.tsx",
     "isDynamicEntry": true,
@@ -1014,11 +1052,50 @@
       "_dist-RoPYU4l7.js",
       "_jsx-runtime-C_iYtnJ4.js",
       "_preview-channel-BgI_7mh6.js",
-      "_ShadingGameLazy-DoQ9fGsn.js"
+      "_ShadingGameLazy-Cnsa5shx.js"
+    ]
+  },
+  "resources/js/pages/game-builder/tracing/edit.tsx": {
+    "file": "assets/edit-dLuL8KaE.js",
+    "name": "edit",
+    "src": "resources/js/pages/game-builder/tracing/edit.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_scheduler-Dv7qBQl3.js",
+      "_dist-RoPYU4l7.js",
+      "_jsx-runtime-C_iYtnJ4.js",
+      "_button-Bl2D-av0.js",
+      "_vanilla-DBaI-qER.js",
+      "_arrow-left-BauTOgFR.js",
+      "_eye-BPtH4-lK.js",
+      "_plus-B_XpdkQU.js",
+      "_trash-2-Ds09MCNv.js",
+      "_input-xDlnsCx2.js",
+      "_separator-BrT07dFc.js",
+      "_wayfinder-Dp7PqxvV.js",
+      "_react-DgaQwf3b.js",
+      "_label-C1NNXH4e.js",
+      "_alert-5LUwARpZ.js",
+      "_tracing-DfW0BBZ7.js",
+      "_preview-channel-CuX87sk3.js"
+    ]
+  },
+  "resources/js/pages/game-builder/tracing/preview.tsx": {
+    "file": "assets/preview-DAiqOf16.js",
+    "name": "preview",
+    "src": "resources/js/pages/game-builder/tracing/preview.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_scheduler-Dv7qBQl3.js",
+      "_dist-RoPYU4l7.js",
+      "_jsx-runtime-C_iYtnJ4.js",
+      "_hint-demo-H5-p6EvF.js",
+      "_preview-channel-CuX87sk3.js",
+      "_TraceLetters-CbGu9KX_.js"
     ]
   },
   "resources/js/pages/games.tsx": {
-    "file": "assets/games-CEG_b3eV.js",
+    "file": "assets/games-BV97dr1b.js",
     "name": "games",
     "src": "resources/js/pages/games.tsx",
     "isDynamicEntry": true,
@@ -1027,7 +1104,7 @@
     ]
   },
   "resources/js/pages/games/index.tsx": {
-    "file": "assets/games-CXWF671n.js",
+    "file": "assets/games-DjSkXSw4.js",
     "name": "games",
     "src": "resources/js/pages/games/index.tsx",
     "isDynamicEntry": true,
@@ -1044,8 +1121,8 @@
       "_x-CyCKAYcz.js",
       "_zap-i42Hnv25.js",
       "_games-CC3BJ8XC.js",
-      "_pay-CujafM0B.js",
-      "_game-session-Bi5hILeQ.js"
+      "_game-session-Bi5hILeQ.js",
+      "_pay-CujafM0B.js"
     ]
   },
   "resources/js/pages/games/results.tsx": {
@@ -1071,7 +1148,7 @@
     ]
   },
   "resources/js/pages/games/show.tsx": {
-    "file": "assets/show-Dm2_psts.js",
+    "file": "assets/show-1Hh5fckP.js",
     "name": "show",
     "src": "resources/js/pages/games/show.tsx",
     "isDynamicEntry": true,
@@ -1083,9 +1160,9 @@
       "_wayfinder-Dp7PqxvV.js",
       "_use-kid-orientation-B76ntox2.js",
       "_routes-DuzWrug3.js",
-      "_games-CC3BJ8XC.js",
-      "_RewardOverlay-B-Mj1aaY.js",
-      "_ShadingGameLazy-DoQ9fGsn.js",
+      "_hint-demo-H5-p6EvF.js",
+      "_ShadingGameLazy-Cnsa5shx.js",
+      "_TraceLetters-CbGu9KX_.js",
       "_game-session-Bi5hILeQ.js"
     ]
   },

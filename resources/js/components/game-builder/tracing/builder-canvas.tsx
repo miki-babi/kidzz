@@ -165,7 +165,11 @@ export function TracingBuilderCanvas({
                             d={path}
                             fill="none"
                             stroke={isActive ? '#2563eb' : '#94a3b8'}
-                            strokeWidth={isActive ? stroke.width * 0.35 : stroke.width * 0.25}
+                            strokeWidth={
+                                isActive
+                                    ? stroke.width * 0.35
+                                    : stroke.width * 0.25
+                            }
                             strokeLinecap="round"
                             strokeLinejoin="round"
                             opacity={isActive ? 0.9 : 0.45}

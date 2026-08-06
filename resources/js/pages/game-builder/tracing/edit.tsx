@@ -1,4 +1,4 @@
-import { Head, Link, useHttp } from '@inertiajs/react';
+import { Head, useHttp } from '@inertiajs/react';
 import {
     ArrowDown,
     ArrowLeft,
@@ -331,10 +331,10 @@ export default function TracingBuilderEdit({
                     <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
                         <div className="flex items-center gap-3">
                             <Button variant="ghost" size="sm" asChild>
-                                <Link href="/admin">
+                                <a href="/admin">
                                     <ArrowLeft className="size-4" />
                                     Admin
-                                </Link>
+                                </a>
                             </Button>
                             <div>
                                 <h1 className="text-lg font-semibold">
@@ -612,27 +612,45 @@ export default function TracingBuilderEdit({
                                 (stroke, index) => (
                                     <div
                                         key={stroke.id}
-                                        className={`rounded-lg border p-2 ${
+                                        role="button"
+                                        tabIndex={0}
+                                        className={`cursor-pointer rounded-lg border p-2 text-left ${
                                             stroke.id === activeStrokeId
                                                 ? 'border-blue-500 bg-blue-50'
                                                 : 'border-slate-200'
                                         }`}
-                                    >
-                                        <button
-                                            type="button"
-                                            className="w-full text-left text-sm font-medium"
-                                            onClick={() =>
+                                        onClick={() =>
+                                            store
+                                                .getState()
+                                                .setActiveStroke(stroke.id)
+                                        }
+                                        onKeyDown={(event) => {
+                                            if (
+                                                event.key === 'Enter' ||
+                                                event.key === ' '
+                                            ) {
+                                                event.preventDefault();
                                                 store
                                                     .getState()
-                                                    .setActiveStroke(stroke.id)
+                                                    .setActiveStroke(stroke.id);
                                             }
-                                        >
+                                        }}
+                                    >
+                                        <p className="text-sm font-medium">
                                             Stroke {index + 1}
-                                        </button>
+                                        </p>
                                         <p className="mt-1 text-xs text-muted-foreground">
                                             {stroke.waypoints.length} waypoint(s)
                                         </p>
-                                        <div className="mt-2 flex items-center gap-2">
+                                        <div
+                                            className="mt-2 flex items-center gap-2"
+                                            onClick={(event) =>
+                                                event.stopPropagation()
+                                            }
+                                            onKeyDown={(event) =>
+                                                event.stopPropagation()
+                                            }
+                                        >
                                             <Label className="text-xs">
                                                 Width
                                             </Label>
@@ -660,7 +678,15 @@ export default function TracingBuilderEdit({
                                                 }}
                                             />
                                         </div>
-                                        <div className="mt-2 flex gap-1">
+                                        <div
+                                            className="mt-2 flex gap-1"
+                                            onClick={(event) =>
+                                                event.stopPropagation()
+                                            }
+                                            onKeyDown={(event) =>
+                                                event.stopPropagation()
+                                            }
+                                        >
                                             <Button
                                                 size="icon"
                                                 variant="ghost"
