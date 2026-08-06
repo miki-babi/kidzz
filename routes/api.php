@@ -6,8 +6,8 @@ use App\Http\Controllers\Api\GameController;
 use App\Http\Controllers\Api\OnboardingController;
 use App\Http\Controllers\Api\ParentsController;
 use App\Http\Controllers\Api\PaymentController;
-use App\Http\Controllers\Shading\ShadingAttemptController;
 use App\Http\Controllers\SduiController;
+use App\Http\Controllers\Shading\ShadingAttemptController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('web')->group(function () {

@@ -34,15 +34,16 @@ class GameApiTest extends TestCase
 
         $this->getJson('/api/games')
             ->assertOk()
-            ->assertJsonCount(1)
-            ->assertJsonPath('0.id', $game->id)
-            ->assertJsonPath('0.routePath', 'match-colors')
-            ->assertJsonPath('0.engine', 'matching')
-            ->assertJsonPath('0.status', 'active')
-            ->assertJsonPath('0.level', '1')
-            ->assertJsonStructure(['0' => [
-                'id', 'name', 'routePath', 'engine', 'status', 'level',
-                'min_age', 'max_age', 'target_skills', 'matching_config',
+            ->assertJsonPath('has_active_account', false)
+            ->assertJsonCount(1, 'games')
+            ->assertJsonPath('games.0.id', $game->id)
+            ->assertJsonPath('games.0.routePath', 'match-colors')
+            ->assertJsonPath('games.0.engine', 'matching')
+            ->assertJsonPath('games.0.status', 'active')
+            ->assertJsonPath('games.0.level', '1')
+            ->assertJsonStructure(['games' => [
+                ['id', 'name', 'routePath', 'engine', 'status', 'level',
+                    'min_age', 'max_age', 'target_skills', 'matching_config'],
             ]]);
     }
 

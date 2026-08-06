@@ -49,10 +49,11 @@ class OnboardingApiTest extends TestCase
 
         $this->getJson('/api/onboarding')
             ->assertOk()
-            ->assertJsonCount(1, 'questions')
-            ->assertJsonPath('questions.0.id', $question->id)
-            ->assertJsonPath('questions.0.type', OnboardingQuestionType::SingleChoice->value)
-            ->assertJsonPath('questions.0.choices.0.id', $choice->id);
+            ->assertJsonCount(1, 'steps')
+            ->assertJsonPath('steps.0.stepId', 1)
+            ->assertJsonPath('steps.0.questions.0.id', $question->id)
+            ->assertJsonPath('steps.0.questions.0.type', OnboardingQuestionType::SingleChoice->value)
+            ->assertJsonPath('steps.0.questions.0.choices.0.id', $choice->id);
     }
 
     public function test_onboarding_store_marks_user_onboarded_and_generates_queue()
