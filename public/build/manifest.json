@@ -713,7 +713,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-GQh5S7ni.css",
+    "file": "assets/app-CVFsL3Oj.css",
     "name": "app",
     "names": [
       "app.css"
@@ -722,7 +722,7 @@
     "isEntry": true
   },
   "resources/js/app.tsx": {
-    "file": "assets/app-BGez66HC.js",
+    "file": "assets/app-D6LAIi-6.js",
     "name": "app",
     "src": "resources/js/app.tsx",
     "isEntry": true,
@@ -779,7 +779,7 @@
     ]
   },
   "resources/js/components/game-builder/shading/builder-canvas.tsx": {
-    "file": "assets/builder-canvas-DielCu5f.js",
+    "file": "assets/builder-canvas-jD6IVBJy.js",
     "name": "builder-canvas",
     "src": "resources/js/components/game-builder/shading/builder-canvas.tsx",
     "isDynamicEntry": true,
@@ -966,7 +966,7 @@
     ]
   },
   "resources/js/pages/game-builder/shading/edit.tsx": {
-    "file": "assets/edit-MqLOx__e.js",
+    "file": "assets/edit-B1-eCYUq.js",
     "name": "edit",
     "src": "resources/js/pages/game-builder/shading/edit.tsx",
     "isDynamicEntry": true,
@@ -1058,7 +1058,7 @@
     ]
   },
   "resources/js/pages/games/show.tsx": {
-    "file": "assets/show-Dosam6uw.js",
+    "file": "assets/show-DVsUHoxF.js",
     "name": "show",
     "src": "resources/js/pages/games/show.tsx",
     "isDynamicEntry": true,

@@ -6,6 +6,7 @@ use App\Actions\Games\CompleteGameSession;
 use App\Enums\GameEngine;
 use App\Models\Game;
 use App\Models\GameScore;
+use App\Models\User;
 use App\Services\ParentalControlService;
 use App\Services\UserGameQueueService;
 use App\Support\EmotionsConfigPresenter;
@@ -141,8 +142,48 @@ class GameController extends Controller
                     : null,
                 'shading' => $shading,
                 'voice' => VoiceConfigPresenter::toPlayPayload($game->voice_config),
+                'sdui_config' => $this->buildSduiConfig($game, $engine, $user),
             ],
         ]);
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function buildSduiConfig(Game $game, GameEngine $engine, ?User $user): ?array
+    {
+        if (! in_array($engine, [GameEngine::Matching, GameEngine::Emotions], true)) {
+            return null;
+        }
+
+        $childName = $user?->userProfile()->value('child_name');
+
+        return [
+            'type' => 'screen',
+            'title' => $game->name,
+            'child_name' => $childName,
+            'is_kid_mode' => true,
+            'children' => [
+                [
+                    'type' => 'game_engine',
+                    'properties' => [
+                        'game_id' => $game->id,
+                        'name' => $game->name,
+                        'engine' => $engine->value,
+                        'routePath' => $game->routePath,
+                        'imagePath' => $game->thumbnail,
+                        'description' => $game->description,
+                        'level' => $game->level->value,
+                        'target_skills' => $game->target_skills,
+                        'hints' => $game->hints,
+                        'config' => $engine === GameEngine::Matching
+                            ? $game->matching_config
+                            : $game->emotions_config,
+                    ],
+                    'children' => [],
+                ],
+            ],
+        ];
     }
 
     public function markHintUsed(Request $request, Game $game): Response
