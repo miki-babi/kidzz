@@ -8,11 +8,7 @@ use App\Models\Game;
 use App\Models\GameScore;
 use App\Services\ParentalControlService;
 use App\Services\UserGameQueueService;
-use App\Support\EmotionsConfigPresenter;
-use App\Support\MatchingConfigPresenter;
-use App\Support\ShadingConfigPresenter;
-use App\Support\TracingConfigPresenter;
-use App\Support\VoiceConfigPresenter;
+use App\Support\GamePlayPayload;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
@@ -98,60 +94,8 @@ class GameController extends Controller
             }
         }
 
-        $hintUsed = false;
-
-        if ($user !== null) {
-            $hintUsed = (bool) GameScore::query()
-                ->where('user_id', $user->id)
-                ->where('game_id', $game->id)
-                ->value('hint_used');
-        }
-
-        $engine = $game->engine ?? GameEngine::React;
-        $publishedShadingVersion = $engine === GameEngine::Shading
-            ? $game->publishedVersion()->first()
-            : null;
-        $shading = $engine === GameEngine::Shading
-            ? ShadingConfigPresenter::toPlayPayload($publishedShadingVersion)
-            : null;
-
-        if ($engine === GameEngine::Shading && $shading === null) {
-            abort(404);
-        }
-
-        $publishedTracingVersion = $engine === GameEngine::Tracing
-            ? $game->publishedVersion()->first()
-            : null;
-        $tracing = $engine === GameEngine::Tracing
-            ? TracingConfigPresenter::toPlayPayload($publishedTracingVersion)
-            : null;
-
-        if ($engine === GameEngine::Tracing && $tracing === null) {
-            abort(404);
-        }
-
         return Inertia::render('games/show', [
-            'game' => [
-                'id' => $game->id,
-                'name' => $game->name,
-                'description' => $game->description,
-                'category' => $game->category,
-                'routePath' => $game->routePath,
-                'engine' => $engine->value,
-                'imagePath' => $game->thumbnail,
-                'hints' => is_array($game->hints) ? $game->hints : [],
-                'has_hints' => true,
-                'hint_used' => $hintUsed,
-                'matching' => $engine === GameEngine::Matching
-                    ? MatchingConfigPresenter::toPlayPayload($game->matching_config)
-                    : null,
-                'emotions' => $engine === GameEngine::Emotions
-                    ? EmotionsConfigPresenter::toPlayPayload($game->emotions_config)
-                    : null,
-                'shading' => $shading,
-                'tracing' => $tracing,
-                'voice' => VoiceConfigPresenter::toPlayPayload($game->voice_config),
-            ],
+            'game' => GamePlayPayload::build($game, $user),
         ]);
     }
 
