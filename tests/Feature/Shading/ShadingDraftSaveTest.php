@@ -307,6 +307,200 @@ class ShadingDraftSaveTest extends TestCase
         $response->assertStatus(409);
     }
 
+    public function test_draft_save_rejects_palette_with_more_than_four_colors(): void
+    {
+        Storage::fake('public');
+
+        $admin = User::factory()->create([
+            'is_admin' => true,
+            'email_verified_at' => now(),
+        ]);
+        $game = Game::factory()->shading()->create([
+            'routePath' => 'shade-palette-max',
+        ]);
+        GameVersion::factory()->forGame($game)->draft()->create([
+            'revision' => 1,
+            'width' => 8,
+            'height' => 8,
+            'settings' => [
+                'allowUndo' => true,
+                'allowEraser' => true,
+                'allowHints' => true,
+                'palette' => ['#ef4444'],
+                'brushSizes' => [8],
+                'defaultBrushSize' => 8,
+            ],
+            'rewards' => [
+                'starThresholds' => [70, 85, 95],
+            ],
+        ]);
+
+        $payload = [
+            'revision' => 1,
+            'editor_state' => [
+                'regions' => [
+                    [
+                        'key' => 'sun',
+                        'commands' => [
+                            [
+                                'type' => 'polygon',
+                                'points' => [
+                                    ['x' => 1, 'y' => 1],
+                                    ['x' => 2, 'y' => 1],
+                                    ['x' => 2, 'y' => 2],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+            'settings' => [
+                'allowUndo' => true,
+                'allowEraser' => true,
+                'allowHints' => true,
+                'palette' => [
+                    '#ef4444',
+                    '#eab308',
+                    '#22c55e',
+                    '#3b82f6',
+                    '#a855f7',
+                ],
+                'brushSizes' => [8],
+                'defaultBrushSize' => 8,
+            ],
+            'rewards' => [
+                'starThresholds' => [70, 85, 95],
+            ],
+            'regions' => [
+                [
+                    'key' => 'sun',
+                    'name' => 'Sun',
+                    'mask_color' => '#ff0000',
+                    'target_color' => '#f59e0b',
+                    'required' => true,
+                    'required_coverage' => 0.8,
+                    'color_tolerance' => 32,
+                    'hint' => null,
+                    'points' => 10,
+                    'sort_order' => 0,
+                    'pixel_count' => 1,
+                ],
+            ],
+        ];
+
+        $response = $this->actingAs($admin)->post(
+            route('shading.builder.draft', $game),
+            [
+                'payload' => json_encode($payload),
+                'mask' => $this->makePngUpload(8, 8, '#ff0000'),
+            ],
+            ['Accept' => 'application/json'],
+        );
+
+        $response->assertUnprocessable()
+            ->assertJsonValidationErrors(['settings.palette']);
+    }
+
+    public function test_draft_save_accepts_palette_with_four_colors(): void
+    {
+        Storage::fake('public');
+
+        $admin = User::factory()->create([
+            'is_admin' => true,
+            'email_verified_at' => now(),
+        ]);
+        $game = Game::factory()->shading()->create([
+            'routePath' => 'shade-palette-four',
+        ]);
+        GameVersion::factory()->forGame($game)->draft()->create([
+            'revision' => 1,
+            'width' => 8,
+            'height' => 8,
+            'original_artwork_path' => 'shading/14/v1/original.png',
+            'preview_artwork_path' => 'shading/14/v1/preview.png',
+            'settings' => [
+                'allowUndo' => true,
+                'allowEraser' => true,
+                'allowHints' => true,
+                'palette' => ['#ef4444'],
+                'brushSizes' => [8],
+                'defaultBrushSize' => 8,
+            ],
+            'rewards' => [
+                'starThresholds' => [70, 85, 95],
+            ],
+        ]);
+
+        $payload = [
+            'revision' => 1,
+            'editor_state' => [
+                'regions' => [
+                    [
+                        'key' => 'sun',
+                        'commands' => [
+                            [
+                                'type' => 'polygon',
+                                'points' => [
+                                    ['x' => 1, 'y' => 1],
+                                    ['x' => 2, 'y' => 1],
+                                    ['x' => 2, 'y' => 2],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+            'settings' => [
+                'allowUndo' => true,
+                'allowEraser' => true,
+                'allowHints' => true,
+                'palette' => [
+                    '#ef4444',
+                    '#eab308',
+                    '#22c55e',
+                    '#3b82f6',
+                ],
+                'brushSizes' => [8],
+                'defaultBrushSize' => 8,
+            ],
+            'rewards' => [
+                'starThresholds' => [70, 85, 95],
+            ],
+            'regions' => [
+                [
+                    'key' => 'sun',
+                    'name' => 'Sun',
+                    'mask_color' => '#ff0000',
+                    'target_color' => '#f59e0b',
+                    'required' => true,
+                    'required_coverage' => 0.8,
+                    'color_tolerance' => 32,
+                    'hint' => null,
+                    'points' => 10,
+                    'sort_order' => 0,
+                    'pixel_count' => 1,
+                ],
+            ],
+        ];
+
+        $response = $this->actingAs($admin)->post(
+            route('shading.builder.draft', $game),
+            [
+                'payload' => json_encode($payload),
+                'mask' => $this->makePngUpload(8, 8, '#ff0000'),
+            ],
+            ['Accept' => 'application/json'],
+        );
+
+        $response->assertOk()
+            ->assertJsonPath('draft.settings.palette', [
+                '#ef4444',
+                '#eab308',
+                '#22c55e',
+                '#3b82f6',
+            ]);
+    }
+
     private function makePngUpload(int $width, int $height, string $hexColor): UploadedFile
     {
         $image = imagecreatetruecolor($width, $height);

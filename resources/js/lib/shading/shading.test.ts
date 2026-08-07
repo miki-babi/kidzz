@@ -9,7 +9,7 @@ import {
 } from '@/lib/shading/colors';
 import { clampZoom, screenToNative, zoomAtPointer } from '@/lib/shading/coords';
 import { generateExactMask, inspectExactMask } from '@/lib/shading/mask';
-import { scoreFromFrontendAggregates } from '@/lib/shading/scoring';
+import { scoreFromFrontendAggregates, paletteSelectOptions } from '@/lib/shading/scoring';
 import { indexMask, validateDrawing } from '@/lib/shading/validation';
 
 describe('shading colors', () => {
@@ -243,5 +243,25 @@ describe('mask generation and validation', () => {
         expect(result.completed).toBe(true);
         expect(result.score).toBe(100);
         expect(result.stars).toBe(3);
+    });
+});
+
+describe('paletteSelectOptions', () => {
+    it('returns the palette when the current color is already included', () => {
+        expect(
+            paletteSelectOptions(
+                ['#ef4444', '#22c55e'],
+                '#EF4444',
+            ),
+        ).toEqual(['#ef4444', '#22c55e']);
+    });
+
+    it('appends an orphan current color that is not in the palette', () => {
+        expect(
+            paletteSelectOptions(
+                ['#ef4444', '#22c55e'],
+                '#111827',
+            ),
+        ).toEqual(['#ef4444', '#22c55e', '#111827']);
     });
 });

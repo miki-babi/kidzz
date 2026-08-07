@@ -1,6 +1,7 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { allocateMaskColors } from '@/lib/shading/colors';
 import {
+    clampPlayerPalette,
     defaultShadingRewards,
     defaultShadingSettings,
 } from '@/lib/shading/scoring';
@@ -112,12 +113,21 @@ function createRegion(existingCount: number): EditorRegion {
     };
 }
 
+function normalizeSettings(settings: ShadingSettings): ShadingSettings {
+    return {
+        ...settings,
+        palette: clampPlayerPalette(settings.palette),
+    };
+}
+
 export function createShadingBuilderStore(
     initial: InitialBuilderState,
 ): StoreApi<ShadingBuilderState> {
     const initialSnapshot: BuilderSnapshot = {
         regions: structuredClone(initial.regions ?? []),
-        settings: structuredClone(initial.settings ?? defaultShadingSettings()),
+        settings: normalizeSettings(
+            structuredClone(initial.settings ?? defaultShadingSettings()),
+        ),
         rewards: structuredClone(initial.rewards ?? defaultShadingRewards()),
     };
 
@@ -247,7 +257,7 @@ export function createShadingBuilderStore(
         updateSettings: (patch) =>
             set((state) => ({
                 ...pushHistory(state),
-                settings: { ...state.settings, ...patch },
+                settings: normalizeSettings({ ...state.settings, ...patch }),
             })),
         updateRewards: (patch) =>
             set((state) => ({
@@ -299,7 +309,10 @@ export function createShadingBuilderStore(
             }),
         reset: (snapshot, revision) =>
             set({
-                ...cloneSnapshot(snapshot),
+                ...cloneSnapshot({
+                    ...snapshot,
+                    settings: normalizeSettings(snapshot.settings),
+                }),
                 revision,
                 dirty: false,
                 overlaps: [],

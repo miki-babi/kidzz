@@ -81,4 +81,32 @@ describe('shading builder store', () => {
             store.getState().regions.map((region) => region.sortOrder),
         ).toEqual([0, 1]);
     });
+
+    it('clamps oversized player palettes on load', () => {
+        const store = createShadingBuilderStore({
+            revision: 1,
+            settings: {
+                allowUndo: true,
+                allowEraser: true,
+                allowHints: true,
+                palette: [
+                    '#ef4444',
+                    '#eab308',
+                    '#22c55e',
+                    '#3b82f6',
+                    '#a855f7',
+                    '#111827',
+                ],
+                brushSizes: [8, 16],
+                defaultBrushSize: 8,
+            },
+        });
+
+        expect(store.getState().settings.palette).toEqual([
+            '#ef4444',
+            '#eab308',
+            '#22c55e',
+            '#3b82f6',
+        ]);
+    });
 });

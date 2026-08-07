@@ -73,22 +73,34 @@ export function scoreFromFrontendAggregates(input: {
     };
 }
 
+export const MAX_PLAYER_PALETTE_COLORS = 4;
+
+export function clampPlayerPalette(palette: string[]): string[] {
+    return palette.slice(0, MAX_PLAYER_PALETTE_COLORS);
+}
+
+export function paletteSelectOptions(
+    palette: string[],
+    current: string,
+): string[] {
+    const options = [...palette];
+    const hasCurrent = options.some(
+        (color) => color.toLowerCase() === current.toLowerCase(),
+    );
+
+    if (!hasCurrent) {
+        options.push(current);
+    }
+
+    return options;
+}
+
 export function defaultShadingSettings() {
     return {
         allowUndo: true,
         allowEraser: true,
         allowHints: true,
-        palette: [
-            '#ef4444',
-            '#f97316',
-            '#eab308',
-            '#22c55e',
-            '#3b82f6',
-            '#a855f7',
-            '#ec4899',
-            '#111827',
-            '#ffffff',
-        ],
+        palette: ['#ef4444', '#eab308', '#22c55e', '#3b82f6'],
         brushSizes: [8, 16, 28, 40],
         defaultBrushSize: 16,
     };

@@ -63,7 +63,7 @@ class SaveShadingDraftRequest extends FormRequest
             'settings.allowUndo' => ['required', 'boolean'],
             'settings.allowEraser' => ['required', 'boolean'],
             'settings.allowHints' => ['required', 'boolean'],
-            'settings.palette' => ['required', 'array', 'min:1', 'max:24'],
+            'settings.palette' => ['required', 'array', 'min:1', 'max:4'],
             'settings.palette.*' => ['required', 'string', 'regex:/^#[0-9a-fA-F]{6}$/', 'distinct:ignore_case'],
             'settings.brushSizes' => ['required', 'array', 'min:1', 'max:12'],
             'settings.brushSizes.*' => ['required', 'integer', 'min:1', 'max:128', 'distinct:strict'],

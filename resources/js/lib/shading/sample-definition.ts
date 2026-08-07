@@ -60,7 +60,7 @@ export const sampleShadingDefinition: ShadingDefinition = {
         allowUndo: true,
         allowEraser: true,
         allowHints: true,
-        palette: ['#3b82f6', '#22c55e', '#facc15', '#ef4444', '#111827'],
+        palette: ['#3b82f6', '#22c55e', '#facc15', '#ef4444'],
         brushSizes: [2, 4, 7, 10],
         defaultBrushSize: 4,
     },

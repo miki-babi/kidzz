@@ -35,10 +35,19 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import {
     generateMaskWithFallback,
     inspectExactMask,
+    MAX_PLAYER_PALETTE_COLORS,
+    paletteSelectOptions,
     rgbaToPngBlob,
 } from '@/lib/shading';
 import { createShadingBuilderStore } from '@/lib/shading/builder-store';
@@ -1200,6 +1209,17 @@ function ModePanel({
             );
         }
 
+        const targetColorOptions = paletteSelectOptions(
+            settings.palette,
+            selectedRegion.targetColor,
+        );
+        const targetColorValue =
+            targetColorOptions.find(
+                (color) =>
+                    color.toLowerCase() ===
+                    selectedRegion.targetColor.toLowerCase(),
+            ) ?? selectedRegion.targetColor;
+
         return (
             <div className="space-y-4">
                 <div className="flex items-center justify-between gap-2">
@@ -1236,17 +1256,37 @@ function ModePanel({
                 </Field>
                 <div className="grid grid-cols-2 gap-3">
                     <Field label="Target color">
-                        <Input
-                            type="color"
-                            value={selectedRegion.targetColor}
-                            onChange={(event) =>
+                        <Select
+                            value={targetColorValue}
+                            onValueChange={(targetColor) =>
                                 store
                                     .getState()
                                     .updateRegion(selectedRegion.key, {
-                                        targetColor: event.target.value,
+                                        targetColor,
                                     })
                             }
-                        />
+                        >
+                            <SelectTrigger
+                                className="w-full"
+                                aria-label="Target color"
+                            >
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {targetColorOptions.map((color) => (
+                                    <SelectItem key={color} value={color}>
+                                        <span
+                                            aria-hidden
+                                            className="size-4 shrink-0 rounded-sm border border-border"
+                                            style={{ backgroundColor: color }}
+                                        />
+                                        <span className="font-mono text-xs uppercase">
+                                            {color}
+                                        </span>
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
                     </Field>
                     <Field label="Mask color">
                         <Input
@@ -1369,7 +1409,10 @@ function ModePanel({
                             type="button"
                             size="sm"
                             variant="outline"
-                            disabled={settings.palette.length >= 24}
+                            disabled={
+                                settings.palette.length >=
+                                MAX_PLAYER_PALETTE_COLORS
+                            }
                             onClick={() =>
                                 store.getState().updateSettings({
                                     palette: [...settings.palette, '#facc15'],
