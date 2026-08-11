@@ -121,6 +121,7 @@ class SduiController extends Controller
     }
 
     /**
+     * @param  array<int, array{name: string, category: string|null, route_path: string, image: string|null, engine: string}>  $games
      * @return array<string, mixed>
      */
     private function gameCarousel(array $games): array
@@ -132,6 +133,7 @@ class SduiController extends Controller
     }
 
     /**
+     * @param  array<int, mixed>  $categories
      * @return array<string, mixed>
      */
     private function categoryTabs(array $categories): array
@@ -143,6 +145,7 @@ class SduiController extends Controller
     }
 
     /**
+     * @param  array<int, array{name: string, category: string|null, route_path: string, image: string|null, engine: string}>  $games
      * @return array<int, mixed>
      */
     private function defaultScreen(string $screen, ?string $childName, array $games): array

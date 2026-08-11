@@ -30,7 +30,7 @@ class OnboardingCompletionService
             $profileData = [];
 
             foreach ($answers as $answer) {
-                $question = OnboardingQuestion::query()->find($answer['question_id']);
+                $question = OnboardingQuestion::query()->whereKey($answer['question_id'])->first();
 
                 if ($question === null) {
                     continue;
