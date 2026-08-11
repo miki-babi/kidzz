@@ -13,7 +13,7 @@ class PaymentApiTest extends TestCase
 
     public function test_create_returns_demo_checkout_metadata()
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['onboarded' => true]);
 
         Sanctum::actingAs($user);
 
@@ -26,7 +26,7 @@ class PaymentApiTest extends TestCase
 
     public function test_store_marks_account_premium()
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['onboarded' => true]);
 
         Sanctum::actingAs($user);
 
@@ -47,7 +47,7 @@ class PaymentApiTest extends TestCase
 
     public function test_store_validates_payment_fields()
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['onboarded' => true]);
 
         Sanctum::actingAs($user);
 
@@ -57,8 +57,8 @@ class PaymentApiTest extends TestCase
 
     public function test_index_returns_only_own_trackings()
     {
-        $user = User::factory()->create();
-        $other = User::factory()->create();
+        $user = User::factory()->create(['onboarded' => true]);
+        $other = User::factory()->create(['onboarded' => true]);
 
         Sanctum::actingAs($user);
         $this->postJson('/api/pay', [
@@ -72,13 +72,13 @@ class PaymentApiTest extends TestCase
         Sanctum::actingAs($other);
         $this->getJson('/api/payment-trackings')
             ->assertOk()
-            ->assertJsonCount(0);
+            ->assertJsonCount(0, 'trackings');
 
         Sanctum::actingAs($user);
         $this->getJson('/api/payment-trackings')
             ->assertOk()
-            ->assertJsonCount(1)
-            ->assertJsonPath('0.plan_type', 'premium');
+            ->assertJsonCount(1, 'trackings')
+            ->assertJsonPath('trackings.0.plan_type', 'premium');
     }
 
     public function test_payment_endpoints_require_authentication()

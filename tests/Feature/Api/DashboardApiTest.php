@@ -23,7 +23,7 @@ class DashboardApiTest extends TestCase
 
     public function test_dashboard_returns_catalog_categories_and_queue_progress()
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['onboarded' => true]);
 
         Game::factory()->create([
             'name' => 'Match Colors',
@@ -67,7 +67,7 @@ class DashboardApiTest extends TestCase
 
     public function test_dashboard_includes_child_name_from_profile()
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['onboarded' => true]);
 
         UserProfile::query()->create([
             'user_id' => $user->id,

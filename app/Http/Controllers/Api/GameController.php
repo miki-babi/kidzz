@@ -6,6 +6,8 @@ use App\Actions\Games\CompleteGameSession;
 use App\Enums\GameEngine;
 use App\Http\Controllers\Controller;
 use App\Models\Game;
+use App\Models\GameHistory;
+use App\Models\GameScore;
 use App\Models\PaymentTracking;
 use App\Services\UserGameQueueService;
 use App\Support\EmotionsConfigPresenter;
@@ -14,6 +16,8 @@ use App\Support\ShadingConfigPresenter;
 use App\Support\VoiceConfigPresenter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Carbon;
 
 class GameController extends Controller
 {
@@ -106,47 +110,118 @@ class GameController extends Controller
             },
         ])->get();
 
-        $results = $games->groupBy('category')->map(function ($group, $category): array {
-            $gamesPayload = [];
-
-            foreach ($group as $game) {
-                $score = $game->gameScores->first();
-                $histories = $game->gameHistories;
-
-                $playHistory = [];
-
-                foreach ($histories as $history) {
-                    $playHistory[] = [
-                        'id' => $history->id,
-                        'played_at' => $history->played_at,
-                        'duration' => $history->duration,
-                        'session_score' => $history->session_score,
-                        'hint_count' => $history->hint_count,
-                        'retry_count' => $history->retry_count,
-                        'regression_applied' => $history->regression_applied,
-                    ];
-                }
-
-                $gamesPayload[] = [
-                    'id' => $game->id,
-                    'name' => $game->name,
-                    'routePath' => $game->routePath,
-                    'imagePath' => $game->thumbnail,
-                    'best_score' => $score ? $score->score : null,
-                    'times_played' => $histories->count(),
-                    'last_played' => $histories->first()?->played_at,
-                    'total_duration' => $histories->sum('duration'),
-                    'play_history' => $playHistory,
+        $results = $games
+            ->groupBy('category')
+            ->map(function ($games, $category): array {
+                return [
+                    'category' => (string) $category,
+                    'games' => $games
+                        ->map(fn (Game $game): array => $this->gameResultPayload($game))
+                        ->values()
+                        ->all(),
                 ];
-            }
+            })
+            ->values()
+            ->all();
 
-            return [
-                'category' => $category,
-                'games' => $gamesPayload,
-            ];
-        })->values()->all();
+        return response()->json([
+            'results' => $results,
+        ]);
+    }
 
-        return response()->json($results);
+    /**
+     * @return array{
+     *     id: int,
+     *     name: string,
+     *     routePath: string,
+     *     imagePath: string|null,
+     *     best_score: int|null,
+     *     times_played: int,
+     *     last_played: Carbon|null,
+     *     total_duration: mixed,
+     *     play_history: array<int, array<string, mixed>>
+     * }
+     */
+    private function gameResultPayload(Game $game): array
+    {
+        $score = $game->gameScores->first();
+        $histories = $game->gameHistories;
+
+        return [
+            'id' => $game->id,
+            'name' => $game->name,
+            'routePath' => $game->routePath,
+            'imagePath' => $game->thumbnail,
+            'best_score' => $score ? $score->score : null,
+            'times_played' => $histories->count(),
+            'last_played' => $histories->first()?->played_at,
+            'total_duration' => $histories->sum('duration'),
+            'play_history' => $histories
+                ->map(fn (GameHistory $history): array => $this->playHistoryPayload($history))
+                ->values()
+                ->all(),
+        ];
+    }
+
+    /**
+     * @return array{
+     *     id: int,
+     *     played_at: Carbon,
+     *     duration: int,
+     *     session_score: int,
+     *     hint_count: int,
+     *     retry_count: int,
+     * regression_applied: int,
+     * skill_changes: array<int, array<string, mixed>>
+     * }
+     */
+    private function playHistoryPayload(GameHistory $history): array
+    {
+        return [
+            'id' => $history->id,
+            'played_at' => $history->played_at,
+            'duration' => $history->duration,
+            'session_score' => $history->session_score,
+            'hint_count' => $history->hint_count,
+            'retry_count' => $history->retry_count,
+            'regression_applied' => $history->regression_applied,
+            'skill_changes' => $history->skillScoreHistories
+                ->map(fn ($entry): array => [
+                    'skill_id' => $entry->skill_id,
+                    'skill_name' => $entry->skill?->name,
+                    'event_type' => $entry->event_type->value,
+                    'score_before' => $entry->score_before,
+                    'score_after' => $entry->score_after,
+                    'delta' => $entry->delta,
+                ])
+                ->values()
+                ->all(),
+        ];
+    }
+
+    /**
+     * Mark the hint as used for the game on the user's current score.
+     */
+    public function markHintUsed(Request $request, Game $game): Response
+    {
+        $user = $request->user();
+
+        $gameScore = GameScore::query()->firstOrCreate(
+            [
+                'user_id' => $user->id,
+                'game_id' => $game->id,
+            ],
+            [
+                'score' => 0,
+                'hint_used' => false,
+            ],
+        );
+
+        if (! $gameScore->hint_used) {
+            $gameScore->update(['hint_used' => true]);
+        }
+
+        return response()->noContent();
     }
 
     /**

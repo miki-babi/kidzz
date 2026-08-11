@@ -88,6 +88,6 @@ class ApiAuthenticationTest extends TestCase
 
         $this->postJson('/api/auth/forgot-password', ['email' => $user->email])
             ->assertOk()
-            ->assertJson(['status' => 'passwords.sent']);
+            ->assertJsonPath('message', 'Password reset link sent.');
     }
 }

@@ -17,7 +17,7 @@ class ParentsApiTest extends TestCase
 
     public function test_overview_returns_progress_payload_for_user()
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['onboarded' => true]);
         UserProfile::query()->create([
             'user_id' => $user->id,
             'child_name' => 'Maya',
@@ -47,7 +47,7 @@ class ParentsApiTest extends TestCase
 
         Sanctum::actingAs($user);
 
-        $this->getJson('/api/parents/overview')
+        $this->getJson('/api/parents')
             ->assertOk()
             ->assertJsonPath('child_name', 'Maya')
             ->assertJsonStructure([
@@ -76,11 +76,11 @@ class ParentsApiTest extends TestCase
 
     public function test_overview_returns_empty_progress_when_no_activity()
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['onboarded' => true]);
 
         Sanctum::actingAs($user);
 
-        $this->getJson('/api/parents/overview')
+        $this->getJson('/api/parents')
             ->assertOk()
             ->assertJsonPath('child_name', null)
             ->assertJsonPath('summary.games_played', 0)
@@ -91,12 +91,12 @@ class ParentsApiTest extends TestCase
 
     public function test_overview_requires_authentication()
     {
-        $this->getJson('/api/parents/overview')->assertUnauthorized();
+        $this->getJson('/api/parents')->assertUnauthorized();
     }
 
     public function test_controls_returns_defaults_and_play_access()
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['onboarded' => true]);
         UserProfile::query()->create([
             'user_id' => $user->id,
             'child_name' => 'Maya',
@@ -106,16 +106,16 @@ class ParentsApiTest extends TestCase
 
         $this->getJson('/api/parents/controls')
             ->assertOk()
-            ->assertJsonPath('user_id', $user->id)
-            ->assertJsonPath('schedule_enabled', false)
-            ->assertJsonPath('daily_limit_enabled', false)
+            ->assertJsonPath('controls.schedule_enabled', false)
+            ->assertJsonPath('controls.daily_limit_enabled', false)
+            ->assertJsonPath('controls.daily_limit_minutes', 30)
             ->assertJsonPath('play_access.allowed', true)
             ->assertJsonPath('child_name', 'Maya');
     }
 
     public function test_update_persists_controls_and_changes_play_access()
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['onboarded' => true]);
 
         Sanctum::actingAs($user);
 
@@ -129,19 +129,18 @@ class ParentsApiTest extends TestCase
             'timezone' => 'Africa/Addis_Ababa',
         ])
             ->assertOk()
-            ->assertJsonPath('controls.schedule_enabled', true)
-            ->assertJsonPath('controls.daily_limit_minutes', 30);
+            ->assertJsonPath('message', 'Parental controls saved.');
 
-        $this->getJson('/api/parents/play-access')
+        $this->getJson('/api/parents/controls')
             ->assertOk()
-            ->assertJsonPath('schedule_enabled', true)
-            ->assertJsonPath('daily_limit_enabled', true)
-            ->assertJsonPath('daily_limit_minutes', 30);
+            ->assertJsonPath('controls.schedule_enabled', true)
+            ->assertJsonPath('controls.daily_limit_enabled', true)
+            ->assertJsonPath('controls.daily_limit_minutes', 30);
     }
 
     public function test_update_validates_schedule_windows()
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['onboarded' => true]);
 
         Sanctum::actingAs($user);
 
@@ -158,6 +157,5 @@ class ParentsApiTest extends TestCase
     {
         $this->getJson('/api/parents/controls')->assertUnauthorized();
         $this->putJson('/api/parents/controls')->assertUnauthorized();
-        $this->getJson('/api/parents/play-access')->assertUnauthorized();
     }
 }

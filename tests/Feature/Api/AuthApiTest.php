@@ -26,7 +26,7 @@ class AuthApiTest extends TestCase
 
         $this->postJson('/api/auth/password/confirm', ['password' => 'secret123'])
             ->assertOk()
-            ->assertJsonPath('confirmed', true);
+            ->assertJsonPath('message', 'Password confirmed.');
     }
 
     public function test_confirm_password_requires_authentication()
@@ -42,7 +42,7 @@ class AuthApiTest extends TestCase
 
         $this->postJson('/api/auth/email/resend')
             ->assertOk()
-            ->assertJsonPath('message', 'Verification link sent to your email address.');
+            ->assertJsonPath('message', 'Verification link sent.');
     }
 
     public function test_resend_verification_reports_already_verified()
