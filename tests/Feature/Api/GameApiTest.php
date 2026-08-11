@@ -15,7 +15,7 @@ class GameApiTest extends TestCase
 
     public function test_games_index_returns_playable_games_payload()
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['onboarded' => true]);
 
         $game = Game::factory()->matching()->create([
             'name' => 'Match Colors',
@@ -49,7 +49,7 @@ class GameApiTest extends TestCase
 
     public function test_game_show_returns_engine_play_payload_by_route_path()
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['onboarded' => true]);
 
         $game = Game::factory()->emotions()->create([
             'routePath' => 'find-the-feeling',
@@ -90,7 +90,7 @@ class GameApiTest extends TestCase
 
     public function test_matching_show_returns_web_rounds_shape()
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['onboarded' => true]);
 
         $game = Game::factory()->matching()->create([
             'routePath' => 'match-colors',
@@ -128,7 +128,7 @@ class GameApiTest extends TestCase
 
     public function test_react_show_returns_themed_gameplay_items()
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['onboarded' => true]);
 
         $game = Game::factory()->create([
             'name' => 'Help The Plant',
@@ -151,7 +151,7 @@ class GameApiTest extends TestCase
 
     public function test_game_results_returns_history_grouped_by_category()
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['onboarded' => true]);
 
         $game = Game::factory()->create([
             'name' => 'Trace Letters',
@@ -172,10 +172,10 @@ class GameApiTest extends TestCase
 
         $this->getJson('/api/games/results')
             ->assertOk()
-            ->assertJsonCount(1)
-            ->assertJsonPath('0.category', 'Communication Skill')
-            ->assertJsonPath('0.games.0.times_played', 1)
-            ->assertJsonPath('0.games.0.best_score', 75);
+            ->assertJsonCount(1, 'results')
+            ->assertJsonPath('results.0.category', 'Communication Skill')
+            ->assertJsonPath('results.0.games.0.times_played', 1)
+            ->assertJsonPath('results.0.games.0.best_score', 75);
     }
 
     public function test_game_result_requires_authentication()

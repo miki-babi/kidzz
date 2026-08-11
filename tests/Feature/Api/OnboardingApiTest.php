@@ -6,6 +6,7 @@ use App\Enums\GameQueueStatus;
 use App\Enums\GameStatus;
 use App\Enums\OnboardingQuestionType;
 use App\Models\Game;
+use App\Models\OnboardingChoiceScore;
 use App\Models\OnboardingQuestion;
 use App\Models\Skill;
 use App\Models\User;
@@ -18,18 +19,14 @@ class OnboardingApiTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_onboarding_returns_only_mobile_steps()
+    public function test_get_questions_requires_authentication(): void
+    {
+        $this->getJson('/api/onboarding')->assertUnauthorized();
+    }
+
+    public function test_get_questions_returns_grouped_steps(): void
     {
         $user = User::factory()->create(['onboarded' => false]);
-
-        OnboardingQuestion::query()->create([
-            'step_id' => 0,
-            'question' => 'What is your child\'s name?',
-            'type' => OnboardingQuestionType::Text,
-            'is_required' => true,
-            'order' => 0,
-            'profile_key' => 'child_name',
-        ]);
 
         $question = OnboardingQuestion::query()->create([
             'step_id' => 1,
@@ -37,6 +34,7 @@ class OnboardingApiTest extends TestCase
             'type' => OnboardingQuestionType::SingleChoice,
             'is_required' => true,
             'order' => 1,
+            'profile_key' => 'speech_level',
         ]);
 
         $choice = $question->choices()->create([
@@ -45,18 +43,103 @@ class OnboardingApiTest extends TestCase
             'order' => 0,
         ]);
 
+        $childNameQuestion = OnboardingQuestion::query()->create([
+            'step_id' => 0,
+            'question' => 'What is your child\'s name?',
+            'type' => OnboardingQuestionType::Text,
+            'is_required' => true,
+            'order' => 0,
+            'profile_key' => 'child_name',
+        ]);
+
+        $genderQuestion = OnboardingQuestion::query()->create([
+            'step_id' => 0,
+            'question' => 'Gender',
+            'type' => OnboardingQuestionType::SingleChoice,
+            'is_required' => true,
+            'order' => 1,
+            'profile_key' => 'gender',
+        ]);
+
+        $genderChoice = $genderQuestion->choices()->create([
+            'label' => 'Female',
+            'value' => 'female',
+            'order' => 0,
+        ]);
+
         Sanctum::actingAs($user);
 
         $this->getJson('/api/onboarding')
             ->assertOk()
+            ->assertJsonPath('childNameQuestionId', $childNameQuestion->id)
+            ->assertJsonPath('genderQuestion.id', $genderQuestion->id)
+            ->assertJsonPath('genderQuestion.choices.0.id', $genderChoice->id)
             ->assertJsonCount(1, 'steps')
             ->assertJsonPath('steps.0.stepId', 1)
             ->assertJsonPath('steps.0.questions.0.id', $question->id)
-            ->assertJsonPath('steps.0.questions.0.type', OnboardingQuestionType::SingleChoice->value)
+            ->assertJsonPath('steps.0.questions.0.profileKey', 'speech_level')
             ->assertJsonPath('steps.0.questions.0.choices.0.id', $choice->id);
     }
 
-    public function test_onboarding_store_marks_user_onboarded_and_generates_queue()
+    public function test_store_persists_answers_and_marks_user_onboarded(): void
+    {
+        $user = User::factory()->create(['onboarded' => false]);
+
+        $textQuestion = OnboardingQuestion::query()->create([
+            'step_id' => 0,
+            'question' => 'What is your child\'s name?',
+            'type' => OnboardingQuestionType::Text,
+            'is_required' => true,
+            'order' => 0,
+            'profile_key' => 'child_name',
+        ]);
+
+        $genderQuestion = OnboardingQuestion::query()->create([
+            'step_id' => 0,
+            'question' => 'Gender',
+            'type' => OnboardingQuestionType::SingleChoice,
+            'is_required' => true,
+            'order' => 1,
+            'profile_key' => 'gender',
+        ]);
+
+        $femaleChoice = $genderQuestion->choices()->create([
+            'label' => 'Female',
+            'value' => 'female',
+            'order' => 0,
+        ]);
+
+        Sanctum::actingAs($user);
+
+        $this->postJson('/api/onboarding', [
+            'answers' => [
+                [
+                    'question_id' => $textQuestion->id,
+                    'value' => 'Sara',
+                ],
+                [
+                    'question_id' => $genderQuestion->id,
+                    'choice_id' => $femaleChoice->id,
+                ],
+            ],
+        ])
+            ->assertOk()
+            ->assertJsonPath('message', 'Onboarding completed successfully.');
+
+        $this->assertTrue($user->fresh()->onboarded);
+        $this->assertDatabaseHas('user_profiles', [
+            'user_id' => $user->id,
+            'child_name' => 'Sara',
+            'gender' => 'female',
+        ]);
+        $this->assertDatabaseHas('onboarding_answers', [
+            'user_id' => $user->id,
+            'question_id' => $genderQuestion->id,
+            'choice_id' => $femaleChoice->id,
+        ]);
+    }
+
+    public function test_store_seeds_skill_scores_and_game_queue(): void
     {
         $user = User::factory()->create(['onboarded' => false]);
 
@@ -81,7 +164,14 @@ class OnboardingApiTest extends TestCase
             'order' => 0,
         ]);
 
-        Game::factory()->create([
+        OnboardingChoiceScore::query()->create([
+            'choice_id' => $choice->id,
+            'skill_id' => $skill->id,
+            'score' => 40,
+        ]);
+
+        Game::query()->create([
+            'name' => 'Recommended Game',
             'routePath' => 'recommended-game',
             'status' => GameStatus::Active,
             'target_skills' => [
@@ -98,23 +188,48 @@ class OnboardingApiTest extends TestCase
                     'choice_id' => $choice->id,
                 ],
             ],
-        ])
-            ->assertOk()
-            ->assertJson(['onboarded' => true]);
+        ])->assertOk();
 
         $this->assertTrue($user->fresh()->onboarded);
-        $this->assertDatabaseHas('onboarding_answers', [
+        $this->assertDatabaseHas('scores', [
             'user_id' => $user->id,
-            'question_id' => $question->id,
-            'choice_id' => $choice->id,
+            'skill_id' => $skill->id,
+            'score' => 40,
         ]);
         $this->assertSame(
             1,
-            UserGameQueue::query()->where('user_id', $user->id)->where('status', GameQueueStatus::Pending)->count(),
+            UserGameQueue::query()
+                ->where('user_id', $user->id)
+                ->where('status', GameQueueStatus::Pending)
+                ->count(),
         );
     }
 
-    public function test_onboarding_store_rejects_choice_from_another_question()
+    public function test_store_rejects_invalid_payload(): void
+    {
+        $user = User::factory()->create(['onboarded' => false]);
+
+        OnboardingQuestion::query()->create([
+            'step_id' => 1,
+            'question' => 'What is your child\'s name?',
+            'type' => OnboardingQuestionType::Text,
+            'is_required' => true,
+            'order' => 1,
+            'profile_key' => 'child_name',
+        ]);
+
+        Sanctum::actingAs($user);
+
+        $this->postJson('/api/onboarding', [
+            'answers' => [],
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['answers']);
+
+        $this->assertFalse($user->fresh()->onboarded);
+    }
+
+    public function test_store_rejects_invalid_choice_for_question(): void
     {
         $user = User::factory()->create(['onboarded' => false]);
 
@@ -128,9 +243,9 @@ class OnboardingApiTest extends TestCase
 
         $otherQuestion = OnboardingQuestion::query()->create([
             'step_id' => 2,
-            'question' => 'Gender',
+            'question' => 'Gender (optional)',
             'type' => OnboardingQuestionType::SingleChoice,
-            'is_required' => true,
+            'is_required' => false,
             'order' => 1,
         ]);
 
@@ -149,11 +264,10 @@ class OnboardingApiTest extends TestCase
                     'choice_id' => $invalidChoice->id,
                 ],
             ],
-        ])->assertStatus(422);
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['answers.0.choice_id']);
 
         $this->assertFalse($user->fresh()->onboarded);
-        $this->assertDatabaseMissing('onboarding_answers', [
-            'user_id' => $user->id,
-        ]);
     }
 }
