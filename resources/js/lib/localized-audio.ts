@@ -45,3 +45,32 @@ export function hasLocalizedAudio(
 
     return Boolean(clip.en || clip.am);
 }
+
+export type LocalizedText = {
+    en: string | null;
+    am: string | null;
+};
+
+/** Prefer current UI language; fall back to the other language if missing. */
+export function pickLocalizedText(
+    text: LocalizedText | string | null | undefined,
+    language: string | undefined | null,
+): string {
+    if (! text) {
+        return '';
+    }
+
+    if (typeof text === 'string') {
+        return text.trim();
+    }
+
+    const locale = resolveVoiceLocale(language);
+    const fallback = locale === 'am' ? 'en' : 'am';
+    const primary = (text[locale] ?? '').trim();
+
+    if (primary !== '') {
+        return primary;
+    }
+
+    return (text[fallback] ?? '').trim();
+}

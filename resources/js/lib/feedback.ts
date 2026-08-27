@@ -2,9 +2,9 @@
 
 let currentClip: HTMLAudioElement | null = null;
 
-export function playAudioUrl(url: string): void {
+export function playAudioUrl(url: string): HTMLAudioElement | null {
     if (typeof window === 'undefined') {
-        return;
+        return null;
     }
 
     try {
@@ -24,6 +24,38 @@ export function playAudioUrl(url: string): void {
     void audio.play().catch(() => {
         /* autoplay / decode errors — ignore */
     });
+
+    return audio;
+}
+
+export function pauseCurrentAudio(): void {
+    if (! currentClip) {
+        return;
+    }
+
+    currentClip.pause();
+}
+
+export function resumeCurrentAudio(): boolean {
+    if (! currentClip || currentClip.src === '') {
+        return false;
+    }
+
+    void currentClip.play().catch(() => {
+        /* autoplay / decode errors — ignore */
+    });
+
+    return true;
+}
+
+export function stopCurrentAudio(): void {
+    if (! currentClip) {
+        return;
+    }
+
+    currentClip.pause();
+    currentClip.src = '';
+    currentClip = null;
 }
 
 export function speak(text: string) {
@@ -48,23 +80,6 @@ export function speak(text: string) {
         /* ignore */
     }
 }
-
-export function speakPrompt(
-    voice: { prompts: Record<string, string> } | null | undefined,
-    key: string,
-    fallbackText: string,
-): void {
-    const url = voice?.prompts[key];
-
-    if (url) {
-        playAudioUrl(url);
-
-        return;
-    }
-
-    speak(fallbackText);
-}
-
 
 let ctx: AudioContext | null = null;
 function audio(): AudioContext | null {

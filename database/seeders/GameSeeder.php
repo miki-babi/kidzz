@@ -156,6 +156,7 @@ class GameSeeder extends Seeder
                     ],
                 ),
             ],
+            $this->speechSampleDefinition(),
             [
                 'name' => 'Trace Letters',
                 'description' => 'Trace A, B, C, and D by following the green dots.',
@@ -263,6 +264,88 @@ class GameSeeder extends Seeder
                 $seedTracing->handle($record, Support\TracingGlyphSeedData::amharic());
             }
         }
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function speechSampleDefinition(): array
+    {
+        $emptyVoice = [
+            'en' => null,
+            'am' => null,
+        ];
+
+        return [
+            'name' => 'Say the Word',
+            'description' => 'Listen to the word, then say it out loud. Upload English and Amharic prompt clips in the admin Speech tab.',
+            'category' => 'Language',
+            'routePath' => 'say-the-word',
+            'engine' => 'speech',
+            'available_on_web' => false,
+            'available_on_mobile' => true,
+            'imagePath' => 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=600',
+            'speech_config' => [
+                'instruction' => 'Listen, then say the word',
+                'skill' => 'language',
+                'rounds' => [
+                    [
+                        'label' => 'Ball',
+                        'intended_text' => 'ball',
+                        'language' => 'eng',
+                        'image' => null,
+                        'voice' => $emptyVoice,
+                    ],
+                    [
+                        'label' => 'Cat',
+                        'intended_text' => 'cat',
+                        'language' => 'eng',
+                        'image' => null,
+                        'voice' => $emptyVoice,
+                    ],
+                    [
+                        'label' => 'ውሃ',
+                        'intended_text' => 'ውሃ',
+                        'language' => 'amh',
+                        'image' => null,
+                        'voice' => $emptyVoice,
+                    ],
+                ],
+            ],
+            'metadata' => $this->gameMetadata(
+                level: 1,
+                minAge: 3,
+                maxAge: 8,
+                targetSkills: [
+                    'language' => '5-25',
+                    'attention' => '5-20',
+                ],
+                skillAwards: [
+                    'language' => 6,
+                    'attention' => 3,
+                ],
+                skillRegressions: [
+                    'language' => 1,
+                ],
+                hints: [
+                    'Listen to the word first, then say it.',
+                    'Try again if it does not match.',
+                ],
+                learningObjectives: [
+                    'Speech Production',
+                    'Word Imitation',
+                ],
+                sensory: [
+                    'sound_intensity' => 'medium',
+                    'visual_stimulation' => 'low',
+                ],
+                gameplay: [
+                    'average_session_duration_minutes' => '4',
+                    'number_of_rounds' => '3',
+                    'play_style' => 'guided',
+                ],
+            ),
+        ];
     }
 
     /**

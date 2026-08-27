@@ -46,6 +46,7 @@ class GameShellApiTest extends TestCase
             ])
             ->assertJsonPath('games.0.routePath', $game->routePath)
             ->assertJsonPath('games.0.has_hints', true)
+            ->assertJsonPath('games.0.engine', 'matching')
             ->assertJsonPath('hasActiveAccount', false)
             ->assertJsonPath('play_access.allowed', true);
     }
@@ -101,6 +102,7 @@ class GameShellApiTest extends TestCase
             ->assertJsonPath('game.emotions', null)
             ->assertJsonPath('game.shading', null)
             ->assertJsonPath('game.tracing', null)
+            ->assertJsonPath('game.story', null)
             ->assertJsonStructure(['game' => ['voice' => ['instruction', 'success', 'prompts']]]);
 
         $this->assertEquals(
@@ -161,6 +163,145 @@ class GameShellApiTest extends TestCase
             json_decode(json_encode(GamePlayPayload::build($game->fresh(), $user)), true),
             $response->json('game'),
         );
+    }
+
+    public function test_story_play_payload_matches_shared_builder(): void
+    {
+        Storage::fake('public');
+        $illustrationPath = 'games/story/bathroom.png';
+        $voiceEnPath = 'games/voice/page-1-en.mp3';
+        $voiceAmPath = 'games/voice/page-1-am.mp3';
+        Storage::disk('public')->put($illustrationPath, 'fake-image');
+        Storage::disk('public')->put($voiceEnPath, 'fake-audio');
+        Storage::disk('public')->put($voiceAmPath, 'fake-audio');
+
+        $user = User::factory()->create(['onboarded' => true]);
+        $game = Game::query()->create([
+            'name' => 'Potty Story',
+            'routePath' => 'potty-story',
+            'engine' => GameEngine::Story,
+            'status' => GameStatus::Active,
+            'category' => 'Language',
+            'story_config' => [
+                'pages' => [
+                    [
+                        'illustration' => $illustrationPath,
+                        'text' => [
+                            'en' => 'Everybody uses the bathroom every single day.',
+                            'am' => 'ሁሉም ሰው በየቀኑ መጸዳጃ ቤት ይጠቀማል።',
+                        ],
+                        'voice' => [
+                            'en' => $voiceEnPath,
+                            'am' => $voiceAmPath,
+                        ],
+                    ],
+                ],
+            ],
+        ]);
+
+        Sanctum::actingAs($user);
+
+        $response = $this->getJson('/api/games/'.$game->routePath);
+
+        $response
+            ->assertOk()
+            ->assertJsonPath('game.engine', 'story')
+            ->assertJsonPath(
+                'game.story.pages.0.illustration_url',
+                Storage::disk('public')->url($illustrationPath),
+            )
+            ->assertJsonPath(
+                'game.story.pages.0.text.en',
+                'Everybody uses the bathroom every single day.',
+            )
+            ->assertJsonPath(
+                'game.story.pages.0.voice.en',
+                Storage::disk('public')->url($voiceEnPath),
+            )
+            ->assertJsonPath('game.matching', null)
+            ->assertJsonPath('game.emotions', null)
+            ->assertJsonPath('game.shading', null)
+            ->assertJsonPath('game.tracing', null);
+
+        $this->assertEquals(
+            json_decode(json_encode(GamePlayPayload::build($game->fresh(), $user)), true),
+            $response->json('game'),
+        );
+    }
+
+    public function test_speech_play_payload_matches_shared_builder(): void
+    {
+        Storage::fake('public');
+        $imagePath = 'games/speech/ball.png';
+        $voiceEnPath = 'games/voice/ball-en.mp3';
+        Storage::disk('public')->put($imagePath, 'fake-image');
+        Storage::disk('public')->put($voiceEnPath, 'fake-audio');
+
+        $user = User::factory()->create(['onboarded' => true]);
+        $game = Game::query()->create([
+            'name' => 'Say the Word',
+            'routePath' => 'say-the-word-api',
+            'engine' => GameEngine::Speech,
+            'status' => GameStatus::Active,
+            'category' => 'Language',
+            'speech_config' => [
+                'instruction' => 'Listen, then say the word',
+                'skill' => 'language',
+                'rounds' => [
+                    [
+                        'label' => 'Ball',
+                        'intended_text' => 'ball',
+                        'language' => 'eng',
+                        'image' => $imagePath,
+                        'voice' => [
+                            'en' => $voiceEnPath,
+                        ],
+                    ],
+                ],
+            ],
+        ]);
+
+        Sanctum::actingAs($user);
+
+        $response = $this->getJson('/api/games/'.$game->routePath);
+
+        $response
+            ->assertOk()
+            ->assertJsonPath('game.engine', 'speech')
+            ->assertJsonPath('game.speech.rounds.0.intended_text', 'ball')
+            ->assertJsonPath(
+                'game.speech.rounds.0.image_url',
+                Storage::disk('public')->url($imagePath),
+            )
+            ->assertJsonPath(
+                'game.speech.rounds.0.voice.en',
+                Storage::disk('public')->url($voiceEnPath),
+            )
+            ->assertJsonPath('game.matching', null)
+            ->assertJsonPath('game.emotions', null)
+            ->assertJsonPath('game.story', null);
+
+        $this->assertEquals(
+            json_decode(json_encode(GamePlayPayload::build($game->fresh(), $user)), true),
+            $response->json('game'),
+        );
+    }
+
+    public function test_speech_game_is_included_in_the_api_catalog(): void
+    {
+        $user = User::factory()->create(['onboarded' => true]);
+        $game = Game::factory()->speech()->create([
+            'name' => 'Say the Word',
+            'routePath' => 'say-the-word-api-catalog',
+            'status' => GameStatus::Active,
+        ]);
+
+        Sanctum::actingAs($user);
+
+        $this->getJson('/api/games')
+            ->assertOk()
+            ->assertJsonPath('games.0.routePath', $game->routePath)
+            ->assertJsonPath('games.0.engine', 'speech');
     }
 
     public function test_tracing_play_payload_matches_shared_builder(): void

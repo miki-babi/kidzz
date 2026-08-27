@@ -390,6 +390,218 @@ class GameResourceTest extends TestCase
         $this->assertSame($voiceEn, $game->emotions_config['rounds'][0]['voice']['en']);
     }
 
+    public function test_admin_can_create_story_engine_game_with_pages(): void
+    {
+        Storage::fake('public');
+
+        $admin = User::factory()->create([
+            'is_admin' => true,
+        ]);
+
+        $illustrationPath = UploadedFile::fake()
+            ->image('bathroom.png')
+            ->store('games/story', 'public');
+        $voiceEn = UploadedFile::fake()
+            ->create('page-1.mp3', 100, 'audio/mpeg')
+            ->store('games/voice', 'public');
+
+        $this->actingAs($admin);
+
+        Livewire::test(CreateGame::class)
+            ->fillForm([
+                'name' => 'Potty Story',
+                'routePath' => 'potty-story-cms',
+                'engine' => GameEngine::Story->value,
+                'status' => GameStatus::Active->value,
+                'level' => GameLevel::One->value,
+                'available_on_web' => false,
+                'available_on_mobile' => true,
+                'story_config' => [
+                    'pages' => [
+                        [
+                            'illustration' => [$illustrationPath],
+                            'text' => [
+                                'en' => 'Everybody uses the bathroom every single day.',
+                                'am' => '',
+                            ],
+                            'voice' => [
+                                'en' => [$voiceEn],
+                            ],
+                        ],
+                    ],
+                ],
+                'target_skills' => [],
+                'skill_awards' => [],
+                'skill_regressions' => [],
+                'hints' => [],
+                'sensory_characteristics' => [],
+                'gameplay' => [],
+                'learning_objectives' => [],
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $game = Game::query()->where('routePath', 'potty-story-cms')->first();
+
+        $this->assertNotNull($game);
+        $this->assertSame(GameEngine::Story, $game->engine);
+        $this->assertNull($game->matching_config);
+        $this->assertNull($game->emotions_config);
+        $this->assertSame(
+            'Everybody uses the bathroom every single day.',
+            $game->story_config['pages'][0]['text']['en'],
+        );
+        $this->assertSame($illustrationPath, $game->story_config['pages'][0]['illustration']);
+        $this->assertSame($voiceEn, $game->story_config['pages'][0]['voice']['en']);
+        $this->assertFalse($game->available_on_web);
+        $this->assertTrue($game->available_on_mobile);
+    }
+
+    public function test_admin_can_create_speech_engine_game_with_rounds(): void
+    {
+        Storage::fake('public');
+
+        $admin = User::factory()->create([
+            'is_admin' => true,
+        ]);
+
+        $skill = Skill::query()->create([
+            'name' => 'Language',
+            'slug' => 'language',
+            'category' => 'Language',
+            'is_active' => true,
+        ]);
+
+        $imagePath = UploadedFile::fake()
+            ->image('ball.png')
+            ->store('games/speech', 'public');
+        $voiceEn = UploadedFile::fake()
+            ->create('ball-en.mp3', 100, 'audio/mpeg')
+            ->store('games/voice', 'public');
+
+        $this->actingAs($admin);
+
+        Livewire::test(CreateGame::class)
+            ->fillForm([
+                'name' => 'Say the Word',
+                'routePath' => 'say-the-word-cms',
+                'engine' => GameEngine::Speech->value,
+                'status' => GameStatus::Active->value,
+                'level' => GameLevel::One->value,
+                'available_on_web' => true,
+                'available_on_mobile' => true,
+                'speech_config' => [
+                    'instruction' => 'Listen, then say the word',
+                    'skill' => $skill->slug,
+                    'rounds' => [
+                        [
+                            'label' => 'Ball',
+                            'intended_text' => 'ball',
+                            'language' => 'eng',
+                            'image' => [$imagePath],
+                            'voice' => [
+                                'en' => [$voiceEn],
+                            ],
+                        ],
+                    ],
+                ],
+                'target_skills' => [],
+                'skill_awards' => [],
+                'skill_regressions' => [],
+                'hints' => [],
+                'sensory_characteristics' => [],
+                'gameplay' => [],
+                'learning_objectives' => [],
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $game = Game::query()->where('routePath', 'say-the-word-cms')->first();
+
+        $this->assertNotNull($game);
+        $this->assertSame(GameEngine::Speech, $game->engine);
+        $this->assertNull($game->matching_config);
+        $this->assertNull($game->emotions_config);
+        $this->assertSame('Listen, then say the word', $game->speech_config['instruction']);
+        $this->assertSame('ball', $game->speech_config['rounds'][0]['intended_text']);
+        $this->assertSame('eng', $game->speech_config['rounds'][0]['language']);
+        $this->assertSame($imagePath, $game->speech_config['rounds'][0]['image']);
+        $this->assertSame($voiceEn, $game->speech_config['rounds'][0]['voice']['en']);
+        $this->assertFalse($game->available_on_web);
+        $this->assertTrue($game->available_on_mobile);
+    }
+
+    public function test_admin_can_create_matching_game_as_mobile_only(): void
+    {
+        $admin = User::factory()->create([
+            'is_admin' => true,
+        ]);
+
+        $skill = Skill::query()->create([
+            'name' => 'Matching',
+            'slug' => 'matching',
+            'category' => 'Foundation',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin);
+
+        Livewire::test(CreateGame::class)
+            ->fillForm([
+                'name' => 'Mobile Matching',
+                'routePath' => 'mobile-matching',
+                'engine' => GameEngine::Matching->value,
+                'status' => GameStatus::Active->value,
+                'level' => GameLevel::One->value,
+                'available_on_web' => false,
+                'available_on_mobile' => true,
+                'matching_config' => [
+                    'instruction' => 'Match the pair',
+                    'skill' => $skill->slug,
+                    'rounds' => [
+                        [
+                            'center' => [
+                                'label' => 'Red',
+                                'type' => 'color',
+                                'color' => '#ff0000',
+                            ],
+                            'choices' => [
+                                [
+                                    'key' => 'red',
+                                    'label' => 'Red',
+                                    'type' => 'color',
+                                    'color' => '#ff0000',
+                                ],
+                                [
+                                    'key' => 'blue',
+                                    'label' => 'Blue',
+                                    'type' => 'color',
+                                    'color' => '#0000ff',
+                                ],
+                            ],
+                            'correct_key' => 'red',
+                        ],
+                    ],
+                ],
+                'target_skills' => [],
+                'skill_awards' => [],
+                'skill_regressions' => [],
+                'hints' => [],
+                'sensory_characteristics' => [],
+                'gameplay' => [],
+                'learning_objectives' => [],
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $game = Game::query()->where('routePath', 'mobile-matching')->first();
+
+        $this->assertNotNull($game);
+        $this->assertSame(GameEngine::Matching, $game->engine);
+        $this->assertFalse($game->available_on_web);
+        $this->assertTrue($game->available_on_mobile);
+    }
+
     public function test_admin_can_filter_games_by_game_shell(): void
     {
         $admin = User::factory()->create([

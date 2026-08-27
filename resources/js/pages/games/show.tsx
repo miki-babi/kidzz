@@ -5,6 +5,7 @@ import { CauseEffect } from '@/components/game/games/CauseEffect';
 import { DynamicEmotionsGame } from '@/components/game/games/DynamicEmotionsGame';
 import { DynamicMatchingGame } from '@/components/game/games/DynamicMatchingGame';
 import { DynamicShadingGame } from '@/components/game/games/DynamicShadingGame';
+import { DynamicStoryGame } from '@/components/game/games/DynamicStoryGame';
 import { DynamicTracingGame } from '@/components/game/games/DynamicTracingGame';
 
 const GAME_COMPONENTS: Record<string, ComponentType> = {
@@ -44,6 +45,14 @@ export default function GameShow({
         return (
             <GamePlayProvider game={game}>
                 <DynamicTracingGame />
+            </GamePlayProvider>
+        );
+    }
+
+    if (game.engine === 'story') {
+        return (
+            <GamePlayProvider game={game}>
+                <DynamicStoryGame />
             </GamePlayProvider>
         );
     }

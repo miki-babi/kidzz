@@ -26,7 +26,7 @@ class GameController extends Controller
     public function index(Request $request): JsonResponse
     {
         $games = Game::query()
-            ->playable()
+            ->mobilePlayable()
             ->with('publishedVersion')
             ->orderBy('category')
             ->orderBy('name')
@@ -80,7 +80,7 @@ class GameController extends Controller
     public function show(Request $request, Game $game): JsonResponse
     {
         abort_unless(
-            Game::query()->whereKey($game->id)->playable()->exists(),
+            Game::query()->whereKey($game->id)->mobilePlayable()->exists(),
             404,
         );
 
@@ -91,6 +91,11 @@ class GameController extends Controller
 
     public function markHintUsed(Request $request, Game $game): Response
     {
+        abort_unless(
+            Game::query()->whereKey($game->id)->mobilePlayable()->exists(),
+            404,
+        );
+
         $user = $request->user();
 
         $gameScore = GameScore::query()->firstOrCreate(
@@ -113,6 +118,11 @@ class GameController extends Controller
 
     public function storeResult(Request $request, Game $game): JsonResponse
     {
+        abort_unless(
+            Game::query()->whereKey($game->id)->mobilePlayable()->exists(),
+            404,
+        );
+
         abort_if(
             $game->engine === GameEngine::Shading,
             409,
@@ -137,7 +147,8 @@ class GameController extends Controller
             (int) ($validated['retry_count'] ?? 0),
         );
 
-        $nextGame = $this->userGameQueueService->firstPendingGame($user);
+        $nextGame = $this->userGameQueueService->pendingGames($user)
+            ->first(fn (Game $queuedGame): bool => $queuedGame->available_on_mobile);
 
         return response()->json([
             'next_game_route' => $nextGame?->routePath,

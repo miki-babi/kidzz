@@ -21,6 +21,8 @@ class DashboardController extends Controller
     public function index()
     {
         $games = Game::query()
+            ->webPlayable()
+            ->with('publishedVersion')
             ->orderBy('category')
             ->orderBy('name')
             ->get();

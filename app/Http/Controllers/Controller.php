@@ -59,14 +59,22 @@ abstract class Controller
 
         $queueService = app(UserGameQueueService::class);
         $availableGameIds = $games->modelKeys();
-        $pendingGames = $queueService->pendingGames($user)
+        $allPendingGames = $queueService->pendingGames($user);
+        $pendingGames = $allPendingGames
             ->filter(
                 fn (Game $game): bool => in_array($game->id, $availableGameIds, true),
             )
             ->values();
 
-        if ($pendingGames->isEmpty()) {
-            $queueService->generateQueue($user, $games);
+        if ($allPendingGames->isEmpty()) {
+            $queueService->generateQueue(
+                $user,
+                Game::query()
+                    ->assignable()
+                    ->orderBy('category')
+                    ->orderBy('name')
+                    ->get(),
+            );
             $pendingGames = $queueService->pendingGames($user)
                 ->filter(
                     fn (Game $game): bool => in_array($game->id, $availableGameIds, true),
@@ -108,6 +116,8 @@ abstract class Controller
             'description' => $game->description,
             'category' => $category,
             'routePath' => $game->routePath,
+            'engine' => $game->engine?->value,
+            'status' => $game->status?->value,
             'imagePath' => $game->thumbnail,
             'has_hints' => true,
             'hints_count' => max($hintsCount, 1),

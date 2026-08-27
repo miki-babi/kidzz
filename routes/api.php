@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\GameController;
+use App\Http\Controllers\Api\OnboardingController;
+use App\Http\Controllers\Api\VoiceVerificationController;
 use App\Http\Controllers\Shading\ShadingAttemptController;
 use App\Http\Middleware\EnsureApiOnboarded;
 use App\Http\Middleware\EnsureApiPlayAccess;
@@ -19,10 +21,18 @@ Route::prefix('auth')->group(function (): void {
     });
 });
 
+Route::middleware('auth:sanctum')->group(function (): void {
+    Route::get('/onboarding', [OnboardingController::class, 'show']);
+    Route::post('/onboarding', [OnboardingController::class, 'store']);
+});
+
 Route::middleware(['auth:sanctum', EnsureApiOnboarded::class])->group(function (): void {
     Route::get('/games', [GameController::class, 'index']);
 
     Route::middleware(EnsureApiPlayAccess::class)->group(function (): void {
+        Route::post('/voice/verify', [VoiceVerificationController::class, 'store'])
+            ->middleware('throttle:voice-verify');
+
         Route::get('/games/{game}', [GameController::class, 'show']);
         Route::post('/games/{game}/result', [GameController::class, 'storeResult']);
         Route::post('/games/{game}/hint-used', [GameController::class, 'markHintUsed']);

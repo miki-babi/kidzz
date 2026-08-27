@@ -23,7 +23,7 @@ class GameSeederTest extends TestCase
         $games = Game::query()->orderBy('routePath')->get();
         $skillIds = Skill::query()->pluck('id')->all();
 
-        $this->assertSame(5, $games->count());
+        $this->assertSame(6, $games->count());
         $this->assertNotEmpty($skillIds);
 
         foreach ($games as $game) {
@@ -92,6 +92,19 @@ class GameSeederTest extends TestCase
                 $this->assertNotSame('', trim($objective));
             }
         }
+
+        $speechGame = Game::query()->where('routePath', 'say-the-word')->first();
+
+        $this->assertNotNull($speechGame);
+        $this->assertSame('speech', $speechGame->engine?->value);
+        $this->assertIsArray($speechGame->speech_config);
+        $this->assertNotEmpty($speechGame->speech_config['rounds'] ?? []);
+        $this->assertSame('ball', $speechGame->speech_config['rounds'][0]['intended_text']);
+        $this->assertNull($speechGame->speech_config['rounds'][0]['voice']['en']);
+        $this->assertNull($speechGame->speech_config['rounds'][0]['voice']['am']);
+        $this->assertNull($speechGame->speech_config['rounds'][0]['image']);
+        $this->assertFalse($speechGame->available_on_web);
+        $this->assertTrue($speechGame->available_on_mobile);
 
         $emotionsGame = Game::query()->where('routePath', 'emotions')->first();
 

@@ -28,6 +28,8 @@ class Game extends Model
         'category',
         'routePath',
         'engine',
+        'available_on_web',
+        'available_on_mobile',
         'imagePath',
         'status',
         'level',
@@ -45,8 +47,18 @@ class Game extends Model
         'gameplay',
         'matching_config',
         'emotions_config',
+        'story_config',
+        'speech_config',
         'voice_config',
         'created_by',
+    ];
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'available_on_web' => true,
+        'available_on_mobile' => true,
     ];
 
     protected function casts(): array
@@ -54,6 +66,8 @@ class Game extends Model
         return [
             'status' => GameStatus::class,
             'engine' => GameEngine::class,
+            'available_on_web' => 'boolean',
+            'available_on_mobile' => 'boolean',
             'level' => GameLevel::class,
             'min_age' => 'integer',
             'max_age' => 'integer',
@@ -69,6 +83,8 @@ class Game extends Model
             'gameplay' => 'array',
             'matching_config' => 'array',
             'emotions_config' => 'array',
+            'story_config' => 'array',
+            'speech_config' => 'array',
             'voice_config' => 'array',
         ];
     }
@@ -157,6 +173,49 @@ class Game extends Model
                             ->orWhereNull('engine');
                     })
                     ->orWhereHas('publishedVersion');
+            });
+    }
+
+    /**
+     * Games that can be listed and played in the Inertia web app.
+     *
+     * @param  Builder<Game>  $query
+     * @return Builder<Game>
+     */
+    public function scopeWebPlayable(Builder $query): Builder
+    {
+        return $query
+            ->playable()
+            ->where('available_on_web', true);
+    }
+
+    /**
+     * Games that can be listed and played in the mobile API.
+     *
+     * @param  Builder<Game>  $query
+     * @return Builder<Game>
+     */
+    public function scopeMobilePlayable(Builder $query): Builder
+    {
+        return $query
+            ->playable()
+            ->where('available_on_mobile', true);
+    }
+
+    /**
+     * Playable games assigned to at least one platform (web or mobile).
+     *
+     * @param  Builder<Game>  $query
+     * @return Builder<Game>
+     */
+    public function scopeAssignable(Builder $query): Builder
+    {
+        return $query
+            ->playable()
+            ->where(function (Builder $query): void {
+                $query
+                    ->where('available_on_web', true)
+                    ->orWhere('available_on_mobile', true);
             });
     }
 

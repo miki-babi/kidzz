@@ -8,6 +8,9 @@ use App\Enums\GameStatus;
 use App\Models\Skill;
 use App\Rules\NumericRangeString;
 use App\Rules\TargetSkillScores;
+use App\Support\VoiceLanguage;
+use Closure;
+use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Placeholder;
@@ -19,6 +22,7 @@ use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 
 class GameForm
@@ -48,7 +52,38 @@ class GameForm
                                     )->all())
                                     ->default(GameEngine::React->value)
                                     ->required()
-                                    ->live(),
+                                    ->live()
+                                    ->afterStateUpdated(function (Set $set, ?string $state): void {
+                                        $engine = GameEngine::tryFrom((string) $state);
+
+                                        if ($engine === null || $engine->defaultAvailableOnWeb()) {
+                                            return;
+                                        }
+
+                                        $set('available_on_web', false);
+                                        $set('available_on_mobile', true);
+                                    }),
+                                Fieldset::make('Shown on')
+                                    ->schema([
+                                        Checkbox::make('available_on_web')
+                                            ->label('Web')
+                                            ->default(true)
+                                            ->disabled(fn (Get $get): bool => $get('engine') === GameEngine::Speech->value)
+                                            ->dehydrated()
+                                            ->helperText(fn (Get $get): ?string => $get('engine') === GameEngine::Speech->value
+                                                ? 'Speech games have no browser player.'
+                                                : null)
+                                            ->rules([
+                                                fn (Get $get): Closure => function (string $attribute, mixed $value, Closure $fail) use ($get): void {
+                                                    if (! $value && ! $get('available_on_mobile')) {
+                                                        $fail('Select at least one platform.');
+                                                    }
+                                                },
+                                            ]),
+                                        Checkbox::make('available_on_mobile')
+                                            ->label('Mobile')
+                                            ->default(true),
+                                    ]),
                                 FileUpload::make('imagePath')
                                     ->label('Thumbnail')
                                     ->image()
@@ -362,6 +397,141 @@ class GameForm
                                         }
 
                                         return $correctKey;
+                                    })
+                                    ->columnSpanFull(),
+                            ])
+                            ->columns(2),
+                        Tab::make('Story')
+                            ->visible(fn (Get $get): bool => $get('engine') === GameEngine::Story->value)
+                            ->schema([
+                                Repeater::make('story_config.pages')
+                                    ->label('Pages')
+                                    ->schema([
+                                        FileUpload::make('illustration')
+                                            ->label('Illustration')
+                                            ->image()
+                                            ->disk('public')
+                                            ->directory('games/story')
+                                            ->visibility('public')
+                                            ->acceptedFileTypes([
+                                                'image/png',
+                                                'image/jpeg',
+                                                'image/webp',
+                                            ])
+                                            ->required()
+                                            ->columnSpanFull(),
+                                        Textarea::make('text.en')
+                                            ->label('Story text (English)')
+                                            ->rows(4)
+                                            ->required()
+                                            ->columnSpanFull(),
+                                        Textarea::make('text.am')
+                                            ->label('Story text (Amharic)')
+                                            ->rows(4)
+                                            ->helperText('Shown when the UI language is Amharic. Falls back to English if empty.')
+                                            ->columnSpanFull(),
+                                        self::voiceFileUpload('voice.en')
+                                            ->label('Narration (English)')
+                                            ->helperText('Played when this page opens if the UI language is English.'),
+                                        self::voiceFileUpload('voice.am')
+                                            ->label('Narration (Amharic)')
+                                            ->helperText('Played when this page opens if the UI language is Amharic. Falls back to English if empty.'),
+                                    ])
+                                    ->minItems(fn (Get $get): int => $get('engine') === GameEngine::Story->value ? 1 : 0)
+                                    ->addActionLabel('Add page')
+                                    ->reorderable()
+                                    ->collapsible()
+                                    ->itemLabel(function (array $state): ?string {
+                                        $text = is_array($state['text'] ?? null) ? $state['text'] : [];
+                                        $en = trim((string) ($text['en'] ?? ''));
+
+                                        if ($en === '') {
+                                            return 'Page';
+                                        }
+
+                                        return str($en)->limit(48)->toString();
+                                    })
+                                    ->columnSpanFull(),
+                            ]),
+                        Tab::make('Speech')
+                            ->visible(fn (Get $get): bool => $get('engine') === GameEngine::Speech->value)
+                            ->schema([
+                                Placeholder::make('speech_mobile_only')
+                                    ->label('Mobile app only')
+                                    ->content('Speech games have no browser player. They stay on mobile even if other engines can be shown on web.')
+                                    ->columnSpanFull(),
+                                TextInput::make('speech_config.instruction')
+                                    ->label('Instruction')
+                                    ->required(fn (Get $get): bool => $get('engine') === GameEngine::Speech->value)
+                                    ->default('Listen, then say the word')
+                                    ->maxLength(255),
+                                Select::make('speech_config.skill')
+                                    ->label('Skill')
+                                    ->options(fn (): array => Skill::query()
+                                        ->where('is_active', true)
+                                        ->orderBy('name')
+                                        ->pluck('name', 'slug')
+                                        ->all())
+                                    ->searchable()
+                                    ->preload()
+                                    ->default('language')
+                                    ->required(fn (Get $get): bool => $get('engine') === GameEngine::Speech->value),
+                                Repeater::make('speech_config.rounds')
+                                    ->label('Rounds')
+                                    ->schema([
+                                        TextInput::make('label')
+                                            ->label('Word / label')
+                                            ->required()
+                                            ->maxLength(255)
+                                            ->helperText('Shown on screen for the child.'),
+                                        TextInput::make('intended_text')
+                                            ->label('Intended text')
+                                            ->required()
+                                            ->maxLength(500)
+                                            ->helperText('Exact phrase sent to voice verification.')
+                                            ->columnSpanFull(),
+                                        Select::make('language')
+                                            ->label('Speech language')
+                                            ->options(collect(VoiceLanguage::codes())->mapWithKeys(
+                                                fn (string $code): array => [$code => strtoupper($code)],
+                                            )->all())
+                                            ->default(VoiceLanguage::DEFAULT)
+                                            ->required()
+                                            ->native(false),
+                                        FileUpload::make('image')
+                                            ->label('Image')
+                                            ->image()
+                                            ->disk('public')
+                                            ->directory('games/speech')
+                                            ->visibility('public')
+                                            ->acceptedFileTypes([
+                                                'image/png',
+                                                'image/jpeg',
+                                                'image/webp',
+                                            ])
+                                            ->helperText('Optional picture of the word.')
+                                            ->columnSpanFull(),
+                                        self::voiceFileUpload('voice.en')
+                                            ->label('Prompt voice (English)')
+                                            ->helperText('Played when this round starts if the UI language is English.'),
+                                        self::voiceFileUpload('voice.am')
+                                            ->label('Prompt voice (Amharic)')
+                                            ->helperText('Played when this round starts if the UI language is Amharic. Falls back to English, then spoken text.'),
+                                    ])
+                                    ->minItems(fn (Get $get): int => $get('engine') === GameEngine::Speech->value ? 1 : 0)
+                                    ->addActionLabel('Add round')
+                                    ->reorderable()
+                                    ->collapsible()
+                                    ->itemLabel(function (array $state): ?string {
+                                        $label = trim((string) ($state['label'] ?? ''));
+
+                                        if ($label !== '') {
+                                            return $label;
+                                        }
+
+                                        $intended = trim((string) ($state['intended_text'] ?? ''));
+
+                                        return $intended !== '' ? $intended : 'Round';
                                     })
                                     ->columnSpanFull(),
                             ])

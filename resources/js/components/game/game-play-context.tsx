@@ -3,7 +3,14 @@ import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import type { ShadingDefinition } from '@/types/shading';
 import type { TracingPlayConfig } from '@/types/tracing';
 
-export type GameEngine = 'react' | 'matching' | 'emotions' | 'shading' | 'tracing';
+export type GameEngine =
+    | 'react'
+    | 'matching'
+    | 'emotions'
+    | 'shading'
+    | 'tracing'
+    | 'story'
+    | 'speech';
 
 export type LocalizedAudio = {
     en: string | null;
@@ -60,6 +67,35 @@ export interface EmotionsPlayConfig {
     rounds: EmotionsPlayRound[];
 }
 
+export type LocalizedText = {
+    en: string;
+    am: string;
+};
+
+export interface StoryPlayPage {
+    illustration_url: string | null;
+    text: LocalizedText;
+    voice: LocalizedAudio;
+}
+
+export interface StoryPlayConfig {
+    pages: StoryPlayPage[];
+}
+
+export interface SpeechPlayRound {
+    label: string;
+    intended_text: string;
+    language: string;
+    image_url: string | null;
+    voice: LocalizedAudio;
+}
+
+export interface SpeechPlayConfig {
+    instruction: string;
+    skill: string;
+    rounds: SpeechPlayRound[];
+}
+
 export interface GamePlayData {
     id: number;
     routePath: string;
@@ -72,6 +108,8 @@ export interface GamePlayData {
     emotions?: EmotionsPlayConfig | null;
     shading?: ShadingDefinition | null;
     tracing?: TracingPlayConfig | null;
+    story?: StoryPlayConfig | null;
+    speech?: SpeechPlayConfig | null;
     voice?: GameVoicePayload | null;
 }
 

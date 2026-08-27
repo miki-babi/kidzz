@@ -27,6 +27,8 @@ class GameFactory extends Factory
             'category' => fake()->randomElement(['Motor', 'Language', 'Social', 'Cognitive']),
             'routePath' => Str::slug($name).'-'.fake()->unique()->numerify('###'),
             'engine' => GameEngine::React,
+            'available_on_web' => true,
+            'available_on_mobile' => true,
             'imagePath' => null,
             'status' => GameStatus::Active,
             'level' => GameLevel::One,
@@ -44,6 +46,8 @@ class GameFactory extends Factory
             'gameplay' => [],
             'matching_config' => null,
             'emotions_config' => null,
+            'story_config' => null,
+            'speech_config' => null,
             'voice_config' => null,
             'created_by' => null,
         ];
@@ -78,6 +82,26 @@ class GameFactory extends Factory
     {
         return $this->state(fn (): array => [
             'engine' => GameEngine::Emotions,
+        ]);
+    }
+
+    public function story(): static
+    {
+        return $this->state(fn (): array => [
+            'engine' => GameEngine::Story,
+            'category' => 'Language',
+            'available_on_web' => false,
+            'available_on_mobile' => true,
+        ]);
+    }
+
+    public function speech(): static
+    {
+        return $this->state(fn (): array => [
+            'engine' => GameEngine::Speech,
+            'category' => 'Language',
+            'available_on_web' => false,
+            'available_on_mobile' => true,
         ]);
     }
 

@@ -32,5 +32,8 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <env name="HASABAI_TOKEN" value="testing"/>
+        <env name="HASABAI_BASE_URL" value="https://api.hasab.ai/api/v1"/>
+
     </php>
 </phpunit>

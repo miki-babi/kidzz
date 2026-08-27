@@ -111,7 +111,7 @@ class CompleteGameSession
             $this->userGameQueueService->markCompleted($user, $game);
 
             $games = Game::query()
-                ->playable()
+                ->assignable()
                 ->orderBy('category')
                 ->orderBy('name')
                 ->get();

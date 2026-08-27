@@ -145,6 +145,38 @@ class OnboardingWizardTest extends TestCase
         ]);
     }
 
+    public function test_onboarded_users_cannot_resubmit_onboarding(): void
+    {
+        $user = User::factory()->create([
+            'onboarded' => true,
+        ]);
+
+        $question = OnboardingQuestion::query()->create([
+            'step_id' => 1,
+            'question' => 'What is your child\'s name?',
+            'type' => OnboardingQuestionType::Text,
+            'is_required' => true,
+            'order' => 1,
+            'profile_key' => 'child_name',
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('onboarding.store'), [
+                'answers' => [
+                    [
+                        'question_id' => $question->id,
+                        'value' => 'Alex',
+                    ],
+                ],
+            ])
+            ->assertRedirect(route('dashboard'));
+
+        $this->assertDatabaseMissing('onboarding_answers', [
+            'user_id' => $user->id,
+            'question_id' => $question->id,
+        ]);
+    }
+
     public function test_onboarding_store_persists_gender_from_profile_question(): void
     {
         $user = User::factory()->create([

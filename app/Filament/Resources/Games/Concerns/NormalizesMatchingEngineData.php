@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Games\Concerns;
 
 use App\Enums\GameEngine;
+use App\Support\VoiceLanguage;
 
 trait NormalizesMatchingEngineData
 {
@@ -24,6 +25,25 @@ trait NormalizesMatchingEngineData
             $data['emotions_config'] = null;
         } else {
             $data = $this->normalizeEmotionsConfig($data);
+        }
+
+        if ($engine !== GameEngine::Story->value) {
+            $data['story_config'] = null;
+        } else {
+            $data = $this->normalizeStoryConfig($data);
+        }
+
+        if ($engine !== GameEngine::Speech->value) {
+            $data['speech_config'] = null;
+        } else {
+            $data = $this->normalizeSpeechConfig($data);
+        }
+
+        $data['available_on_web'] = (bool) ($data['available_on_web'] ?? true);
+        $data['available_on_mobile'] = (bool) ($data['available_on_mobile'] ?? true);
+
+        if ($engine === GameEngine::Speech->value) {
+            $data['available_on_web'] = false;
         }
 
         return $data;
@@ -118,6 +138,85 @@ trait NormalizesMatchingEngineData
         }
 
         $data['emotions_config'] = [
+            ...$config,
+            'rounds' => $rounds,
+        ];
+
+        return $data;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function normalizeStoryConfig(array $data): array
+    {
+        $config = is_array($data['story_config'] ?? null)
+            ? $data['story_config']
+            : [];
+
+        $pages = [];
+
+        foreach ($config['pages'] ?? [] as $page) {
+            if (! is_array($page)) {
+                continue;
+            }
+
+            $text = is_array($page['text'] ?? null) ? $page['text'] : [];
+
+            $pages[] = [
+                ...$page,
+                'illustration' => $this->normalizeUploadPath($page['illustration'] ?? null),
+                'text' => [
+                    'en' => trim((string) ($text['en'] ?? '')),
+                    'am' => trim((string) ($text['am'] ?? '')),
+                ],
+                'voice' => $this->normalizeRoundVoice($page['voice'] ?? null),
+            ];
+        }
+
+        $data['story_config'] = [
+            ...$config,
+            'pages' => $pages,
+        ];
+
+        return $data;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function normalizeSpeechConfig(array $data): array
+    {
+        $config = is_array($data['speech_config'] ?? null)
+            ? $data['speech_config']
+            : [];
+
+        $rounds = [];
+
+        foreach ($config['rounds'] ?? [] as $round) {
+            if (! is_array($round)) {
+                continue;
+            }
+
+            $rounds[] = [
+                ...$round,
+                'label' => isset($round['label'])
+                    ? trim((string) $round['label'])
+                    : '',
+                'intended_text' => isset($round['intended_text'])
+                    ? trim((string) $round['intended_text'])
+                    : '',
+                'language' => VoiceLanguage::normalize(
+                    isset($round['language']) ? (string) $round['language'] : null,
+                ),
+                'image' => $this->normalizeUploadPath($round['image'] ?? null),
+                'voice' => $this->normalizeRoundVoice($round['voice'] ?? null),
+            ];
+        }
+
+        $data['speech_config'] = [
             ...$config,
             'rounds' => $rounds,
         ];

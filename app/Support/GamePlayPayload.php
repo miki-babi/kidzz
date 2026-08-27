@@ -28,6 +28,8 @@ class GamePlayPayload
      *     emotions: array<string, mixed>|null,
      *     shading: array<string, mixed>|null,
      *     tracing: array<string, mixed>|null,
+     *     story: array<string, mixed>|null,
+     *     speech: array<string, mixed>|null,
      *     voice: array<string, mixed>
      * }
      */
@@ -84,6 +86,12 @@ class GamePlayPayload
                 : null,
             'shading' => $shading,
             'tracing' => $tracing,
+            'story' => $engine === GameEngine::Story
+                ? StoryConfigPresenter::toPlayPayload($game->story_config)
+                : null,
+            'speech' => $engine === GameEngine::Speech
+                ? SpeechConfigPresenter::toPlayPayload($game->speech_config)
+                : null,
             'voice' => VoiceConfigPresenter::toPlayPayload($game->voice_config),
         ];
     }
