@@ -47,6 +47,28 @@ Route::get('/clear', function () {
     ]);
 });
 
+Route::get('/debug-log', function () {
+    $tail = function (string $path, int $lines = 80): string {
+        if (! is_file($path)) {
+            return "(missing: {$path})";
+        }
+
+        $all = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+
+        return implode("\n", array_slice($all, -$lines));
+    };
+
+    return response(
+        "=== laravel.log ===\n".
+        $tail(storage_path('logs/laravel.log')).
+        "\n\n=== prod-debug.log ===\n".
+        $tail(storage_path('logs/prod-debug.log'), 40).
+        "\n",
+        200,
+        ['Content-Type' => 'text/plain; charset=UTF-8'],
+    );
+});
+
 Route::get('/storage', function () {
     Artisan::call('storage:link');
 
