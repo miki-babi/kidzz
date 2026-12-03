@@ -31,7 +31,7 @@ Route::get('/clear', function () {
         'config:clear',
         'route:clear',
         'cache:clear',
-        'optimize',
+        // 'optimize',
     ];
 
     $results = [];
