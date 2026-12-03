@@ -1,0 +1,1 @@
+function e(e){return e.length===0?``:e.map((e,t)=>`${t===0?`M`:`L`}${e.x} ${e.y}`).join(` `)}function t(){return`round_${crypto.randomUUID().replaceAll(`-`,``).slice(0,12)}`}function n(){return`stroke_${crypto.randomUUID().replaceAll(`-`,``).slice(0,12)}`}export{n,e as r,t};

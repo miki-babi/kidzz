@@ -1,0 +1,1 @@
+var e=`tracing-preview:ready`,t=`tracing-preview:data`;function n(e,t){if(!e||typeof e!=`object`)return!1;let n=e;return n.type===`tracing-preview:ready`&&n.channel===t}function r(e,t){if(!e||typeof e!=`object`)return!1;let n=e;return n.type===`tracing-preview:data`&&n.channel===t&&n.play!==null&&typeof n.play==`object`&&Array.isArray(n.play.rounds)}export{n as i,e as n,r,t};
