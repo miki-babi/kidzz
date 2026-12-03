@@ -91,6 +91,16 @@ $response->send();
 
 $debugWrite('SENT');
 
-$kernel->terminate($request, $response);
+try {
+    $kernel->terminate($request, $response);
 
-$debugWrite('TERMINATED');
+    $debugWrite('TERMINATED');
+} catch (\Throwable $e) {
+    $debugWrite(
+        'TERMINATE-EXCEPTION '.get_class($e).': "'.$e->getMessage().'"'.
+        ' in '.$e->getFile().':'.$e->getLine(),
+    );
+    $debugWrite('TRACE '.str_replace("\n", ' | ', $e->getTraceAsString()));
+
+    // Swallow the exception so the already-sent page stays intact.
+}
