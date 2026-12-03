@@ -39,7 +39,7 @@ export function DynamicStoryGame() {
     const turnTimeoutRef = useRef<number | null>(null);
     const complete = useGameCompletion(
         game.routePath,
-        'language',
+        'communication',
         0,
         0,
         startTime,

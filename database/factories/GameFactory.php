@@ -26,7 +26,7 @@ class GameFactory extends Factory
             'description' => fake()->sentence(),
             'category' => fake()->randomElement(['Motor', 'Language', 'Social', 'Cognitive']),
             'routePath' => Str::slug($name).'-'.fake()->unique()->numerify('###'),
-            'engine' => GameEngine::React,
+            'engine' => GameEngine::Matching,
             'available_on_web' => true,
             'available_on_mobile' => true,
             'imagePath' => null,
@@ -116,6 +116,13 @@ class GameFactory extends Factory
     {
         return $this->state(fn (): array => [
             'status' => GameStatus::Draft,
+        ]);
+    }
+
+    public function inactive(): static
+    {
+        return $this->state(fn (): array => [
+            'status' => GameStatus::Inactive,
         ]);
     }
 

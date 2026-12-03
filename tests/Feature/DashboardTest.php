@@ -82,14 +82,15 @@ class DashboardTest extends TestCase
         $skill = Skill::query()->create([
             'name' => 'Communication',
             'slug' => 'communication',
-            'category' => 'Communication',
+            'category' => 'Pre-Game Domain',
             'is_active' => true,
+            'max_score' => 3,
         ]);
 
         Score::query()->create([
             'user_id' => $user->id,
             'skill_id' => $skill->id,
-            'score' => 55,
+            'score' => 2,
         ]);
 
         $recommendedGame = Game::query()->create([
@@ -97,7 +98,7 @@ class DashboardTest extends TestCase
             'routePath' => 'queued-game',
             'status' => GameStatus::Active,
             'target_skills' => [
-                ['skill_id' => $skill->id, 'score_range' => '50-60'],
+                ['skill_id' => $skill->id, 'score_range' => '1-3'],
             ],
         ]);
 
@@ -158,7 +159,7 @@ class DashboardTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('dashboard')
-                ->where('queueProgress.completed', 1)
+                ->where('queueProgress.completed', 0)
                 ->where('queueProgress.total', 2)
                 ->has('categories', 2)
                 ->where('categories.0.name', fn (string $name) => in_array($name, ['Daily Routine', 'Sensory Space'], true))

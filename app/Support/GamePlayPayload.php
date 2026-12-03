@@ -44,7 +44,7 @@ class GamePlayPayload
                 ->value('hint_used');
         }
 
-        $engine = $game->engine ?? GameEngine::React;
+        $engine = $game->engine ?? GameEngine::Matching;
         $publishedShadingVersion = $engine === GameEngine::Shading
             ? $game->publishedVersion()->first()
             : null;

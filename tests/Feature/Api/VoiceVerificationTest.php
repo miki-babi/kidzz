@@ -233,7 +233,7 @@ class VoiceVerificationTest extends TestCase
             'status' => GameStatus::Active,
             'speech_config' => [
                 'instruction' => 'Listen, then say the word',
-                'skill' => 'language',
+                'skill' => 'communication',
                 'rounds' => $rounds ?? [
                     [
                         'label' => 'Hello',

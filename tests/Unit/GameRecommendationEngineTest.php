@@ -21,8 +21,9 @@ class GameRecommendationEngineTest extends TestCase
         $skill = Skill::query()->create([
             'name' => 'Communication',
             'slug' => 'communication',
-            'category' => 'Communication',
+            'category' => 'Pre-Game Domain',
             'is_active' => true,
+            'max_score' => 3,
         ]);
 
         $matchingGame = Game::query()->create([
@@ -30,7 +31,7 @@ class GameRecommendationEngineTest extends TestCase
             'routePath' => 'matching-game',
             'status' => GameStatus::Active,
             'target_skills' => [
-                ['skill_id' => $skill->id, 'score_range' => '50-70'],
+                ['skill_id' => $skill->id, 'score_range' => '1-2'],
             ],
         ]);
 
@@ -39,11 +40,11 @@ class GameRecommendationEngineTest extends TestCase
             'routePath' => 'hard-game',
             'status' => GameStatus::Active,
             'target_skills' => [
-                ['skill_id' => $skill->id, 'score_range' => '80-100'],
+                ['skill_id' => $skill->id, 'score_range' => '3-3'],
             ],
         ]);
 
-        $userScores = collect([$skill->id => 60]);
+        $userScores = collect([$skill->id => 2]);
         $engine = app(GameRecommendationEngine::class);
 
         $ranked = $engine->rankGames($user, collect([$nonMatchingGame, $matchingGame]), $userScores);
@@ -55,10 +56,11 @@ class GameRecommendationEngineTest extends TestCase
     {
         $user = User::factory()->create();
         $skill = Skill::query()->create([
-            'name' => 'Memory',
-            'slug' => 'memory',
-            'category' => 'Foundation',
+            'name' => 'Cognitive / Matching',
+            'slug' => 'matching',
+            'category' => 'Pre-Game Domain',
             'is_active' => true,
+            'max_score' => 3,
         ]);
 
         $activeGame = Game::query()->create([
@@ -66,7 +68,7 @@ class GameRecommendationEngineTest extends TestCase
             'routePath' => 'active-game',
             'status' => GameStatus::Active,
             'target_skills' => [
-                ['skill_id' => $skill->id, 'score_range' => '10-30'],
+                ['skill_id' => $skill->id, 'score_range' => '0-2'],
             ],
         ]);
 
@@ -75,12 +77,12 @@ class GameRecommendationEngineTest extends TestCase
             'routePath' => 'draft-game',
             'status' => GameStatus::Draft,
             'target_skills' => [
-                ['skill_id' => $skill->id, 'score_range' => '10-30'],
+                ['skill_id' => $skill->id, 'score_range' => '0-2'],
             ],
         ]);
 
         $engine = app(GameRecommendationEngine::class);
-        $userScores = collect([$skill->id => 20]);
+        $userScores = collect([$skill->id => 1]);
 
         $ranked = $engine->rankGames(
             $user,

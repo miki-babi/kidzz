@@ -242,6 +242,7 @@ export type ShadingBuilderPayload = {
         previewArtworkUrl: string | null;
         thumbnailUrl: string | null;
         maskUrl: string | null;
+        referenceImageUrl: string | null;
         editorState: {
             regions: EditorRegion[];
         };

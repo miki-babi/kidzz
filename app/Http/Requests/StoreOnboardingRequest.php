@@ -6,6 +6,7 @@ use App\Enums\OnboardingQuestionType;
 use App\Models\OnboardingQuestion;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 
 class StoreOnboardingRequest extends FormRequest
@@ -43,9 +44,14 @@ class StoreOnboardingRequest extends FormRequest
                 ->keyBy('id');
 
             $answersByQuestion = collect($this->input('answers', []))->keyBy('question_id');
+            $choiceValuesByProfileKey = $this->choiceValuesByProfileKey($answersByQuestion, $questions);
 
             foreach ($questions as $questionId => $question) {
                 if (! $question->is_required) {
+                    continue;
+                }
+
+                if ($this->isHiddenByVisibilityRule($question, $choiceValuesByProfileKey)) {
                     continue;
                 }
 
@@ -125,5 +131,47 @@ class StoreOnboardingRequest extends FormRequest
         if (! isset($answer['value']) || ! is_numeric($answer['value'])) {
             $validator->errors()->add("answers.{$index}.value", 'A numeric answer is required for this question.');
         }
+    }
+
+    /**
+     * @param  Collection<int, array<string, mixed>>  $answersByQuestion
+     * @param  Collection<int, OnboardingQuestion>  $questions
+     * @return Collection<string, string|null>
+     */
+    private function choiceValuesByProfileKey(Collection $answersByQuestion, Collection $questions): Collection
+    {
+        return $answersByQuestion
+            ->mapWithKeys(function (array $answer) use ($questions): array {
+                $question = $questions->get($answer['question_id'] ?? null);
+
+                if ($question === null || $question->profile_key === null || ! isset($answer['choice_id'])) {
+                    return [];
+                }
+
+                $choice = $question->choices->firstWhere('id', (int) $answer['choice_id']);
+
+                return [$question->profile_key => $choice?->value];
+            });
+    }
+
+    /**
+     * @param  Collection<string, string|null>  $choiceValuesByProfileKey
+     */
+    private function isHiddenByVisibilityRule(OnboardingQuestion $question, Collection $choiceValuesByProfileKey): bool
+    {
+        $rule = $question->visibility_rule;
+
+        if (! is_array($rule)) {
+            return false;
+        }
+
+        $dependsOnProfileKey = $rule['depends_on_profile_key'] ?? null;
+        $hideWhenChoiceValues = $rule['hide_when_choice_values'] ?? [];
+
+        if (! is_string($dependsOnProfileKey) || ! is_array($hideWhenChoiceValues)) {
+            return false;
+        }
+
+        return in_array($choiceValuesByProfileKey->get($dependsOnProfileKey), $hideWhenChoiceValues, true);
     }
 }

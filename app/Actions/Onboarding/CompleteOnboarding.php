@@ -46,14 +46,21 @@ class CompleteOnboarding
                 };
             }
 
+            $this->syncDiagnoses($user->id, $validated['answers']);
+            $this->applyVisibilityRuleAnswers($user->id);
+
+            $domainConfidence = $this->domainConfidence($user->id);
+
+            if ($domainConfidence !== []) {
+                $profileData['domain_confidence'] = $domainConfidence;
+            }
+
             if ($profileData !== []) {
                 UserProfile::query()->updateOrCreate(
                     ['user_id' => $user->id],
                     $profileData,
                 );
             }
-
-            $this->syncDiagnoses($user->id, $validated['answers']);
 
             $skillScores = $this->onboardingScoreCalculator->calculate($user);
             $this->skillScoreService->syncFromOnboarding($user, $skillScores);
@@ -160,6 +167,12 @@ class CompleteOnboarding
             return;
         }
 
+        if ($question->profile_key === 'sensory-sensitivity') {
+            $profileData['sensory_sensitivity'] = $choice->value;
+
+            return;
+        }
+
         if ($question->profile_key === 'evaluated_status' || str_contains(strtolower($question->question), 'evaluated')) {
             $profileData['evaluated_status'] = $choice->label;
 
@@ -169,6 +182,100 @@ class CompleteOnboarding
         if ($question->profile_key === 'speech_level' || str_contains(strtolower($question->question), 'communicate')) {
             $profileData['speech_level'] = $choice->label;
         }
+    }
+
+    private function applyVisibilityRuleAnswers(int $userId): void
+    {
+        $answers = OnboardingAnswer::query()
+            ->where('user_id', $userId)
+            ->whereNotNull('choice_id')
+            ->with(['choice', 'question'])
+            ->get();
+
+        $choiceValuesByProfileKey = $answers
+            ->filter(fn (OnboardingAnswer $answer): bool => $answer->question?->profile_key !== null)
+            ->mapWithKeys(fn (OnboardingAnswer $answer): array => [
+                $answer->question->profile_key => $answer->choice?->value,
+            ]);
+
+        $conditionalQuestions = OnboardingQuestion::query()
+            ->whereNotNull('visibility_rule')
+            ->with('choices')
+            ->get();
+
+        foreach ($conditionalQuestions as $question) {
+            $rule = $question->visibility_rule;
+
+            if (! is_array($rule)) {
+                continue;
+            }
+
+            $dependsOnProfileKey = $rule['depends_on_profile_key'] ?? null;
+
+            if (! is_string($dependsOnProfileKey)) {
+                continue;
+            }
+
+            $hideWhenChoiceValues = $rule['hide_when_choice_values'] ?? [];
+
+            if (! is_array($hideWhenChoiceValues)) {
+                continue;
+            }
+
+            if (! in_array($choiceValuesByProfileKey->get($dependsOnProfileKey), $hideWhenChoiceValues, true)) {
+                continue;
+            }
+
+            $autoApply = $rule['auto_apply'] ?? [];
+            $score = is_array($autoApply) ? ($autoApply['score'] ?? null) : null;
+
+            if (! is_numeric($score)) {
+                continue;
+            }
+
+            $choice = $question->choices->firstWhere('value', (string) $score);
+
+            if ($choice === null) {
+                continue;
+            }
+
+            OnboardingAnswer::query()
+                ->where('user_id', $userId)
+                ->where('question_id', $question->id)
+                ->delete();
+
+            OnboardingAnswer::query()->create([
+                'user_id' => $userId,
+                'question_id' => $question->id,
+                'choice_id' => $choice->id,
+            ]);
+        }
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function domainConfidence(int $userId): array
+    {
+        $confidence = [];
+
+        $answers = OnboardingAnswer::query()
+            ->where('user_id', $userId)
+            ->whereNotNull('choice_id')
+            ->with(['choice', 'question'])
+            ->get();
+
+        foreach ($answers as $answer) {
+            $question = $answer->question;
+
+            if ($question === null || ! $question->affects_scoring || $question->profile_key === null) {
+                continue;
+            }
+
+            $confidence[$question->profile_key] = $answer->choice?->is_provisional ? 'low' : 'high';
+        }
+
+        return $confidence;
     }
 
     /**

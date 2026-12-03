@@ -22,6 +22,9 @@ class PlayerProgressService
     /**
      * @return array{
      *     child_name: ?string,
+     *     age: int|null,
+     *     gender: ?string,
+     *     sensory_sensitivity: ?string,
      *     assessed_at: ?string,
      *     focus_duration_minutes: int,
      *     task_accuracy: float,
@@ -149,6 +152,9 @@ class PlayerProgressService
 
         return [
             'child_name' => $profile?->child_name,
+            'age' => $profile?->age,
+            'gender' => $profile?->gender,
+            'sensory_sensitivity' => $profile?->sensory_sensitivity,
             'assessed_at' => $assessedAt?->toIso8601String(),
             'focus_duration_minutes' => $sessionStats['focus_duration_minutes'],
             'task_accuracy' => $sessionStats['task_accuracy'],

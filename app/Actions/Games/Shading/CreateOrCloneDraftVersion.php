@@ -76,6 +76,7 @@ class CreateOrCloneDraftVersion
             'preview_artwork_path' => $published->preview_artwork_path,
             'thumbnail_path' => $published->thumbnail_path,
             'mask_path' => $published->mask_path,
+            'reference_image_path' => $published->reference_image_path,
             'editor_state' => $published->editor_state,
             'settings' => $published->settings,
             'rewards' => $published->rewards,

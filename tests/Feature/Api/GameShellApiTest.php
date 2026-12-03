@@ -20,7 +20,7 @@ class GameShellApiTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_catalog_matches_inertia_shaped_payload(): void
+    public function test_catalog_returns_expected_api_shape(): void
     {
         $user = User::factory()->create(['onboarded' => true]);
         $game = Game::query()->create([
@@ -43,15 +43,31 @@ class GameShellApiTest extends TestCase
                 'demoPrice',
                 'queueProgress',
                 'play_access',
+                'audio' => [
+                    'background_music' => ['url'],
+                    'encouragement' => [
+                        'correct',
+                        'wrong',
+                    ],
+                ],
+                'sensory_sensitivity',
+                'gender',
+                'age',
             ])
             ->assertJsonPath('games.0.routePath', $game->routePath)
             ->assertJsonPath('games.0.has_hints', true)
             ->assertJsonPath('games.0.engine', 'matching')
             ->assertJsonPath('hasActiveAccount', false)
-            ->assertJsonPath('play_access.allowed', true);
+            ->assertJsonPath('play_access.allowed', true)
+            ->assertJsonPath('audio.background_music.url', null)
+            ->assertJsonPath('audio.encouragement.correct', [])
+            ->assertJsonPath('audio.encouragement.wrong', [])
+            ->assertJsonPath('sensory_sensitivity', null)
+            ->assertJsonPath('gender', null)
+            ->assertJsonPath('age', null);
     }
 
-    public function test_matching_play_payload_matches_shared_builder(): void
+    public function test_matching_play_payload_returns_expected_api_shape(): void
     {
         $user = User::factory()->create(['onboarded' => true]);
         $game = Game::query()->create([
@@ -104,11 +120,6 @@ class GameShellApiTest extends TestCase
             ->assertJsonPath('game.tracing', null)
             ->assertJsonPath('game.story', null)
             ->assertJsonStructure(['game' => ['voice' => ['instruction', 'success', 'prompts']]]);
-
-        $this->assertEquals(
-            json_decode(json_encode(GamePlayPayload::build($game->fresh(), $user)), true),
-            $response->json('game'),
-        );
     }
 
     public function test_emotions_play_payload_matches_shared_builder(): void
@@ -127,7 +138,7 @@ class GameShellApiTest extends TestCase
             'status' => GameStatus::Active,
             'emotions_config' => [
                 'instruction' => 'Tap the correct face',
-                'skill' => 'social',
+                'skill' => 'communication',
                 'rounds' => [
                     [
                         'instruction' => 'Tap the happy face',
@@ -246,7 +257,7 @@ class GameShellApiTest extends TestCase
             'category' => 'Language',
             'speech_config' => [
                 'instruction' => 'Listen, then say the word',
-                'skill' => 'language',
+                'skill' => 'communication',
                 'rounds' => [
                     [
                         'label' => 'Ball',

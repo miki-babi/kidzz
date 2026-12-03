@@ -33,7 +33,7 @@ class EmotionsGameTest extends TestCase
             'category' => 'Daily Routine',
             'emotions_config' => [
                 'instruction' => 'Tap the correct face',
-                'skill' => 'social',
+                'skill' => 'communication',
                 'rounds' => [
                     [
                         'instruction' => 'Tap the happy face',
@@ -63,7 +63,7 @@ class EmotionsGameTest extends TestCase
                 ->where('game.routePath', 'emotions')
                 ->where('game.engine', 'emotions')
                 ->where('game.emotions.instruction', 'Tap the correct face')
-                ->where('game.emotions.skill', 'social')
+                ->where('game.emotions.skill', 'communication')
                 ->where('game.emotions.rounds.0.instruction', 'Tap the happy face')
                 ->where('game.emotions.rounds.0.correct_key', 'happy')
                 ->where('game.emotions.rounds.0.choices.0.key', 'happy')
@@ -96,7 +96,7 @@ class EmotionsGameTest extends TestCase
             'category' => 'Daily Routine',
             'emotions_config' => [
                 'instruction' => 'Tap the correct face',
-                'skill' => 'social',
+                'skill' => 'communication',
                 'rounds' => [
                     [
                         'instruction' => 'Tap the happy face',
@@ -151,7 +151,7 @@ class EmotionsGameTest extends TestCase
             'status' => GameStatus::Active,
             'emotions_config' => [
                 'instruction' => 'Tap the correct face',
-                'skill' => 'social',
+                'skill' => 'communication',
                 'rounds' => [
                     [
                         'instruction' => 'Tap the happy face',
@@ -203,7 +203,7 @@ class EmotionsGameTest extends TestCase
             'status' => GameStatus::Active,
             'emotions_config' => [
                 'instruction' => 'Tap the correct face',
-                'skill' => 'social',
+                'skill' => 'communication',
                 'rounds' => [
                     [
                         'instruction' => 'Tap the happy face',
@@ -245,27 +245,6 @@ class EmotionsGameTest extends TestCase
             );
     }
 
-    public function test_react_engine_game_has_null_emotions_payload(): void
-    {
-        $user = User::factory()->create(['onboarded' => true]);
-        $game = Game::query()->create([
-            'name' => 'Tap Star',
-            'routePath' => 'tap-star',
-            'engine' => GameEngine::React,
-            'status' => GameStatus::Active,
-        ]);
-
-        $this->actingAs($user)
-            ->get(route('games.show', $game))
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('games/show')
-                ->where('game.engine', 'react')
-                ->where('game.emotions', null)
-                ->where('game.matching', null)
-            );
-    }
-
     public function test_emotions_config_without_rounds_returns_null_payload(): void
     {
         $user = User::factory()->create(['onboarded' => true]);
@@ -276,7 +255,7 @@ class EmotionsGameTest extends TestCase
             'status' => GameStatus::Active,
             'emotions_config' => [
                 'instruction' => 'Old shape',
-                'skill' => 'social',
+                'skill' => 'communication',
             ],
         ]);
 
@@ -306,7 +285,7 @@ class EmotionsGameTest extends TestCase
             'status' => GameStatus::Active,
             'emotions_config' => [
                 'instruction' => 'Tap the correct face',
-                'skill' => 'social',
+                'skill' => 'communication',
                 'rounds' => [
                     [
                         'instruction' => '',

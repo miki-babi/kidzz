@@ -9,7 +9,7 @@ use Illuminate\Support\Collection;
 class OnboardingScoreCalculator
 {
     /**
-     * Calculate total skill scores from a user's onboarding answers.
+     * Calculate domain skill scores from a user's onboarding answers.
      *
      * @return Collection<int, array{skill_id: int, skill_name: string, score: int}>
      */
@@ -19,6 +19,7 @@ class OnboardingScoreCalculator
             ->where('user_id', $user->id)
             ->whereNotNull('choice_id')
             ->with(['choice.choiceScores.skill'])
+            ->orderBy('id')
             ->get();
 
         $totals = [];
@@ -35,7 +36,7 @@ class OnboardingScoreCalculator
                     ];
                 }
 
-                $totals[$skillId]['score'] += $choiceScore->score;
+                $totals[$skillId]['score'] = $choiceScore->score;
             }
         }
 

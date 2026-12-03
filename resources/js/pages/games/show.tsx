@@ -1,16 +1,11 @@
-import type { ComponentType, JSX } from 'react';
+import type { JSX } from 'react';
 import { GamePlayProvider } from '@/components/game/game-play-context';
 import type { GamePlayData } from '@/components/game/game-play-context';
-import { CauseEffect } from '@/components/game/games/CauseEffect';
 import { DynamicEmotionsGame } from '@/components/game/games/DynamicEmotionsGame';
 import { DynamicMatchingGame } from '@/components/game/games/DynamicMatchingGame';
 import { DynamicShadingGame } from '@/components/game/games/DynamicShadingGame';
 import { DynamicStoryGame } from '@/components/game/games/DynamicStoryGame';
 import { DynamicTracingGame } from '@/components/game/games/DynamicTracingGame';
-
-const GAME_COMPONENTS: Record<string, ComponentType> = {
-    'cause-effect': CauseEffect,
-};
 
 export default function GameShow({
     game,
@@ -57,26 +52,16 @@ export default function GameShow({
         );
     }
 
-    const Component = GAME_COMPONENTS[game.routePath];
-
-    if (!Component) {
-        return (
-            <div className="flex min-h-dvh items-center justify-center bg-background px-4 text-foreground">
-                <div className="text-center">
-                    <h1 className="text-2xl font-bold sm:text-4xl">
-                        Game Not Found
-                    </h1>
-                    <p className="mt-2 text-sm text-muted-foreground sm:text-base">
-                        The game "{game.name}" has no component registered.
-                    </p>
-                </div>
-            </div>
-        );
-    }
-
     return (
-        <GamePlayProvider game={game}>
-            <Component />
-        </GamePlayProvider>
+        <div className="flex min-h-dvh items-center justify-center bg-background px-4 text-foreground">
+            <div className="text-center">
+                <h1 className="text-2xl font-bold sm:text-4xl">
+                    Game Not Found
+                </h1>
+                <p className="mt-2 text-sm text-muted-foreground sm:text-base">
+                    The game "{game.name}" is not available in the web player.
+                </p>
+            </div>
+        </div>
     );
 }

@@ -135,6 +135,7 @@ class PublishShadingVersion
                 'height' => $draft->height,
                 'artworkPath' => $draft->preview_artwork_path,
                 'maskPath' => $draft->mask_path,
+                'referencePath' => $draft->reference_image_path,
                 'regions' => $draft->regions->map(fn ($region): array => [
                     'key' => $region->key,
                     'name' => $region->name,

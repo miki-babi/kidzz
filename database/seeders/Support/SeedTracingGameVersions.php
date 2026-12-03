@@ -24,7 +24,12 @@ final class SeedTracingGameVersions
             return;
         }
 
-        if ($game->publishedVersion()->exists()) {
+        $existingVersion = GameVersion::query()
+            ->where('game_id', $game->id)
+            ->where('version', 1)
+            ->first();
+
+        if ($existingVersion !== null) {
             return;
         }
 

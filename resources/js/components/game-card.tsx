@@ -33,8 +33,6 @@ export function getGameEmoji(name: string): string {
         Patterns: '🔷',
         Sorting: '📦',
         Sequencing: '🧩',
-        'Cause & Effect': '⚡',
-        CauseEffect: '⚡',
         'Trace Letters': '✏️',
         'Trace Fidel': '✏️',
     };

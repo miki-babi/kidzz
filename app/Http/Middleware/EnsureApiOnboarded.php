@@ -16,6 +16,7 @@ class EnsureApiOnboarded
         if (! $request->user()?->onboarded) {
             return response()->json([
                 'message' => 'Onboarding is required before accessing this resource.',
+                'code' => 'onboarding_required',
             ], 403);
         }
 

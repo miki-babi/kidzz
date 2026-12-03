@@ -16,26 +16,7 @@ class ParentalControlsController extends Controller
 
     public function edit(): Response
     {
-        $user = request()->user();
-        $controls = $this->parentalControlService->defaultsFor($user);
-        $status = $this->parentalControlService->statusFor($user);
-        $windows = $controls->normalizedScheduleWindows();
-
-        if ($windows === []) {
-            $windows = ParentalControlService::DEFAULT_SCHEDULE_WINDOWS;
-        }
-
-        return Inertia::render('parents/controls', [
-            'controls' => [
-                'schedule_enabled' => $controls->schedule_enabled,
-                'schedule_windows' => $windows,
-                'daily_limit_enabled' => $controls->daily_limit_enabled,
-                'daily_limit_minutes' => $controls->daily_limit_minutes ?? 30,
-                'timezone' => $controls->timezone ?: 'Africa/Addis_Ababa',
-            ],
-            'play_access' => $status,
-            'child_name' => $user->userProfile()->value('child_name'),
-        ]);
+        return Inertia::render('parents/controls', $this->parentalControlService->payloadFor(request()->user()));
     }
 
     public function update(UpdateParentalControlRequest $request): RedirectResponse

@@ -13,10 +13,12 @@ use App\Http\Controllers\Shading\ShadingAttemptController;
 use App\Http\Controllers\Shading\ShadingBuilderController;
 use App\Http\Controllers\Shading\ShadingDraftController;
 use App\Http\Controllers\Shading\ShadingPublishController;
+use App\Http\Controllers\Shading\ShadingReferenceController;
 use App\Http\Controllers\Tracing\TracingArtworkController;
 use App\Http\Controllers\Tracing\TracingBuilderController;
 use App\Http\Controllers\Tracing\TracingDraftController;
 use App\Http\Controllers\Tracing\TracingPublishController;
+use App\Http\Controllers\Tracing\TracingVoiceController;
 use App\Http\Middleware\EnsureOnboarded;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
@@ -74,6 +76,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/artwork', [ShadingArtworkController::class, 'store'])
                 ->middleware('throttle:shading-uploads')
                 ->name('shading.builder.artwork');
+            Route::post('/reference', [ShadingReferenceController::class, 'store'])
+                ->middleware('throttle:shading-uploads')
+                ->name('shading.builder.reference');
             Route::post('/draft', [ShadingDraftController::class, 'update'])
                 ->middleware('throttle:shading-uploads')
                 ->name('shading.builder.draft');
@@ -92,6 +97,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/artwork', [TracingArtworkController::class, 'store'])
                 ->middleware('throttle:tracing-uploads')
                 ->name('tracing.builder.artwork');
+            Route::post('/voice', [TracingVoiceController::class, 'store'])
+                ->middleware('throttle:tracing-uploads')
+                ->name('tracing.builder.voice');
             Route::post('/draft', [TracingDraftController::class, 'update'])
                 ->middleware('throttle:tracing-uploads')
                 ->name('tracing.builder.draft');
@@ -138,3 +146,4 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 require __DIR__.'/settings.php';
+require __DIR__.'/admin.php';

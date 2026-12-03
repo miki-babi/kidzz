@@ -271,6 +271,7 @@ Queue workers matter for queued jobs; the scheduler command for stale shading at
 - Home after login: `/dashboard` (`config/fortify.php`)
 - Inertia auth pages: `resources/js/pages/auth/`
 - **Google OAuth** — `GoogleAuthController` via `auth/google/redirect` and `callback` (Socialite)
+- **Mobile Google login** — `POST /api/auth/google` with `{ id_token, device_name? }`; verifies the ID token against `GOOGLE_CLIENT_ID`, reuses `AuthenticateGoogleUser`, returns Sanctum token via `AuthTokenResource` (same shape as password login)
 
 Settings (profile, password, 2FA, appearance): `routes/settings.php`.
 

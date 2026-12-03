@@ -23,7 +23,9 @@ class GameSeederTest extends TestCase
         $games = Game::query()->orderBy('routePath')->get();
         $skillIds = Skill::query()->pluck('id')->all();
 
-        $this->assertSame(6, $games->count());
+        $this->assertSame(5, $games->count());
+        $this->assertNull(Game::query()->where('routePath', 'cause-effect')->first());
+        $this->assertSame(0, Game::query()->where('engine', 'react')->count());
         $this->assertNotEmpty($skillIds);
 
         foreach ($games as $game) {
@@ -40,6 +42,7 @@ class GameSeederTest extends TestCase
                 $this->assertArrayHasKey('skill_id', $targetSkill);
                 $this->assertArrayHasKey('score_range', $targetSkill);
                 $this->assertTrue(in_array($targetSkill['skill_id'], $skillIds, true));
+                $this->assertMatchesRegularExpression('/^[0-3]-[0-3]$/', $targetSkill['score_range']);
             }
 
             $this->assertIsArray($game->skill_awards);
@@ -48,7 +51,7 @@ class GameSeederTest extends TestCase
                 $this->assertArrayHasKey('skill_id', $skillAward);
                 $this->assertArrayHasKey('award', $skillAward);
                 $this->assertTrue(in_array($skillAward['skill_id'], $skillIds, true));
-                $this->assertGreaterThan(0, (int) $skillAward['award']);
+                $this->assertSame(1, (int) $skillAward['award']);
             }
 
             $this->assertGreaterThan(0, (int) $game->hint_penalty_threshold);
@@ -61,7 +64,7 @@ class GameSeederTest extends TestCase
                 $this->assertArrayHasKey('skill_id', $skillRegression);
                 $this->assertArrayHasKey('regression', $skillRegression);
                 $this->assertTrue(in_array($skillRegression['skill_id'], $skillIds, true));
-                $this->assertGreaterThan(0, (int) $skillRegression['regression']);
+                $this->assertSame(1, (int) $skillRegression['regression']);
             }
 
             $this->assertIsArray($game->hints);
@@ -114,5 +117,17 @@ class GameSeederTest extends TestCase
         $this->assertNotEmpty($emotionsGame->emotions_config['rounds'] ?? []);
         $this->assertSame('happy', $emotionsGame->emotions_config['rounds'][0]['correct_key']);
         $this->assertSame('Tap the happy face', $emotionsGame->emotions_config['rounds'][0]['instruction']);
+    }
+
+    public function test_game_seeder_can_run_twice_without_duplicate_version_errors(): void
+    {
+        $this->seed([
+            SkillSeeder::class,
+            GameSeeder::class,
+        ]);
+
+        $this->seed(GameSeeder::class);
+
+        $this->assertSame(5, Game::query()->count());
     }
 }

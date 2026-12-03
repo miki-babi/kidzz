@@ -61,6 +61,25 @@ class HasabApiClientTest extends TestCase
             );
             $this->assertStringNotContainsString('<html>', $exception->getMessage());
         }
+
+        Http::assertSentCount(1);
+    }
+
+    public function test_it_retries_server_errors_before_succeeding(): void
+    {
+        Http::fake([
+            'https://api.hasab.ai/api/v1/upload-audio' => Http::sequence()
+                ->push(['error' => 'temporary'], 503)
+                ->push(['success' => true, 'transcription' => 'ውሃ'], 200),
+        ]);
+
+        $payload = $this->client()->postMultipart('upload-audio', [
+            'audio' => $this->audioPath(),
+            'language' => 'amh',
+        ]);
+
+        $this->assertSame('ውሃ', $payload['transcription']);
+        Http::assertSentCount(2);
     }
 
     private function client(): HasabApiClient
@@ -68,6 +87,9 @@ class HasabApiClientTest extends TestCase
         config([
             'hasabai.base_url' => 'https://api.hasab.ai/api/v1',
             'hasabai.token' => 'testing',
+            'hasabai.timeout' => 20,
+            'hasabai.retry_times' => 3,
+            'hasabai.retry_sleep_ms' => 0,
         ]);
 
         return new HasabApiClient;

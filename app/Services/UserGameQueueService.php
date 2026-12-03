@@ -10,13 +10,18 @@ use Illuminate\Support\Collection;
 
 class UserGameQueueService
 {
+    public const MIN_PENDING = 3;
+
+    public const RERANK_EVERY_CONTINUE_CYCLES = 3;
+
     public function __construct(
         private GameRecommendationEngine $recommendationEngine,
         private SkillScoreService $skillScoreService,
     ) {}
 
     /**
-     * Rebuild the pending queue with every eligible game, ordered by recommendation rank.
+     * Rebuild the pending queue from a full ranked catalog and freeze it as a Continue snapshot.
+     * Unseen games stay first; completed games follow (most recent completed last when possible).
      *
      * @param  Collection<int, Game>  $games
      */
@@ -27,47 +32,196 @@ class UserGameQueueService
             ->where('status', GameQueueStatus::Pending)
             ->delete();
 
-        $completedGameIds = UserGameQueue::query()
+        $completedEntries = UserGameQueue::query()
             ->where('user_id', $user->id)
             ->where('status', GameQueueStatus::Completed)
+            ->orderByDesc('completed_at')
+            ->orderByDesc('id')
+            ->get();
+
+        $completedGameIds = $completedEntries
             ->pluck('game_id')
             ->map(fn (int|string $gameId): int => (int) $gameId)
+            ->unique()
+            ->values()
             ->all();
+
+        $mostRecentCompletedId = $completedEntries->isNotEmpty()
+            ? (int) $completedEntries->first()->game_id
+            : null;
 
         $userScores = $this->skillScoreService->scoresBySkillId($user);
 
-        $rankedGames = $this->recommendationEngine->rankGames(
+        $rankedAll = $this->recommendationEngine
+            ->rankGames($user, $games, $userScores)
+            ->values();
+
+        if ($rankedAll->isEmpty()) {
+            $this->storeSnapshot($user, []);
+            $user->forceFill(['continue_cycles_since_rerank' => 0])->save();
+
+            return;
+        }
+
+        $completedIdSet = array_fill_keys($completedGameIds, true);
+
+        $unseen = $rankedAll
+            ->reject(fn (Game $game): bool => isset($completedIdSet[(int) $game->id]))
+            ->values();
+
+        $completedRanked = $rankedAll
+            ->filter(fn (Game $game): bool => isset($completedIdSet[(int) $game->id]))
+            ->values();
+
+        if ($mostRecentCompletedId !== null && $completedRanked->isNotEmpty()) {
+            $preferred = $completedRanked
+                ->reject(fn (Game $game): bool => (int) $game->id === $mostRecentCompletedId)
+                ->values();
+            $recent = $completedRanked
+                ->filter(fn (Game $game): bool => (int) $game->id === $mostRecentCompletedId)
+                ->values();
+            $completedRanked = $preferred->concat($recent)->values();
+        }
+
+        $queuedGames = $unseen->concat($completedRanked)->values();
+
+        // Re-queue completed games as pending for the new Continue cycle.
+        UserGameQueue::query()
+            ->where('user_id', $user->id)
+            ->where('status', GameQueueStatus::Completed)
+            ->whereIn('game_id', $queuedGames->pluck('id')->all())
+            ->delete();
+
+        $this->persistPendingQueue($user, $queuedGames);
+        $this->storeSnapshot($user, $queuedGames->pluck('id')->map(fn ($id): int => (int) $id)->all());
+        $user->forceFill(['continue_cycles_since_rerank' => 0])->save();
+    }
+
+    /**
+     * Ensure the user has a pending Continue queue (cold start or empty after drift).
+     */
+    public function ensurePopulated(User $user): void
+    {
+        $games = Game::query()
+            ->assignable()
+            ->orderBy('category')
+            ->orderBy('name')
+            ->get();
+
+        if ($games->isEmpty()) {
+            return;
+        }
+
+        $pendingCount = UserGameQueue::query()
+            ->where('user_id', $user->id)
+            ->where('status', GameQueueStatus::Pending)
+            ->count();
+
+        if ($pendingCount > 0) {
+            return;
+        }
+
+        $snapshot = $this->snapshotGameIds($user);
+        $cycles = (int) ($user->continue_cycles_since_rerank ?? 0);
+
+        if ($snapshot !== [] && $cycles < self::RERANK_EVERY_CONTINUE_CYCLES) {
+            $this->refillFromSnapshot($user);
+
+            return;
+        }
+
+        $this->generateQueue($user, $games);
+    }
+
+    /**
+     * After a game is marked completed: if the Continue cycle is empty, refill or rerank.
+     */
+    public function advanceAfterCompletion(User $user): void
+    {
+        $pendingCount = UserGameQueue::query()
+            ->where('user_id', $user->id)
+            ->where('status', GameQueueStatus::Pending)
+            ->count();
+
+        if ($pendingCount > 0) {
+            return;
+        }
+
+        $user->refresh();
+        $cycles = (int) ($user->continue_cycles_since_rerank ?? 0) + 1;
+
+        if ($cycles < self::RERANK_EVERY_CONTINUE_CYCLES) {
+            $user->forceFill(['continue_cycles_since_rerank' => $cycles])->save();
+            $this->refillFromSnapshot($user);
+
+            return;
+        }
+
+        $games = Game::query()
+            ->assignable()
+            ->orderBy('category')
+            ->orderBy('name')
+            ->get();
+
+        $this->generateQueue($user, $games);
+    }
+
+    /**
+     * Re-enqueue the frozen snapshot order without calling rankGames.
+     */
+    public function refillFromSnapshot(User $user): void
+    {
+        $snapshotIds = $this->snapshotGameIds($user);
+
+        if ($snapshotIds === []) {
+            $games = Game::query()
+                ->assignable()
+                ->orderBy('category')
+                ->orderBy('name')
+                ->get();
+            $this->generateQueue($user, $games);
+
+            return;
+        }
+
+        $gamesById = Game::query()
+            ->assignable()
+            ->whereIn('id', $snapshotIds)
+            ->get()
+            ->keyBy('id');
+
+        $ordered = collect($snapshotIds)
+            ->map(fn (int $id): ?Game => $gamesById->get($id))
+            ->filter()
+            ->values();
+
+        if ($ordered->isEmpty()) {
+            $games = Game::query()
+                ->assignable()
+                ->orderBy('category')
+                ->orderBy('name')
+                ->get();
+            $this->generateQueue($user, $games);
+
+            return;
+        }
+
+        UserGameQueue::query()
+            ->where('user_id', $user->id)
+            ->where('status', GameQueueStatus::Pending)
+            ->delete();
+
+        UserGameQueue::query()
+            ->where('user_id', $user->id)
+            ->where('status', GameQueueStatus::Completed)
+            ->whereIn('game_id', $ordered->pluck('id')->all())
+            ->delete();
+
+        $this->persistPendingQueue($user, $ordered);
+        $this->storeSnapshot(
             $user,
-            $games,
-            $userScores,
-            $completedGameIds,
+            $ordered->pluck('id')->map(fn ($id): int => (int) $id)->all(),
         );
-
-        if ($rankedGames->isEmpty()) {
-            UserGameQueue::query()
-                ->where('user_id', $user->id)
-                ->where('status', GameQueueStatus::Completed)
-                ->delete();
-
-            $rankedGames = $this->recommendationEngine->rankGames(
-                $user,
-                $games,
-                $userScores,
-            );
-        }
-
-        $position = 0;
-
-        foreach ($rankedGames as $game) {
-            $position++;
-
-            UserGameQueue::query()->create([
-                'user_id' => $user->id,
-                'game_id' => $game->id,
-                'position' => $position,
-                'status' => GameQueueStatus::Pending,
-            ]);
-        }
     }
 
     public function markCompleted(User $user, Game $game): void
@@ -183,6 +337,55 @@ class UserGameQueueService
             ->values();
 
         return $matching->concat($fallback)->values();
+    }
+
+    /**
+     * @param  Collection<int, Game>  $games
+     */
+    private function persistPendingQueue(User $user, Collection $games): void
+    {
+        $position = 0;
+
+        foreach ($games as $game) {
+            $position++;
+
+            UserGameQueue::query()->create([
+                'user_id' => $user->id,
+                'game_id' => $game->id,
+                'position' => $position,
+                'status' => GameQueueStatus::Pending,
+            ]);
+        }
+    }
+
+    /**
+     * @param  list<int>  $gameIds
+     */
+    private function storeSnapshot(User $user, array $gameIds): void
+    {
+        $user->forceFill([
+            'game_queue_snapshot' => array_values(array_map(
+                static fn (int|string $id): int => (int) $id,
+                $gameIds,
+            )),
+        ])->save();
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function snapshotGameIds(User $user): array
+    {
+        $raw = $user->game_queue_snapshot;
+
+        if (! is_array($raw) || $raw === []) {
+            return [];
+        }
+
+        return array_values(array_map(
+            static fn (mixed $id): int => (int) $id,
+            $raw,
+        ));
     }
 
     /**

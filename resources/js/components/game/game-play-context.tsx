@@ -4,7 +4,6 @@ import type { ShadingDefinition } from '@/types/shading';
 import type { TracingPlayConfig } from '@/types/tracing';
 
 export type GameEngine =
-    | 'react'
     | 'matching'
     | 'emotions'
     | 'shading'

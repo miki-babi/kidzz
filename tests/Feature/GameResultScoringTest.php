@@ -25,14 +25,15 @@ class GameResultScoringTest extends TestCase
         $skill = Skill::query()->create([
             'name' => 'Communication',
             'slug' => 'communication',
-            'category' => 'Communication',
+            'category' => 'Pre-Game Domain',
             'is_active' => true,
+            'max_score' => 3,
         ]);
 
         Score::query()->create([
             'user_id' => $user->id,
             'skill_id' => $skill->id,
-            'score' => 50,
+            'score' => 2,
         ]);
 
         $playedGame = Game::query()->create([
@@ -40,10 +41,10 @@ class GameResultScoringTest extends TestCase
             'routePath' => 'emotion-match',
             'status' => GameStatus::Active,
             'target_skills' => [
-                ['skill_id' => $skill->id, 'score_range' => '40-60'],
+                ['skill_id' => $skill->id, 'score_range' => '1-2'],
             ],
             'skill_awards' => [
-                ['skill_id' => $skill->id, 'award' => 10],
+                ['skill_id' => $skill->id, 'award' => 1],
             ],
         ]);
 
@@ -52,10 +53,10 @@ class GameResultScoringTest extends TestCase
             'routePath' => 'memory-cards',
             'status' => GameStatus::Active,
             'target_skills' => [
-                ['skill_id' => $skill->id, 'score_range' => '50-70'],
+                ['skill_id' => $skill->id, 'score_range' => '2-3'],
             ],
             'skill_awards' => [
-                ['skill_id' => $skill->id, 'award' => 5],
+                ['skill_id' => $skill->id, 'award' => 1],
             ],
         ]);
 
@@ -78,7 +79,7 @@ class GameResultScoringTest extends TestCase
         $this->assertDatabaseHas('scores', [
             'user_id' => $user->id,
             'skill_id' => $skill->id,
-            'score' => 58,
+            'score' => 3,
         ]);
 
         $this->assertDatabaseHas('game_scores', [
@@ -90,7 +91,7 @@ class GameResultScoringTest extends TestCase
         $this->assertDatabaseHas('user_game_queues', [
             'user_id' => $user->id,
             'game_id' => $playedGame->id,
-            'status' => GameQueueStatus::Completed->value,
+            'status' => GameQueueStatus::Pending->value,
         ]);
 
         $this->assertDatabaseHas('user_game_queues', [
@@ -100,7 +101,7 @@ class GameResultScoringTest extends TestCase
         ]);
 
         $this->assertSame(
-            1,
+            2,
             UserGameQueue::query()
                 ->where('user_id', $user->id)
                 ->where('status', GameQueueStatus::Pending)
@@ -108,7 +109,7 @@ class GameResultScoringTest extends TestCase
         );
 
         $this->assertSame(
-            1,
+            0,
             UserGameQueue::query()
                 ->where('user_id', $user->id)
                 ->where('status', GameQueueStatus::Completed)
@@ -127,9 +128,9 @@ class GameResultScoringTest extends TestCase
             'game_history_id' => $history->id,
             'skill_id' => $skill->id,
             'event_type' => SkillScoreEventType::Award->value,
-            'score_before' => 50,
-            'score_after' => 58,
-            'delta' => 8,
+            'score_before' => 2,
+            'score_after' => 3,
+            'delta' => 1,
         ]);
     }
 
@@ -139,14 +140,15 @@ class GameResultScoringTest extends TestCase
         $skill = Skill::query()->create([
             'name' => 'Communication',
             'slug' => 'communication-full-queue',
-            'category' => 'Communication',
+            'category' => 'Pre-Game Domain',
             'is_active' => true,
+            'max_score' => 3,
         ]);
 
         Score::query()->create([
             'user_id' => $user->id,
             'skill_id' => $skill->id,
-            'score' => 55,
+            'score' => 2,
         ]);
 
         $playedGame = Game::query()->create([
@@ -154,10 +156,10 @@ class GameResultScoringTest extends TestCase
             'routePath' => 'played-first',
             'status' => GameStatus::Active,
             'target_skills' => [
-                ['skill_id' => $skill->id, 'score_range' => '50-60'],
+                ['skill_id' => $skill->id, 'score_range' => '1-2'],
             ],
             'skill_awards' => [
-                ['skill_id' => $skill->id, 'award' => 5],
+                ['skill_id' => $skill->id, 'award' => 1],
             ],
         ]);
 
@@ -166,7 +168,7 @@ class GameResultScoringTest extends TestCase
             'routePath' => 'best-fit',
             'status' => GameStatus::Active,
             'target_skills' => [
-                ['skill_id' => $skill->id, 'score_range' => '50-60'],
+                ['skill_id' => $skill->id, 'score_range' => '2-3'],
             ],
         ]);
 
@@ -175,7 +177,7 @@ class GameResultScoringTest extends TestCase
             'routePath' => 'weaker-fit',
             'status' => GameStatus::Active,
             'target_skills' => [
-                ['skill_id' => $skill->id, 'score_range' => '80-90'],
+                ['skill_id' => $skill->id, 'score_range' => '0-1'],
             ],
         ]);
 
@@ -194,14 +196,309 @@ class GameResultScoringTest extends TestCase
             ->orderBy('position')
             ->get();
 
-        $this->assertCount(2, $pending);
+        $this->assertCount(3, $pending);
         $this->assertSame($bestFit->id, $pending[0]->game_id);
         $this->assertSame($weakerFit->id, $pending[1]->game_id);
+        $this->assertSame($playedGame->id, $pending[2]->game_id);
+        $this->assertSame(
+            0,
+            UserGameQueue::query()
+                ->where('user_id', $user->id)
+                ->where('status', GameQueueStatus::Completed)
+                ->count(),
+        );
+    }
+
+    public function test_game_result_keeps_remaining_pending_without_reshuffle_mid_cycle(): void
+    {
+        $user = User::factory()->create(['onboarded' => true]);
+        $skill = Skill::query()->create([
+            'name' => 'Communication',
+            'slug' => 'communication-floor',
+            'category' => 'Pre-Game Domain',
+            'is_active' => true,
+            'max_score' => 3,
+        ]);
+
+        Score::query()->create([
+            'user_id' => $user->id,
+            'skill_id' => $skill->id,
+            'score' => 2,
+        ]);
+
+        $olderCompleted = Game::query()->create([
+            'name' => 'Older Completed',
+            'routePath' => 'older-completed',
+            'status' => GameStatus::Active,
+            'target_skills' => [
+                ['skill_id' => $skill->id, 'score_range' => '0-1'],
+            ],
+            'skill_awards' => [
+                ['skill_id' => $skill->id, 'award' => 1],
+            ],
+        ]);
+
+        $recentCompleted = Game::query()->create([
+            'name' => 'Recent Completed',
+            'routePath' => 'recent-completed',
+            'status' => GameStatus::Active,
+            'target_skills' => [
+                ['skill_id' => $skill->id, 'score_range' => '0-1'],
+            ],
+            'skill_awards' => [
+                ['skill_id' => $skill->id, 'award' => 1],
+            ],
+        ]);
+
+        $aboutToPlay = Game::query()->create([
+            'name' => 'About To Play',
+            'routePath' => 'about-to-play',
+            'status' => GameStatus::Active,
+            'target_skills' => [
+                ['skill_id' => $skill->id, 'score_range' => '1-2'],
+            ],
+            'skill_awards' => [
+                ['skill_id' => $skill->id, 'award' => 1],
+            ],
+        ]);
+
+        $remainingUnseen = Game::query()->create([
+            'name' => 'Remaining Unseen',
+            'routePath' => 'remaining-unseen',
+            'status' => GameStatus::Active,
+            'target_skills' => [
+                ['skill_id' => $skill->id, 'score_range' => '2-3'],
+            ],
+        ]);
+
+        UserGameQueue::query()->create([
+            'user_id' => $user->id,
+            'game_id' => $olderCompleted->id,
+            'position' => 1,
+            'status' => GameQueueStatus::Completed,
+            'completed_at' => now()->subMinutes(10),
+        ]);
+        UserGameQueue::query()->create([
+            'user_id' => $user->id,
+            'game_id' => $recentCompleted->id,
+            'position' => 2,
+            'status' => GameQueueStatus::Completed,
+            'completed_at' => now()->subMinutes(5),
+        ]);
+        UserGameQueue::query()->create([
+            'user_id' => $user->id,
+            'game_id' => $aboutToPlay->id,
+            'position' => 1,
+            'status' => GameQueueStatus::Pending,
+        ]);
+        UserGameQueue::query()->create([
+            'user_id' => $user->id,
+            'game_id' => $remainingUnseen->id,
+            'position' => 2,
+            'status' => GameQueueStatus::Pending,
+        ]);
+
+        $user->forceFill([
+            'game_queue_snapshot' => [$aboutToPlay->id, $remainingUnseen->id],
+            'continue_cycles_since_rerank' => 0,
+        ])->save();
+
+        $this->actingAs($user)
+            ->from(route('games.show', $aboutToPlay))
+            ->post(route('games.result.store', $aboutToPlay), [
+                'score' => 100,
+                'duration' => 40,
+            ])
+            ->assertRedirect(route('games.show', $aboutToPlay))
+            ->assertInertiaFlash('next_game_route', 'remaining-unseen');
+
+        $pending = UserGameQueue::query()
+            ->where('user_id', $user->id)
+            ->where('status', GameQueueStatus::Pending)
+            ->orderBy('position')
+            ->get();
+
+        $this->assertCount(1, $pending);
+        $this->assertSame($remainingUnseen->id, $pending[0]->game_id);
         $this->assertDatabaseHas('user_game_queues', [
             'user_id' => $user->id,
-            'game_id' => $playedGame->id,
+            'game_id' => $aboutToPlay->id,
             'status' => GameQueueStatus::Completed->value,
         ]);
+        $this->assertSame(0, $user->fresh()->continue_cycles_since_rerank);
+    }
+
+    public function test_catalog_visit_refills_from_snapshot_when_pending_is_empty(): void
+    {
+        $user = User::factory()->create(['onboarded' => true]);
+        $skill = Skill::query()->create([
+            'name' => 'Attention',
+            'slug' => 'attention-top-up',
+            'category' => 'Pre-Game Domain',
+            'is_active' => true,
+            'max_score' => 3,
+        ]);
+
+        Score::query()->create([
+            'user_id' => $user->id,
+            'skill_id' => $skill->id,
+            'score' => 2,
+        ]);
+
+        $games = collect(range(1, 7))->map(function (int $number) use ($skill): Game {
+            return Game::query()->create([
+                'name' => "Game {$number}",
+                'routePath' => "game-{$number}",
+                'status' => GameStatus::Active,
+                'available_on_web' => true,
+                'available_on_mobile' => true,
+                'target_skills' => [
+                    ['skill_id' => $skill->id, 'score_range' => '1-3'],
+                ],
+            ]);
+        });
+
+        foreach ($games as $index => $game) {
+            UserGameQueue::query()->create([
+                'user_id' => $user->id,
+                'game_id' => $game->id,
+                'position' => $index + 1,
+                'status' => GameQueueStatus::Completed,
+                'completed_at' => now()->subMinutes(7 - $index),
+            ]);
+        }
+
+        $snapshotIds = $games->pluck('id')->map(fn ($id): int => (int) $id)->all();
+        $user->forceFill([
+            'game_queue_snapshot' => $snapshotIds,
+            'continue_cycles_since_rerank' => 1,
+        ])->save();
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk();
+
+        $pending = UserGameQueue::query()
+            ->where('user_id', $user->id)
+            ->where('status', GameQueueStatus::Pending)
+            ->orderBy('position')
+            ->get();
+
+        $this->assertCount(7, $pending);
+        $this->assertSame($snapshotIds, $pending->pluck('game_id')->map(fn ($id): int => (int) $id)->all());
+        $this->assertSame(1, $user->fresh()->continue_cycles_since_rerank);
+    }
+
+    public function test_continue_cycle_refills_snapshot_twice_then_reranks_on_third(): void
+    {
+        $user = User::factory()->create(['onboarded' => true]);
+        $skill = Skill::query()->create([
+            'name' => 'Communication',
+            'slug' => 'communication-cycles',
+            'category' => 'Pre-Game Domain',
+            'is_active' => true,
+            'max_score' => 3,
+        ]);
+
+        Score::query()->create([
+            'user_id' => $user->id,
+            'skill_id' => $skill->id,
+            'score' => 2,
+        ]);
+
+        $first = Game::query()->create([
+            'name' => 'Cycle First',
+            'routePath' => 'cycle-first',
+            'status' => GameStatus::Active,
+            'available_on_web' => true,
+            'available_on_mobile' => true,
+            'target_skills' => [
+                ['skill_id' => $skill->id, 'score_range' => '2-3'],
+            ],
+            'skill_awards' => [
+                ['skill_id' => $skill->id, 'award' => 1],
+            ],
+        ]);
+
+        $second = Game::query()->create([
+            'name' => 'Cycle Second',
+            'routePath' => 'cycle-second',
+            'status' => GameStatus::Active,
+            'available_on_web' => true,
+            'available_on_mobile' => true,
+            'target_skills' => [
+                ['skill_id' => $skill->id, 'score_range' => '0-1'],
+            ],
+            'skill_awards' => [
+                ['skill_id' => $skill->id, 'award' => 1],
+            ],
+        ]);
+
+        $snapshot = [$first->id, $second->id];
+        $user->forceFill([
+            'game_queue_snapshot' => $snapshot,
+            'continue_cycles_since_rerank' => 0,
+        ])->save();
+
+        foreach ($snapshot as $index => $gameId) {
+            UserGameQueue::query()->create([
+                'user_id' => $user->id,
+                'game_id' => $gameId,
+                'position' => $index + 1,
+                'status' => GameQueueStatus::Pending,
+            ]);
+        }
+
+        $complete = function (Game $game) use ($user): void {
+            $this->actingAs($user)
+                ->from(route('games.show', $game))
+                ->post(route('games.result.store', $game), [
+                    'score' => 100,
+                    'duration' => 30,
+                ])
+                ->assertRedirect(route('games.show', $game));
+        };
+
+        // Cycle 1
+        $complete($first);
+        $complete($second);
+        $user->refresh();
+        $this->assertSame(1, $user->continue_cycles_since_rerank);
+        $pending = UserGameQueue::query()
+            ->where('user_id', $user->id)
+            ->where('status', GameQueueStatus::Pending)
+            ->orderBy('position')
+            ->pluck('game_id')
+            ->map(fn ($id): int => (int) $id)
+            ->all();
+        $this->assertSame($snapshot, $pending);
+
+        // Cycle 2
+        $complete($first);
+        $complete($second);
+        $user->refresh();
+        $this->assertSame(2, $user->continue_cycles_since_rerank);
+        $pending = UserGameQueue::query()
+            ->where('user_id', $user->id)
+            ->where('status', GameQueueStatus::Pending)
+            ->orderBy('position')
+            ->pluck('game_id')
+            ->map(fn ($id): int => (int) $id)
+            ->all();
+        $this->assertSame($snapshot, $pending);
+
+        // Cycle 3 → rerank (cycles reset to 0)
+        $complete($first);
+        $complete($second);
+        $user->refresh();
+        $this->assertSame(0, $user->continue_cycles_since_rerank);
+        $pending = UserGameQueue::query()
+            ->where('user_id', $user->id)
+            ->where('status', GameQueueStatus::Pending)
+            ->orderBy('position')
+            ->get();
+        $this->assertCount(2, $pending);
+        $this->assertNotEmpty($user->game_queue_snapshot);
     }
 
     public function test_game_result_refills_queue_when_all_games_were_already_seen(): void
@@ -210,14 +507,15 @@ class GameResultScoringTest extends TestCase
         $skill = Skill::query()->create([
             'name' => 'Attention',
             'slug' => 'attention',
-            'category' => 'Cognitive',
+            'category' => 'Pre-Game Domain',
             'is_active' => true,
+            'max_score' => 3,
         ]);
 
         Score::query()->create([
             'user_id' => $user->id,
             'skill_id' => $skill->id,
-            'score' => 50,
+            'score' => 2,
         ]);
 
         $game = Game::query()->create([
@@ -225,10 +523,10 @@ class GameResultScoringTest extends TestCase
             'routePath' => 'tap-star',
             'status' => GameStatus::Active,
             'target_skills' => [
-                ['skill_id' => $skill->id, 'score_range' => '40-70'],
+                ['skill_id' => $skill->id, 'score_range' => '1-3'],
             ],
             'skill_awards' => [
-                ['skill_id' => $skill->id, 'award' => 5],
+                ['skill_id' => $skill->id, 'award' => 1],
             ],
         ]);
 
@@ -261,14 +559,15 @@ class GameResultScoringTest extends TestCase
         $skill = Skill::query()->create([
             'name' => 'Attention',
             'slug' => 'attention',
-            'category' => 'Cognitive',
+            'category' => 'Pre-Game Domain',
             'is_active' => true,
+            'max_score' => 3,
         ]);
 
         Score::query()->create([
             'user_id' => $user->id,
             'skill_id' => $skill->id,
-            'score' => 50,
+            'score' => 2,
         ]);
 
         $game = Game::query()->create([
@@ -276,13 +575,13 @@ class GameResultScoringTest extends TestCase
             'routePath' => 'tap-star',
             'status' => GameStatus::Active,
             'skill_awards' => [
-                ['skill_id' => $skill->id, 'award' => 10],
+                ['skill_id' => $skill->id, 'award' => 1],
             ],
             'hint_penalty_threshold' => 2,
             'retry_penalty_threshold' => 3,
             'score_regression' => 1,
             'skill_regressions' => [
-                ['skill_id' => $skill->id, 'regression' => 2],
+                ['skill_id' => $skill->id, 'regression' => 1],
             ],
         ]);
 
@@ -308,7 +607,7 @@ class GameResultScoringTest extends TestCase
         $this->assertDatabaseHas('scores', [
             'user_id' => $user->id,
             'skill_id' => $skill->id,
-            'score' => 52,
+            'score' => 0,
         ]);
 
         $history = GameHistory::query()->where('user_id', $user->id)->first();
@@ -325,18 +624,18 @@ class GameResultScoringTest extends TestCase
             'game_history_id' => $history->id,
             'skill_id' => $skill->id,
             'event_type' => SkillScoreEventType::Award->value,
-            'score_before' => 50,
-            'score_after' => 58,
-            'delta' => 8,
+            'score_before' => 2,
+            'score_after' => 3,
+            'delta' => 1,
         ]);
 
         $this->assertDatabaseHas('skill_score_histories', [
             'game_history_id' => $history->id,
             'skill_id' => $skill->id,
             'event_type' => SkillScoreEventType::Regression->value,
-            'score_before' => 58,
-            'score_after' => 52,
-            'delta' => -6,
+            'score_before' => 3,
+            'score_after' => 0,
+            'delta' => -3,
         ]);
     }
 
@@ -347,27 +646,29 @@ class GameResultScoringTest extends TestCase
         $skillA = Skill::query()->create([
             'name' => 'Communication',
             'slug' => 'communication',
-            'category' => 'Communication',
+            'category' => 'Pre-Game Domain',
             'is_active' => true,
+            'max_score' => 3,
         ]);
 
         $skillB = Skill::query()->create([
-            'name' => 'Memory',
-            'slug' => 'memory',
-            'category' => 'Cognitive',
+            'name' => 'Cognitive / Matching',
+            'slug' => 'matching',
+            'category' => 'Pre-Game Domain',
             'is_active' => true,
+            'max_score' => 3,
         ]);
 
         Score::query()->create([
             'user_id' => $user->id,
             'skill_id' => $skillA->id,
-            'score' => 40,
+            'score' => 1,
         ]);
 
         Score::query()->create([
             'user_id' => $user->id,
             'skill_id' => $skillB->id,
-            'score' => 30,
+            'score' => 1,
         ]);
 
         $game = Game::query()->create([
@@ -375,8 +676,8 @@ class GameResultScoringTest extends TestCase
             'routePath' => 'multi-skill',
             'status' => GameStatus::Active,
             'skill_awards' => [
-                ['skill_id' => $skillA->id, 'award' => 20],
-                ['skill_id' => $skillB->id, 'award' => 10],
+                ['skill_id' => $skillA->id, 'award' => 1],
+                ['skill_id' => $skillB->id, 'award' => 1],
             ],
         ]);
 
@@ -395,17 +696,17 @@ class GameResultScoringTest extends TestCase
         $this->assertDatabaseHas('skill_score_histories', [
             'game_history_id' => $history->id,
             'skill_id' => $skillA->id,
-            'score_before' => 40,
-            'score_after' => 60,
-            'delta' => 20,
+            'score_before' => 1,
+            'score_after' => 2,
+            'delta' => 1,
         ]);
 
         $this->assertDatabaseHas('skill_score_histories', [
             'game_history_id' => $history->id,
             'skill_id' => $skillB->id,
-            'score_before' => 30,
-            'score_after' => 40,
-            'delta' => 10,
+            'score_before' => 1,
+            'score_after' => 2,
+            'delta' => 1,
         ]);
     }
 
@@ -413,10 +714,11 @@ class GameResultScoringTest extends TestCase
     {
         $user = User::factory()->create(['onboarded' => true]);
         $skill = Skill::query()->create([
-            'name' => 'Focus',
-            'slug' => 'focus',
-            'category' => 'Cognitive',
+            'name' => 'Attention',
+            'slug' => 'attention',
+            'category' => 'Pre-Game Domain',
             'is_active' => true,
+            'max_score' => 3,
         ]);
 
         Score::query()->create([

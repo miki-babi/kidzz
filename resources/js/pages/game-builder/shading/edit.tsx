@@ -28,6 +28,7 @@ import { store as uploadArtwork } from '@/actions/App/Http/Controllers/Shading/S
 import { preview as previewDraft } from '@/actions/App/Http/Controllers/Shading/ShadingBuilderController';
 import { update as saveDraft } from '@/actions/App/Http/Controllers/Shading/ShadingDraftController';
 import { store as publishVersion } from '@/actions/App/Http/Controllers/Shading/ShadingPublishController';
+import { store as uploadReference } from '@/actions/App/Http/Controllers/Shading/ShadingReferenceController';
 import { ClientBuilderCanvas } from '@/components/game-builder/shading/client-builder-canvas';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -196,6 +197,7 @@ export default function ShadingBuilderEdit({
         [draft],
     );
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const referenceFileInputRef = useRef<HTMLInputElement>(null);
     const [assets, setAssets] = useState({
         width: draft.width,
         height: draft.height,
@@ -203,6 +205,7 @@ export default function ShadingBuilderEdit({
         previewArtworkUrl: draft.previewArtworkUrl,
         thumbnailUrl: draft.thumbnailUrl,
         maskUrl: draft.maskUrl,
+        referenceImageUrl: draft.referenceImageUrl,
     });
     const [isGeneratingMask, setIsGeneratingMask] = useState(false);
     const [message, setMessage] = useState<string | null>(null);
@@ -236,6 +239,10 @@ export default function ShadingBuilderEdit({
         { artwork: File | null },
         BuilderDraftResponse
     >({ artwork: null });
+    const uploadReferenceRequest = useHttp<
+        { reference: File | null },
+        BuilderDraftResponse
+    >({ reference: null });
     const saveRequest = useHttp<SaveForm, BuilderDraftResponse>({
         payload: '',
         mask: null,
@@ -268,6 +275,7 @@ export default function ShadingBuilderEdit({
                 previewArtworkUrl: responseDraft.previewArtworkUrl,
                 thumbnailUrl: responseDraft.thumbnailUrl,
                 maskUrl: responseDraft.maskUrl,
+                referenceImageUrl: responseDraft.referenceImageUrl,
             });
             store
                 .getState()
@@ -314,6 +322,38 @@ export default function ShadingBuilderEdit({
         } finally {
             if (fileInputRef.current) {
                 fileInputRef.current.value = '';
+            }
+        }
+    };
+
+    const onReferenceSelected = async (
+        file: File | undefined,
+    ): Promise<void> => {
+        if (!file) {
+            return;
+        }
+
+        setError(null);
+        setMessage(null);
+        uploadReferenceRequest.transform(() => ({ reference: file }));
+
+        try {
+            const response = await uploadReferenceRequest.post(
+                uploadReference.url({ game: game.routePath }),
+            );
+            applyDraftResponse(response.draft);
+            setMessage(
+                response.replaced
+                    ? 'Reference image replaced.'
+                    : 'Reference image uploaded for the Goal picture panel.',
+            );
+        } catch {
+            setError(
+                'Reference upload failed. Check the PNG file and try again.',
+            );
+        } finally {
+            if (referenceFileInputRef.current) {
+                referenceFileInputRef.current.value = '';
             }
         }
     };
@@ -707,6 +747,7 @@ export default function ShadingBuilderEdit({
 
     const busy =
         uploadRequest.processing ||
+        uploadReferenceRequest.processing ||
         saveRequest.processing ||
         publishRequest.processing ||
         isGeneratingMask;
@@ -897,8 +938,15 @@ export default function ShadingBuilderEdit({
                             selectedRegion={selectedRegion}
                             artwork={assets}
                             fileInputRef={fileInputRef}
+                            referenceFileInputRef={referenceFileInputRef}
                             uploading={uploadRequest.processing}
+                            uploadingReference={
+                                uploadReferenceRequest.processing
+                            }
                             onFile={(file) => void onArtworkSelected(file)}
+                            onReferenceFile={(file) =>
+                                void onReferenceSelected(file)
+                            }
                         />
                     </aside>
                 </main>
@@ -1137,10 +1185,14 @@ type ModePanelProps = {
         width: number | null;
         height: number | null;
         previewArtworkUrl: string | null;
+        referenceImageUrl: string | null;
     };
     fileInputRef: RefObject<HTMLInputElement | null>;
+    referenceFileInputRef: RefObject<HTMLInputElement | null>;
     uploading: boolean;
+    uploadingReference: boolean;
     onFile: (file: File | undefined) => void;
+    onReferenceFile: (file: File | undefined) => void;
 };
 
 function ModePanel({
@@ -1149,8 +1201,11 @@ function ModePanel({
     selectedRegion,
     artwork,
     fileInputRef,
+    referenceFileInputRef,
     uploading,
+    uploadingReference,
     onFile,
+    onReferenceFile,
 }: ModePanelProps) {
     const settings = useStore(store, (state) => state.settings);
     const rewards = useStore(store, (state) => state.rewards);
@@ -1180,14 +1235,14 @@ function ModePanel({
                     type="file"
                     accept="image/png"
                     className="sr-only"
-                    disabled={uploading}
+                    disabled={uploading || uploadingReference}
                     onChange={(event) => onFile(event.target.files?.[0])}
                 />
                 <Button
                     type="button"
                     variant="outline"
                     className="w-full"
-                    disabled={uploading}
+                    disabled={uploading || uploadingReference}
                     onClick={() => fileInputRef.current?.click()}
                 >
                     <Upload />
@@ -1196,6 +1251,51 @@ function ModePanel({
                 <p className="text-xs text-amber-700 dark:text-amber-300">
                     Replacing artwork clears all coordinate-dependent regions.
                 </p>
+
+                <Separator />
+
+                <div>
+                    <h2 className="font-semibold">Reference image</h2>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                        Shown as the Goal picture beside the canvas. Optional —
+                        kids fall back to artwork when empty.
+                    </p>
+                </div>
+                {artwork.referenceImageUrl ? (
+                    <img
+                        src={artwork.referenceImageUrl}
+                        alt="Current reference image"
+                        className="aspect-square w-full rounded-lg border border-border object-contain"
+                    />
+                ) : (
+                    <p className="rounded-lg border border-dashed p-3 text-center text-sm text-muted-foreground">
+                        No reference image uploaded
+                    </p>
+                )}
+                <input
+                    ref={referenceFileInputRef}
+                    type="file"
+                    accept="image/png"
+                    className="sr-only"
+                    disabled={uploading || uploadingReference}
+                    onChange={(event) =>
+                        onReferenceFile(event.target.files?.[0])
+                    }
+                />
+                <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full"
+                    disabled={uploading || uploadingReference}
+                    onClick={() => referenceFileInputRef.current?.click()}
+                >
+                    <Upload />
+                    {uploadingReference
+                        ? 'Uploading reference…'
+                        : artwork.referenceImageUrl
+                          ? 'Replace reference image'
+                          : 'Upload reference image'}
+                </Button>
             </div>
         );
     }

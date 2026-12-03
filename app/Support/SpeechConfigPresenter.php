@@ -63,7 +63,7 @@ class SpeechConfigPresenter
 
         return [
             'instruction' => (string) ($config['instruction'] ?? 'Listen, then say the word'),
-            'skill' => (string) ($config['skill'] ?? 'language'),
+            'skill' => (string) ($config['skill'] ?? 'communication'),
             'rounds' => $rounds,
         ];
     }

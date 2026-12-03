@@ -40,25 +40,25 @@ class ShadingDemoSeeder extends Seeder
         imagedestroy($thumbnail);
         imagedestroy($mask);
 
-        $fineMotor = Skill::query()->where('slug', 'fine-motor')->first();
-        $colorRecognition = Skill::query()
-            ->where('slug', 'color-recognition')
+        $digitalInteraction = Skill::query()->where('slug', 'digital-interaction')->first();
+        $matching = Skill::query()
+            ->where('slug', 'matching')
             ->first();
         $admin = User::query()->where('is_admin', true)->first();
 
-        $targetSkills = collect([$fineMotor, $colorRecognition])
+        $targetSkills = collect([$digitalInteraction, $matching])
             ->filter()
             ->map(fn (Skill $skill): array => [
                 'skill_id' => $skill->id,
-                'score_range' => '0-100',
+                'score_range' => '0-3',
             ])
             ->values()
             ->all();
-        $skillAwards = collect([$fineMotor, $colorRecognition])
+        $skillAwards = collect([$digitalInteraction, $matching])
             ->filter()
             ->map(fn (Skill $skill): array => [
                 'skill_id' => $skill->id,
-                'award' => 5,
+                'award' => 1,
             ])
             ->values()
             ->all();

@@ -14,6 +14,7 @@ import {
 import { store } from '@/routes/onboarding';
 import type {
     OnboardingAnswers,
+    OnboardingQuestion,
     OnboardingStep,
 } from '@/types/onboarding';
 
@@ -105,6 +106,41 @@ const STEP_INTRO_KEYS: Record<number, string> = {
     4: 'onboarding_step_intro_4',
 };
 
+function choiceValueForQuestion(
+    question: OnboardingQuestion | undefined,
+    answer: OnboardingAnswers[number] | undefined,
+): string | undefined {
+    if (question === undefined || answer?.choiceId === undefined) {
+        return undefined;
+    }
+
+    return question.choices.find((choice) => choice.id === answer.choiceId)
+        ?.value;
+}
+
+function isQuestionHidden(
+    question: OnboardingQuestion,
+    answers: OnboardingAnswers,
+    questionsByProfileKey: Map<string, OnboardingQuestion>,
+): boolean {
+    const rule = question.visibilityRule;
+
+    if (rule === null) {
+        return false;
+    }
+
+    const dependency = questionsByProfileKey.get(rule.depends_on_profile_key);
+    const dependencyValue = choiceValueForQuestion(
+        dependency,
+        dependency === undefined ? undefined : answers[dependency.id],
+    );
+
+    return (
+        dependencyValue !== undefined &&
+        rule.hide_when_choice_values.includes(dependencyValue)
+    );
+}
+
 export default function Onboarding({
     steps,
     childNameQuestionId,
@@ -137,13 +173,84 @@ export default function Onboarding({
         [steps],
     );
 
-    const totalScreens = sortedSteps.length + 2;
+    const allQuestions = useMemo(
+        () => sortedSteps.flatMap((step) => step.questions),
+        [sortedSteps],
+    );
+
+    const questionsByProfileKey = useMemo(() => {
+        const questions = new Map<string, OnboardingQuestion>();
+
+        allQuestions.forEach((question) => {
+            if (question.profileKey !== null) {
+                questions.set(question.profileKey, question);
+            }
+        });
+
+        return questions;
+    }, [allQuestions]);
+
+    const visibleSteps = useMemo(
+        () =>
+            sortedSteps
+                .map((step) => ({
+                    ...step,
+                    questions: step.questions.filter(
+                        (question) =>
+                            !isQuestionHidden(
+                                question,
+                                answers,
+                                questionsByProfileKey,
+                            ),
+                    ),
+                }))
+                .filter((step) => step.questions.length > 0),
+        [answers, questionsByProfileKey, sortedSteps],
+    );
+
+    const hiddenQuestionIds = useMemo(
+        () =>
+            allQuestions
+                .filter((question) =>
+                    isQuestionHidden(question, answers, questionsByProfileKey),
+                )
+                .map((question) => question.id),
+        [allQuestions, answers, questionsByProfileKey],
+    );
+
+    const totalScreens = visibleSteps.length + 2;
     const progress = (currentScreen / totalScreens) * 100;
     const isStepScreen =
         currentScreen > 1 && currentScreen < totalScreens;
     const currentStep = isStepScreen
-        ? sortedSteps[currentScreen - 2]
+        ? visibleSteps[currentScreen - 2]
         : undefined;
+
+    useEffect(() => {
+        if (currentScreen > totalScreens) {
+            setCurrentScreen(totalScreens);
+        }
+    }, [currentScreen, totalScreens]);
+
+    useEffect(() => {
+        if (hiddenQuestionIds.length === 0) {
+            return;
+        }
+
+        setAnswers((previous) => {
+            const next = { ...previous };
+            let changed = false;
+
+            hiddenQuestionIds.forEach((questionId) => {
+                if (next[questionId] !== undefined) {
+                    delete next[questionId];
+                    changed = true;
+                }
+            });
+
+            return changed ? next : previous;
+        });
+    }, [hiddenQuestionIds]);
 
     const updateAnswer = (
         questionId: number,
@@ -219,7 +326,7 @@ export default function Onboarding({
             );
         }
 
-        const step = sortedSteps[currentScreen - 2];
+        const step = visibleSteps[currentScreen - 2];
 
         if (!step) {
             return null;

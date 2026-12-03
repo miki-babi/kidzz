@@ -21,8 +21,8 @@ class GamePlatformVisibilityTest extends TestCase
     {
         $user = User::factory()->create(['onboarded' => true]);
         $webGame = Game::factory()->create([
-            'name' => 'Help The Plant',
-            'routePath' => 'cause-effect',
+            'name' => 'Match Colors',
+            'routePath' => 'match-colors-web',
             'status' => GameStatus::Active,
         ]);
         $story = Game::factory()->story()->create([
@@ -121,8 +121,8 @@ class GamePlatformVisibilityTest extends TestCase
     {
         $user = User::factory()->create(['onboarded' => true]);
         $webGame = Game::factory()->create([
-            'name' => 'Help The Plant',
-            'routePath' => 'cause-effect',
+            'name' => 'Match Colors',
+            'routePath' => 'match-colors-queue',
             'status' => GameStatus::Active,
         ]);
         $speech = Game::factory()->speech()->create([
@@ -162,6 +162,7 @@ class GamePlatformVisibilityTest extends TestCase
             ->get(route('games'))
             ->assertOk();
 
+        // Mid-cycle catalog visits must not wipe or reshuffle an existing pending queue.
         $this->assertDatabaseHas('user_game_queues', [
             'user_id' => $user->id,
             'game_id' => $speech->id,
@@ -179,5 +180,10 @@ class GamePlatformVisibilityTest extends TestCase
                 ->where('status', GameQueueStatus::Pending)
                 ->count(),
         );
+        $this->assertDatabaseMissing('user_game_queues', [
+            'user_id' => $user->id,
+            'game_id' => $webGame->id,
+            'status' => GameQueueStatus::Pending->value,
+        ]);
     }
 }

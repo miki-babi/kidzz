@@ -67,6 +67,7 @@ class SaveTracingDraft
                     'id' => $id,
                     'label' => (string) $round['label'],
                     'sortOrder' => (int) ($round['sortOrder'] ?? $index),
+                    'voice' => $this->normalizeVoice($previous['voice'] ?? null),
                     'originalArtworkPath' => $previous['originalArtworkPath'] ?? null,
                     'previewArtworkPath' => $previous['previewArtworkPath'] ?? null,
                     'thumbnailPath' => $previous['thumbnailPath'] ?? null,
@@ -100,5 +101,27 @@ class SaveTracingDraft
 
             return $draft->fresh();
         });
+    }
+
+    /**
+     * @return array{en: string|null, am: string|null}|null
+     */
+    private function normalizeVoice(mixed $voice): ?array
+    {
+        if (! is_array($voice)) {
+            return null;
+        }
+
+        $en = $voice['en'] ?? null;
+        $am = $voice['am'] ?? null;
+
+        if (! is_string($en) && ! is_string($am)) {
+            return null;
+        }
+
+        return [
+            'en' => is_string($en) && $en !== '' ? $en : null,
+            'am' => is_string($am) && $am !== '' ? $am : null,
+        ];
     }
 }

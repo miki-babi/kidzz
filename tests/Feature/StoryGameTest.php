@@ -73,13 +73,13 @@ class StoryGameTest extends TestCase
             );
     }
 
-    public function test_react_engine_game_does_not_expose_story_pages(): void
+    public function test_non_story_game_does_not_expose_story_pages(): void
     {
         $user = User::factory()->create(['onboarded' => true]);
         $game = Game::query()->create([
-            'name' => 'Cause and Effect',
-            'routePath' => 'cause-effect',
-            'engine' => GameEngine::React,
+            'name' => 'Match Colors',
+            'routePath' => 'match-colors-with-story-config',
+            'engine' => GameEngine::Matching,
             'status' => GameStatus::Active,
             'story_config' => [
                 'pages' => [
@@ -95,7 +95,7 @@ class StoryGameTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('games/show')
-                ->where('game.engine', 'react')
+                ->where('game.engine', 'matching')
                 ->where('game.story', null)
             );
     }

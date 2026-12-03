@@ -126,6 +126,7 @@ export function createTracingBuilderStore(initialDraft: TracingBuilderDraft) {
                         id,
                         label: `Round ${state.draft.rounds.length + 1}`,
                         sortOrder: state.draft.rounds.length,
+                        voice: null,
                         width: null,
                         height: null,
                         originalArtworkUrl: null,

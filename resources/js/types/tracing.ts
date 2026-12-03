@@ -9,9 +9,15 @@ export type TracingStroke = {
     waypoints: Point[];
 };
 
+export type TracingVoice = {
+    en: string | null;
+    am: string | null;
+};
+
 export type TracingRound = {
     id: string;
     label: string;
+    voice?: TracingVoice | null;
     artworkUrl: string | null;
     artworkPath?: string | null;
     width: number;
@@ -33,6 +39,7 @@ export type TracingBuilderRound = {
     id: string;
     label: string;
     sortOrder: number;
+    voice: TracingVoice | null;
     width: number | null;
     height: number | null;
     originalArtworkUrl: string | null;

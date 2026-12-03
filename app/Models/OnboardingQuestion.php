@@ -7,17 +7,24 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property OnboardingQuestionType|null $type
+ */
 class OnboardingQuestion extends Model
 {
     protected $fillable = [
         'step_id',
+        'title',
         'question',
         'type',
+        'domain',
         'is_required',
         'order',
         'placeholder',
         'default_choice_id',
         'profile_key',
+        'visibility_rule',
+        'affects_scoring',
     ];
 
     protected function casts(): array
@@ -28,6 +35,8 @@ class OnboardingQuestion extends Model
             'is_required' => 'boolean',
             'order' => 'integer',
             'default_choice_id' => 'integer',
+            'visibility_rule' => 'array',
+            'affects_scoring' => 'boolean',
         ];
     }
 
@@ -36,6 +45,9 @@ class OnboardingQuestion extends Model
         return $this->belongsTo(OnboardingQuestionChoice::class, 'default_choice_id');
     }
 
+    /**
+     * @return HasMany<OnboardingQuestionChoice, $this>
+     */
     public function choices(): HasMany
     {
         return $this->hasMany(OnboardingQuestionChoice::class, 'question_id')->orderBy('order');

@@ -13,12 +13,14 @@ class OnboardingQuestionChoice extends Model
         'label',
         'value',
         'order',
+        'is_provisional',
     ];
 
     protected function casts(): array
     {
         return [
             'order' => 'integer',
+            'is_provisional' => 'boolean',
         ];
     }
 
@@ -27,6 +29,9 @@ class OnboardingQuestionChoice extends Model
         return $this->belongsTo(OnboardingQuestion::class, 'question_id');
     }
 
+    /**
+     * @return HasMany<OnboardingChoiceScore, $this>
+     */
     public function choiceScores(): HasMany
     {
         return $this->hasMany(OnboardingChoiceScore::class, 'choice_id');

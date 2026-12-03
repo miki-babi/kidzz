@@ -18,17 +18,22 @@ class OnboardingQuestionResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'title' => $this->title,
             'question' => $this->question,
             'type' => $this->type->value,
+            'domain' => $this->domain,
             'isRequired' => $this->is_required,
             'order' => $this->order,
             'placeholder' => $this->placeholder,
             'defaultChoiceId' => $this->default_choice_id,
             'profileKey' => $this->profile_key,
+            'visibilityRule' => $this->visibility_rule,
+            'affectsScoring' => $this->affects_scoring,
             'choices' => $this->whenLoaded('choices', fn () => $this->choices->map(fn ($choice) => [
                 'id' => $choice->id,
                 'label' => $choice->label,
                 'value' => $choice->value,
+                'isProvisional' => $choice->is_provisional,
             ])),
         ];
     }

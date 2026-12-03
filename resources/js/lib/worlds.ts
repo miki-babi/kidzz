@@ -1,18 +1,13 @@
 // Static blueprint of worlds, levels and games.
 
 export type SkillId =
+    | 'digital-interaction'
     | 'attention'
     | 'matching'
-    | 'sorting'
-    | 'patterns'
-    | 'memory'
-    | 'sequencing'
-    | 'cause-effect'
-    | 'social'
-    | 'hygiene'
-    | 'eating'
-    | 'dressing'
-    | 'language';
+    | 'communication'
+    | 'instruction-following'
+    | 'flexibility-regulation'
+    | 'sensory-sensitivity';
 
 export interface GameDef {
     id: string;
@@ -33,7 +28,7 @@ export interface WorldDef {
 export const WORLDS: WorldDef[] = [
     {
         id: 'foundation',
-        title: 'Foundation Skills',
+        title: 'Pre-Game Domains',
         emoji: '🌟',
         color: 'primary',
         locked: false,
@@ -47,23 +42,8 @@ export const WORLDS: WorldDef[] = [
         ],
     },
     {
-        id: 'cognitive',
-        title: 'Cognitive Skills',
-        emoji: '🧠',
-        color: 'accent',
-        locked: false,
-        games: [
-            {
-                id: 'cause-effect',
-                title: 'Help The Plant',
-                emoji: '🌱',
-                skill: 'cause-effect',
-            },
-        ],
-    },
-    {
         id: 'social',
-        title: 'Social Skills',
+        title: 'Communication',
         emoji: '💛',
         color: 'warning',
         locked: false,
@@ -72,13 +52,13 @@ export const WORLDS: WorldDef[] = [
                 id: 'emotions',
                 title: 'Find The Feeling',
                 emoji: '🙂',
-                skill: 'social',
+                skill: 'communication',
             },
         ],
     },
     {
-        id: 'language',
-        title: 'Language Skills',
+        id: 'digital-interaction',
+        title: 'Digital Interaction',
         emoji: '✏️',
         color: 'success',
         locked: false,
@@ -87,13 +67,13 @@ export const WORLDS: WorldDef[] = [
                 id: 'trace-english',
                 title: 'Trace Letters',
                 emoji: '🔤',
-                skill: 'language',
+                skill: 'digital-interaction',
             },
             {
                 id: 'trace-amharic',
                 title: 'Trace Fidel',
                 emoji: 'አ',
-                skill: 'language',
+                skill: 'digital-interaction',
             },
         ],
     },
@@ -110,16 +90,11 @@ export function findWorldOfGame(id: string) {
 }
 
 export const SKILL_LABELS: Record<SkillId, string> = {
+    'digital-interaction': 'Digital Interaction',
     attention: 'Attention',
-    matching: 'Matching',
-    sorting: 'Sorting',
-    patterns: 'Patterns',
-    memory: 'Memory',
-    sequencing: 'Sequencing',
-    'cause-effect': 'Cause & Effect',
-    social: 'Social Skills',
-    hygiene: 'Hygiene',
-    eating: 'Eating',
-    dressing: 'Dressing',
-    language: 'Language',
+    matching: 'Cognitive / Matching',
+    communication: 'Communication',
+    'instruction-following': 'Instruction Following',
+    'flexibility-regulation': 'Flexibility / Regulation',
+    'sensory-sensitivity': 'Sensory Sensitivity',
 };

@@ -9,15 +9,15 @@ import {
     Save,
     Trash2,
     Upload,
+    Volume2,
 } from 'lucide-react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import { store as uploadArtwork } from '@/actions/App/Http/Controllers/Tracing/TracingArtworkController';
-import {
-    preview as previewDraft,
-} from '@/actions/App/Http/Controllers/Tracing/TracingBuilderController';
+import { preview as previewDraft } from '@/actions/App/Http/Controllers/Tracing/TracingBuilderController';
 import { update as saveDraft } from '@/actions/App/Http/Controllers/Tracing/TracingDraftController';
 import { store as publishVersion } from '@/actions/App/Http/Controllers/Tracing/TracingPublishController';
+import { store as uploadVoice } from '@/actions/App/Http/Controllers/Tracing/TracingVoiceController';
 import { TracingBuilderCanvas } from '@/components/game-builder/tracing/builder-canvas';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -34,10 +34,7 @@ import {
     TRACING_PREVIEW_DATA,
 } from '@/lib/tracing/preview-channel';
 import type { TracingPreviewDataMessage } from '@/lib/tracing/preview-channel';
-import type {
-    TracingBuilderPayload,
-    TracingPlayConfig,
-} from '@/types/tracing';
+import type { TracingBuilderPayload, TracingPlayConfig } from '@/types/tracing';
 
 type BuilderDraftResponse = {
     draft: TracingBuilderPayload['draft'];
@@ -71,11 +68,23 @@ export default function TracingBuilderEdit({
     const [error, setError] = useState<string | null>(null);
     const [previewLoading, setPreviewLoading] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const voiceEnInputRef = useRef<HTMLInputElement>(null);
+    const voiceAmInputRef = useRef<HTMLInputElement>(null);
 
     const uploadRequest = useHttp<
         { round_id: string; artwork: File | null },
         BuilderDraftResponse
     >({ round_id: '', artwork: null });
+    const voiceRequest = useHttp<
+        {
+            round_id: string;
+            voice_en: File | null;
+            voice_am: File | null;
+            clear_en?: boolean;
+            clear_am?: boolean;
+        },
+        BuilderDraftResponse
+    >({ round_id: '', voice_en: null, voice_am: null });
     const saveRequest = useHttp<{ payload: string }, BuilderDraftResponse>({
         payload: '',
     });
@@ -126,6 +135,81 @@ export default function TracingBuilderEdit({
             }
         },
         [activeRoundId, game.routePath, store, uploadRequest],
+    );
+
+    const handleVoiceUpload = useCallback(
+        async (file: File | null, locale: 'en' | 'am') => {
+            if (!file || !activeRoundId) {
+                return;
+            }
+
+            setError(null);
+            setMessage(null);
+            voiceRequest.transform(() => ({
+                round_id: activeRoundId,
+                voice_en: locale === 'en' ? file : null,
+                voice_am: locale === 'am' ? file : null,
+            }));
+
+            try {
+                const response = await voiceRequest.post(
+                    uploadVoice.url({ game: game.routePath }),
+                );
+                store.getState().syncDraft(response.draft);
+                setMessage(
+                    locale === 'en'
+                        ? 'English round voice uploaded.'
+                        : 'Amharic round voice uploaded.',
+                );
+            } catch {
+                setError(
+                    'Unable to upload round voice. Use an MP3 file and try again.',
+                );
+            } finally {
+                const input =
+                    locale === 'en'
+                        ? voiceEnInputRef.current
+                        : voiceAmInputRef.current;
+
+                if (input) {
+                    input.value = '';
+                }
+            }
+        },
+        [activeRoundId, game.routePath, store, voiceRequest],
+    );
+
+    const handleVoiceClear = useCallback(
+        async (locale: 'en' | 'am') => {
+            if (!activeRoundId) {
+                return;
+            }
+
+            setError(null);
+            setMessage(null);
+            voiceRequest.transform(() => ({
+                round_id: activeRoundId,
+                voice_en: null,
+                voice_am: null,
+                clear_en: locale === 'en',
+                clear_am: locale === 'am',
+            }));
+
+            try {
+                const response = await voiceRequest.post(
+                    uploadVoice.url({ game: game.routePath }),
+                );
+                store.getState().syncDraft(response.draft);
+                setMessage(
+                    locale === 'en'
+                        ? 'English round voice removed.'
+                        : 'Amharic round voice removed.',
+                );
+            } catch {
+                setError('Unable to remove the round voice. Try again.');
+            }
+        },
+        [activeRoundId, game.routePath, store, voiceRequest],
     );
 
     const handleSave = useCallback(async () => {
@@ -243,10 +327,7 @@ export default function TracingBuilderEdit({
 
         const channel = crypto.randomUUID();
         const previewWindow = window.open(
-            previewDraft.url(
-                { game: game.routePath },
-                { query: { channel } },
-            ),
+            previewDraft.url({ game: game.routePath }, { query: { channel } }),
             '_blank',
         );
 
@@ -265,6 +346,7 @@ export default function TracingBuilderEdit({
             rounds: current.rounds.map((round) => ({
                 id: round.id,
                 label: round.label,
+                voice: round.voice,
                 artworkUrl: round.previewArtworkUrl,
                 artworkPath: round.previewArtworkPath,
                 width: round.width ?? 512,
@@ -319,6 +401,7 @@ export default function TracingBuilderEdit({
 
     const busy =
         uploadRequest.processing ||
+        voiceRequest.processing ||
         saveRequest.processing ||
         publishRequest.processing ||
         previewLoading;
@@ -341,8 +424,9 @@ export default function TracingBuilderEdit({
                                     {game.name}
                                 </h1>
                                 <p className="text-xs text-muted-foreground">
-                                    Tracing builder · draft v{draftState.version}{' '}
-                                    · rev {draftState.revision}
+                                    Tracing builder · draft v
+                                    {draftState.version} · rev{' '}
+                                    {draftState.revision}
                                     {dirty ? ' · unsaved' : ''}
                                 </p>
                             </div>
@@ -585,6 +669,122 @@ export default function TracingBuilderEdit({
                                 />
                             </div>
                         </div>
+                        {activeRound && (
+                            <div className="rounded-xl border border-slate-200 bg-white p-3">
+                                <div className="mb-2 flex items-center gap-2">
+                                    <Volume2 className="size-4 text-muted-foreground" />
+                                    <h2 className="text-sm font-semibold">
+                                        Voice prompt
+                                    </h2>
+                                </div>
+                                <p className="mb-3 text-xs text-muted-foreground">
+                                    MP3 played when this round starts — uploads
+                                    instantly, like the other game engines.
+                                </p>
+
+                                <input
+                                    ref={voiceEnInputRef}
+                                    type="file"
+                                    accept="audio/mpeg,audio/mp3,.mp3"
+                                    className="hidden"
+                                    onChange={(event) => {
+                                        void handleVoiceUpload(
+                                            event.target.files?.[0] ?? null,
+                                            'en',
+                                        );
+                                    }}
+                                />
+                                <input
+                                    ref={voiceAmInputRef}
+                                    type="file"
+                                    accept="audio/mpeg,audio/mp3,.mp3"
+                                    className="hidden"
+                                    onChange={(event) => {
+                                        void handleVoiceUpload(
+                                            event.target.files?.[0] ?? null,
+                                            'am',
+                                        );
+                                    }}
+                                />
+
+                                <div className="space-y-3">
+                                    {(
+                                        [
+                                            ['en', 'English', voiceEnInputRef],
+                                            ['am', 'Amharic', voiceAmInputRef],
+                                        ] as const
+                                    ).map(([locale, label, inputRef]) => {
+                                        const clipUrl =
+                                            activeRound.voice?.[locale] ?? null;
+
+                                        return (
+                                            <div
+                                                key={locale}
+                                                className="space-y-1.5"
+                                            >
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <Label>{label}</Label>
+                                                    <div className="flex items-center gap-1">
+                                                        <Button
+                                                            type="button"
+                                                            variant="outline"
+                                                            size="sm"
+                                                            disabled={busy}
+                                                            onClick={() =>
+                                                                inputRef.current?.click()
+                                                            }
+                                                        >
+                                                            <Upload className="size-3.5" />
+                                                            {clipUrl
+                                                                ? 'Replace'
+                                                                : 'Upload'}
+                                                        </Button>
+                                                        {clipUrl && (
+                                                            <Button
+                                                                type="button"
+                                                                variant="ghost"
+                                                                size="sm"
+                                                                disabled={busy}
+                                                                className="text-muted-foreground hover:text-destructive"
+                                                                onClick={() =>
+                                                                    void handleVoiceClear(
+                                                                        locale,
+                                                                    )
+                                                                }
+                                                            >
+                                                                <Trash2 className="size-3.5" />
+                                                                Clear
+                                                            </Button>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                                {clipUrl ? (
+                                                    <audio
+                                                        controls
+                                                        preload="none"
+                                                        src={clipUrl}
+                                                        className="h-9 w-full"
+                                                    />
+                                                ) : (
+                                                    <p className="rounded-md border border-dashed border-slate-200 px-3 py-2 text-xs text-muted-foreground">
+                                                        No clip uploaded yet.
+                                                    </p>
+                                                )}
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+
+                                {voiceRequest.processing && (
+                                    <p className="mt-2 text-xs text-muted-foreground">
+                                        Uploading…
+                                        {voiceRequest.progress
+                                            ? ` ${Math.round(voiceRequest.progress.percentage ?? 0)}%`
+                                            : ''}
+                                    </p>
+                                )}
+                            </div>
+                        )}
                     </section>
 
                     <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-3">
@@ -640,7 +840,8 @@ export default function TracingBuilderEdit({
                                             Stroke {index + 1}
                                         </p>
                                         <p className="mt-1 text-xs text-muted-foreground">
-                                            {stroke.waypoints.length} waypoint(s)
+                                            {stroke.waypoints.length}{' '}
+                                            waypoint(s)
                                         </p>
                                         <div
                                             className="mt-2 flex items-center gap-2"

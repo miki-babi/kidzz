@@ -12,7 +12,7 @@ import { tracingShellLayout as layout } from '@/components/game/tracing/tracing-
 import { useGameCompletion } from '@/hooks/use-game-completion';
 import { useGameHint } from '@/hooks/use-game-hint';
 import { useGameVoice } from '@/hooks/use-game-voice';
-import { playPop, playSuccess } from '@/lib/feedback';
+import { playAudioUrl, playPop, playSuccess } from '@/lib/feedback';
 import { clearLastFailedGame } from '@/lib/game-session';
 import { useGameStartTime } from '@/lib/game-timing';
 import { dashboard } from '@/routes';
@@ -46,7 +46,7 @@ export function TraceLetters({
         hintCount,
         retryCount,
     } = useGameHint(hint);
-    const { prompt } = useGameVoice();
+    const { prompt, resolveClip } = useGameVoice();
     const [roundIndex, setRoundIndex] = useState(0);
     const [completedRounds, setCompletedRounds] = useState(0);
     const [locked, setLocked] = useState(false);
@@ -68,8 +68,16 @@ export function TraceLetters({
             return;
         }
 
+        const url = resolveClip(round.voice);
+
+        if (url) {
+            playAudioUrl(url);
+
+            return;
+        }
+
         prompt(round.id, round.label);
-    }, [round, prompt]);
+    }, [round, prompt, resolveClip]);
 
     const handleLetterComplete = useCallback(() => {
         if (!round || locked) {

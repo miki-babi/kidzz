@@ -51,8 +51,8 @@ class GameHintUsageTest extends TestCase
     {
         $user = User::factory()->create(['onboarded' => true]);
         $game = Game::query()->create([
-            'name' => 'Help The Plant',
-            'routePath' => 'cause-effect',
+            'name' => 'Match Colors',
+            'routePath' => 'match-colors-hints',
             'status' => GameStatus::Active,
             'hints' => ['Find matching pairs'],
         ]);
@@ -80,8 +80,8 @@ class GameHintUsageTest extends TestCase
     {
         $user = User::factory()->create(['onboarded' => true]);
         $game = Game::query()->create([
-            'name' => 'Help The Plant',
-            'routePath' => 'cause-effect',
+            'name' => 'Match Colors',
+            'routePath' => 'match-colors-show-hints',
             'status' => GameStatus::Active,
             'hints' => ['Watch the repeating order'],
         ]);
@@ -91,7 +91,7 @@ class GameHintUsageTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('games/show')
-                ->where('game.routePath', 'cause-effect')
+                ->where('game.routePath', 'match-colors-show-hints')
                 ->where('game.has_hints', true)
                 ->where('game.hints.0', 'Watch the repeating order'),
             );

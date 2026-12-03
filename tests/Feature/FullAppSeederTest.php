@@ -44,12 +44,16 @@ class FullAppSeederTest extends TestCase
             'email' => 'test@example.com',
         ]);
 
-        $this->assertNotNull($premiumUser->userProfile()->first());
+        $profile = $premiumUser->userProfile()->first();
+
+        $this->assertNotNull($profile);
+        $this->assertSame('medium', $profile->sensory_sensitivity);
+        $this->assertSame('high', $profile->domain_confidence['attention']);
 
         if (Schema::hasTable('diagnoses')) {
             $this->assertGreaterThan(0, Diagnosis::query()->where('user_id', $premiumUser->id)->count());
         }
-        $this->assertSame(12, OnboardingQuestion::query()->count());
+        $this->assertSame(10, OnboardingQuestion::query()->count());
         $this->assertGreaterThan(0, OnboardingChoiceScore::query()->count());
         $this->assertSame(
             OnboardingQuestion::query()->count(),

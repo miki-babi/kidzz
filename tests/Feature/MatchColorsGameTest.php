@@ -196,26 +196,6 @@ class MatchColorsGameTest extends TestCase
             );
     }
 
-    public function test_react_engine_game_still_renders_by_route_path(): void
-    {
-        $user = User::factory()->create(['onboarded' => true]);
-        $game = Game::query()->create([
-            'name' => 'Tap Star',
-            'routePath' => 'tap-star',
-            'engine' => GameEngine::React,
-            'status' => GameStatus::Active,
-        ]);
-
-        $this->actingAs($user)
-            ->get(route('games.show', $game))
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('games/show')
-                ->where('game.engine', 'react')
-                ->where('game.matching', null)
-            );
-    }
-
     public function test_old_items_shape_without_rounds_returns_null_matching_payload(): void
     {
         $user = User::factory()->create(['onboarded' => true]);

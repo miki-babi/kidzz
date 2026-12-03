@@ -3,7 +3,9 @@
 namespace App\Services;
 
 use Axumoss\HasabAi\ApiClient;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -74,9 +76,28 @@ class HasabApiClient extends ApiClient
 
     private function pendingRequest(): PendingRequest
     {
+        $retryTimes = max(1, (int) config('hasabai.retry_times', 3));
+        $retrySleepMs = max(0, (int) config('hasabai.retry_sleep_ms', 250));
+
         return Http::withToken((string) config('hasabai.token'))
-            ->timeout(60)
-            ->acceptJson();
+            ->timeout(max(1, (int) config('hasabai.timeout', 20)))
+            ->acceptJson()
+            ->retry(
+                $retryTimes,
+                $retrySleepMs,
+                function (Throwable $exception, PendingRequest $request): bool {
+                    if ($exception instanceof ConnectionException) {
+                        return true;
+                    }
+
+                    if ($exception instanceof RequestException) {
+                        return $exception->response->serverError();
+                    }
+
+                    return false;
+                },
+                throw: false,
+            );
     }
 
     private function absoluteUrl(string $endpoint): string

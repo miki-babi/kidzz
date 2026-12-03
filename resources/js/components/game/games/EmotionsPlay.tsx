@@ -362,12 +362,7 @@ export function EmotionsPlay({
             {handPos && <HintHand x={handPos.x} y={handPos.y} />}
 
             {wrongPick && (
-                <div className="absolute inset-x-0 bottom-16 z-30 flex flex-col items-center gap-3 px-4 sm:bottom-20 sm:px-8">
-                    <div className="flex w-full max-w-md items-center justify-center rounded-2xl bg-[#FFDFDF] py-3 sm:py-3.5">
-                        <span className="text-lg font-extrabold text-[#FF4B4B] sm:text-xl">
-                            Not quite — try again!
-                        </span>
-                    </div>
+                <div className="absolute inset-x-0 bottom-16 z-30 flex justify-center px-4 sm:bottom-20 sm:px-8">
                     <button
                         type="button"
                         onClick={handleRetry}

@@ -92,6 +92,12 @@ class PublishTracingVersion
                 $definitionRounds[] = [
                     'id' => (string) $round['id'],
                     'label' => (string) $round['label'],
+                    'voice' => is_array($round['voice'] ?? null)
+                        ? [
+                            'en' => is_string($round['voice']['en'] ?? null) ? $round['voice']['en'] : null,
+                            'am' => is_string($round['voice']['am'] ?? null) ? $round['voice']['am'] : null,
+                        ]
+                        : null,
                     'artworkPath' => (string) $round['previewArtworkPath'],
                     'width' => (int) $round['width'],
                     'height' => (int) $round['height'],

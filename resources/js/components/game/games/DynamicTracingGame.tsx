@@ -28,7 +28,7 @@ export function DynamicTracingGame() {
     return (
         <TraceLetters
             gameId={game.routePath}
-            skill="language"
+            skill="digital-interaction"
             instruction="Trace the word"
             rounds={tracing.rounds}
             hitRadius={tracing.settings?.hitRadius ?? 12}

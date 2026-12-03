@@ -34,8 +34,8 @@ class SpeechGameTest extends TestCase
     {
         $user = User::factory()->create(['onboarded' => true]);
         $webGame = Game::factory()->create([
-            'name' => 'Help The Plant',
-            'routePath' => 'cause-effect',
+            'name' => 'Match Colors',
+            'routePath' => 'match-colors-speech-web',
             'status' => GameStatus::Active,
         ]);
         Game::factory()->speech()->create([
@@ -58,8 +58,8 @@ class SpeechGameTest extends TestCase
     {
         $user = User::factory()->create(['onboarded' => true]);
         $webGame = Game::factory()->create([
-            'name' => 'Help The Plant',
-            'routePath' => 'cause-effect',
+            'name' => 'Match Colors',
+            'routePath' => 'match-colors-dashboard',
             'status' => GameStatus::Active,
         ]);
         Game::factory()->speech()->create([
@@ -113,7 +113,7 @@ class SpeechGameTest extends TestCase
             'status' => GameStatus::Active,
             'speech_config' => [
                 'instruction' => 'Listen, then say the word',
-                'skill' => 'language',
+                'skill' => 'communication',
                 'rounds' => [
                     [
                         'label' => 'Ball',
@@ -132,7 +132,7 @@ class SpeechGameTest extends TestCase
 
         $this->assertSame('speech', $payload['engine']);
         $this->assertSame('Listen, then say the word', $payload['speech']['instruction']);
-        $this->assertSame('language', $payload['speech']['skill']);
+        $this->assertSame('communication', $payload['speech']['skill']);
         $this->assertSame('Ball', $payload['speech']['rounds'][0]['label']);
         $this->assertSame('ball', $payload['speech']['rounds'][0]['intended_text']);
         $this->assertSame('eng', $payload['speech']['rounds'][0]['language']);
@@ -155,7 +155,7 @@ class SpeechGameTest extends TestCase
             'routePath' => 'empty-speech',
             'speech_config' => [
                 'instruction' => 'Listen, then say the word',
-                'skill' => 'language',
+                'skill' => 'communication',
             ],
         ]);
 
@@ -171,7 +171,7 @@ class SpeechGameTest extends TestCase
             'routePath' => 'say-the-word-skip',
             'speech_config' => [
                 'instruction' => 'Listen, then say the word',
-                'skill' => 'language',
+                'skill' => 'communication',
                 'rounds' => [
                     [
                         'label' => 'Ball',

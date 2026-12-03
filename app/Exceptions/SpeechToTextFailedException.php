@@ -18,6 +18,7 @@ class SpeechToTextFailedException extends Exception
     {
         return response()->json([
             'message' => 'Voice verification is temporarily unavailable.',
+            'code' => 'voice_unavailable',
         ], 502);
     }
 }

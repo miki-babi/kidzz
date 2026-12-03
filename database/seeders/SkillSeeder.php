@@ -13,21 +13,62 @@ class SkillSeeder extends Seeder
     public function run(): void
     {
         $skills = [
-            ['name' => 'Attention', 'slug' => 'attention', 'category' => 'Foundation', 'description' => 'Focus and sustained attention'],
-            ['name' => 'Matching', 'slug' => 'matching', 'category' => 'Foundation', 'description' => 'Visual matching skills'],
-            ['name' => 'Sorting', 'slug' => 'sorting', 'category' => 'Foundation', 'description' => 'Categorization and sorting'],
-            ['name' => 'Patterns', 'slug' => 'patterns', 'category' => 'Foundation', 'description' => 'Pattern recognition'],
-            ['name' => 'Memory', 'slug' => 'memory', 'category' => 'Foundation', 'description' => 'Working and visual memory'],
-            ['name' => 'Sequencing', 'slug' => 'sequencing', 'category' => 'Cognitive', 'description' => 'Order and sequence understanding'],
-            ['name' => 'Cause & Effect', 'slug' => 'cause-effect', 'category' => 'Cognitive', 'description' => 'Understanding actions and outcomes'],
-            ['name' => 'Social', 'slug' => 'social', 'category' => 'Social', 'description' => 'Social awareness and interaction'],
-            ['name' => 'Hygiene', 'slug' => 'hygiene', 'category' => 'Daily Living', 'description' => 'Self-care routines'],
-            ['name' => 'Dressing', 'slug' => 'dressing', 'category' => 'Daily Living', 'description' => 'Dressing and clothing skills'],
-            ['name' => 'Language', 'slug' => 'language', 'category' => 'Communication', 'description' => 'Expressive and receptive language'],
-            ['name' => 'Communication', 'slug' => 'communication', 'category' => 'Communication', 'description' => 'Functional communication skills'],
-            ['name' => 'Social Interaction', 'slug' => 'social-interaction', 'category' => 'Social', 'description' => 'Peer and social play skills'],
-            ['name' => 'Fine Motor', 'slug' => 'fine-motor', 'category' => 'Motor', 'description' => 'Hand control and precise movement'],
-            ['name' => 'Color Recognition', 'slug' => 'color-recognition', 'category' => 'Cognitive', 'description' => 'Identifying and applying colors'],
+            [
+                'name' => 'Digital Interaction',
+                'slug' => 'digital-interaction',
+                'category' => 'Pre-Game Domain',
+                'description' => 'Purposeful tapping, dragging, and swiping on touch screens.',
+                'is_scored' => true,
+                'max_score' => 3,
+            ],
+            [
+                'name' => 'Attention',
+                'slug' => 'attention',
+                'category' => 'Pre-Game Domain',
+                'description' => 'Orienting to a shared target and sustaining engagement.',
+                'is_scored' => true,
+                'max_score' => 3,
+            ],
+            [
+                'name' => 'Communication',
+                'slug' => 'communication',
+                'category' => 'Pre-Game Domain',
+                'description' => 'Expressing wants through gestures, signs, AAC, words, or phrases.',
+                'is_scored' => true,
+                'max_score' => 3,
+            ],
+            [
+                'name' => 'Instruction Following',
+                'slug' => 'instruction-following',
+                'category' => 'Pre-Game Domain',
+                'description' => 'Following one-step and two-step spoken directions.',
+                'is_scored' => true,
+                'max_score' => 3,
+            ],
+            [
+                'name' => 'Cognitive / Matching',
+                'slug' => 'matching',
+                'category' => 'Pre-Game Domain',
+                'description' => 'Searching, selecting, matching, sorting, and simple problem solving.',
+                'is_scored' => true,
+                'max_score' => 3,
+            ],
+            [
+                'name' => 'Flexibility / Regulation',
+                'slug' => 'flexibility-regulation',
+                'category' => 'Pre-Game Domain',
+                'description' => 'Recovering from mistakes and trying another strategy.',
+                'is_scored' => true,
+                'max_score' => 3,
+            ],
+            [
+                'name' => 'Sensory Sensitivity',
+                'slug' => 'sensory-sensitivity',
+                'category' => 'Pre-Game Filter',
+                'description' => 'Default sound and visual intensity filter for gameplay.',
+                'is_scored' => false,
+                'max_score' => 3,
+            ],
         ];
 
         foreach ($skills as $skill) {
@@ -38,8 +79,14 @@ class SkillSeeder extends Seeder
                     'description' => $skill['description'],
                     'category' => $skill['category'],
                     'is_active' => true,
+                    'is_scored' => $skill['is_scored'],
+                    'max_score' => $skill['max_score'],
                 ],
             );
         }
+
+        Skill::query()
+            ->whereNotIn('slug', collect($skills)->pluck('slug')->all())
+            ->delete();
     }
 }

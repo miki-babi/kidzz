@@ -9,6 +9,7 @@ use App\Models\GameScore;
 use App\Services\ParentalControlService;
 use App\Services\UserGameQueueService;
 use App\Support\GamePlayPayload;
+use App\Support\GameResultsPayload;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
@@ -167,62 +168,7 @@ class GameController extends Controller
 
     public function results(Request $request)
     {
-        $user = $request->user();
-
-        $games = Game::with([
-            'gameScores' => function ($query) use ($user) {
-                $query->where('user_id', $user->id);
-            },
-            'gameHistories' => function ($query) use ($user) {
-                $query->where('user_id', $user->id)
-                    ->orderBy('played_at', 'desc')
-                    ->with([
-                        'skillScoreHistories.skill',
-                    ]);
-            },
-        ])->get();
-
-        $results = $games->groupBy('category')->map(function ($games, $category) {
-            return [
-                'category' => $category,
-                'games' => $games->map(function ($game) {
-                    $score = $game->gameScores->first();
-                    $histories = $game->gameHistories;
-
-                    return [
-                        'id' => $game->id,
-                        'name' => $game->name,
-                        'routePath' => $game->routePath,
-                        'imagePath' => $game->thumbnail,
-                        'best_score' => $score ? $score->score : null,
-                        'times_played' => $histories->count(),
-                        'last_played' => $histories->first()?->played_at,
-                        'total_duration' => $histories->sum('duration'),
-                        'play_history' => $histories->map(function ($history) {
-                            return [
-                                'id' => $history->id,
-                                'played_at' => $history->played_at,
-                                'duration' => $history->duration,
-                                'session_score' => $history->session_score,
-                                'hint_count' => $history->hint_count,
-                                'retry_count' => $history->retry_count,
-                                'regression_applied' => $history->regression_applied,
-                                'skill_changes' => $history->skillScoreHistories->map(function ($entry) {
-                                    return [
-                                        'skill_id' => $entry->skill_id,
-                                        'skill_name' => $entry->skill?->name,
-                                        'event_type' => $entry->event_type->value,
-                                        'score_before' => $entry->score_before,
-                                        'score_after' => $entry->score_after,
-                                        'delta' => $entry->delta,
-                                    ];
-                                })->values(),
-                            ];
-                        })->values(),
-                    ];
-                }),
-            ];
-        })->values();
+        $results = GameResultsPayload::forUser($request->user());
 
         return Inertia::render('games/results', [
             'results' => $results,

@@ -6,6 +6,7 @@ use App\Actions\Voice\VerifySpokenPhrase;
 use App\Enums\GameEngine;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\VerifySpokenPhraseRequest;
+use App\Http\Resources\Api\V1\VoiceVerifyResource;
 use App\Models\Game;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\UploadedFile;
@@ -25,10 +26,10 @@ class VoiceVerificationController extends Controller
         abort_unless($game instanceof Game, 404);
         abort_unless($game->engine === GameEngine::Speech, 404);
 
-        return response()->json($action->handle(
+        return VoiceVerifyResource::make($action->handle(
             $audio,
             $game,
             $request->integer('round_index'),
-        ));
+        ))->response();
     }
 }

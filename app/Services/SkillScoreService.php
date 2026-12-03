@@ -6,6 +6,7 @@ use App\Enums\SkillScoreEventType;
 use App\Models\Game;
 use App\Models\GameHistory;
 use App\Models\Score;
+use App\Models\Skill;
 use App\Models\SkillScoreHistory;
 use App\Models\User;
 use Illuminate\Support\Collection;
@@ -21,12 +22,13 @@ class SkillScoreService
         $occurredAt = now();
 
         foreach ($skillScores as $row) {
-            $scoreValue = max(0, $row['score']);
+            $skillId = (int) $row['skill_id'];
+            $scoreValue = $this->clampSkillScore($skillId, $row['score']);
 
             Score::query()->updateOrCreate(
                 [
                     'user_id' => $user->id,
-                    'skill_id' => $row['skill_id'],
+                    'skill_id' => $skillId,
                 ],
                 [
                     'score' => $scoreValue,
@@ -37,7 +39,7 @@ class SkillScoreService
                 'user_id' => $user->id,
                 'game_id' => null,
                 'game_history_id' => null,
-                'skill_id' => $row['skill_id'],
+                'skill_id' => $skillId,
                 'event_type' => SkillScoreEventType::Onboarding,
                 'score_before' => 0,
                 'score_after' => $scoreValue,
@@ -63,13 +65,14 @@ class SkillScoreService
         $occurredAt = $user->updated_at ?? now();
 
         foreach ($skillScores as $row) {
-            $scoreValue = max(0, $row['score']);
+            $skillId = (int) $row['skill_id'];
+            $scoreValue = $this->clampSkillScore($skillId, $row['score']);
 
             SkillScoreHistory::query()->create([
                 'user_id' => $user->id,
                 'game_id' => null,
                 'game_history_id' => null,
-                'skill_id' => $row['skill_id'],
+                'skill_id' => $skillId,
                 'event_type' => SkillScoreEventType::Onboarding,
                 'score_before' => 0,
                 'score_after' => $scoreValue,
@@ -138,9 +141,16 @@ class SkillScoreService
             );
 
             $before = $score->score;
-            $after = $before + $points;
+            $after = $this->clampSkillScore((int) $skillId, $before + $points);
+            $points = $after - $before;
 
-            $score->increment('score', $points);
+            if ($points <= 0) {
+                continue;
+            }
+
+            $score->update([
+                'score' => $after,
+            ]);
 
             $changes[] = [
                 'skill_id' => (int) $skillId,
@@ -284,5 +294,12 @@ class SkillScoreService
         return Score::query()
             ->where('user_id', $user->id)
             ->pluck('score', 'skill_id');
+    }
+
+    private function clampSkillScore(int $skillId, int $score): int
+    {
+        $maxScore = (int) (Skill::query()->whereKey($skillId)->value('max_score') ?? 100);
+
+        return min($maxScore, max(0, $score));
     }
 }

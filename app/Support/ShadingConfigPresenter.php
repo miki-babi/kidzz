@@ -36,6 +36,10 @@ class ShadingConfigPresenter
                 $disk,
                 (string) ($definition['maskPath'] ?? $version->mask_path),
             ),
+            'referenceUrl' => self::url(
+                $disk,
+                (string) ($definition['referencePath'] ?? $version->reference_image_path),
+            ),
             'regions' => $definition['regions'] ?? [],
             'settings' => $definition['settings'] ?? $version->settings ?? [],
             'rewards' => $definition['rewards']
@@ -75,6 +79,7 @@ class ShadingConfigPresenter
                 'previewArtworkUrl' => self::url($disk, $draft->preview_artwork_path),
                 'thumbnailUrl' => self::url($disk, $draft->thumbnail_path),
                 'maskUrl' => self::url($disk, $draft->mask_path),
+                'referenceImageUrl' => self::url($disk, $draft->reference_image_path),
                 'editorState' => self::mergeEditorState(
                     $draft->editor_state ?? ['regions' => []],
                     $draft->regions,

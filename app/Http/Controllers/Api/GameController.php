@@ -5,11 +5,16 @@ namespace App\Http\Controllers\Api;
 use App\Actions\Games\CompleteGameSession;
 use App\Enums\GameEngine;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\StoreGameResultRequest;
+use App\Http\Resources\Api\V1\GameCatalogResource;
+use App\Http\Resources\Api\V1\GamePlayResource;
+use App\Http\Resources\Api\V1\GameResultsResource;
+use App\Http\Resources\Api\V1\GameResultSubmissionResource;
 use App\Models\Game;
 use App\Models\GameScore;
 use App\Services\ParentalControlService;
 use App\Services\UserGameQueueService;
-use App\Support\GamePlayPayload;
+use App\Support\AudioConfigPresenter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -65,7 +70,9 @@ class GameController extends Controller
             $queueProgress = $this->userGameQueueService->queueProgress($user);
         }
 
-        return response()->json([
+        $profile = $user?->userProfile()->first();
+
+        return GameCatalogResource::make([
             'games' => $catalog['games'],
             'hasActiveAccount' => $hasActiveAccount,
             'recommendedCategory' => $recommendedCategory,
@@ -74,7 +81,18 @@ class GameController extends Controller
             'play_access' => $user !== null
                 ? $this->parentalControlService->statusFor($user)
                 : null,
-        ]);
+            'audio' => AudioConfigPresenter::toApiPayload(),
+            'sensory_sensitivity' => $profile?->sensory_sensitivity,
+            'gender' => $profile?->gender,
+            'age' => $profile?->age,
+        ])->response();
+    }
+
+    public function results(Request $request): JsonResponse
+    {
+        return GameResultsResource::make([
+            'user' => $request->user(),
+        ])->response();
     }
 
     public function show(Request $request, Game $game): JsonResponse
@@ -84,9 +102,10 @@ class GameController extends Controller
             404,
         );
 
-        return response()->json([
-            'game' => GamePlayPayload::build($game, $request->user()),
-        ]);
+        return GamePlayResource::make([
+            'game' => $game,
+            'user' => $request->user(),
+        ])->response();
     }
 
     public function markHintUsed(Request $request, Game $game): Response
@@ -116,7 +135,7 @@ class GameController extends Controller
         return response()->noContent();
     }
 
-    public function storeResult(Request $request, Game $game): JsonResponse
+    public function storeResult(StoreGameResultRequest $request, Game $game): JsonResponse
     {
         abort_unless(
             Game::query()->whereKey($game->id)->mobilePlayable()->exists(),
@@ -129,12 +148,7 @@ class GameController extends Controller
             'Shading results must be submitted through the active attempt.',
         );
 
-        $validated = $request->validate([
-            'score' => 'required|integer|min:0|max:100',
-            'duration' => 'required|integer|min:0',
-            'hint_count' => 'nullable|integer|min:0',
-            'retry_count' => 'nullable|integer|min:0',
-        ]);
+        $validated = $request->validated();
 
         $user = $request->user();
 
@@ -150,8 +164,8 @@ class GameController extends Controller
         $nextGame = $this->userGameQueueService->pendingGames($user)
             ->first(fn (Game $queuedGame): bool => $queuedGame->available_on_mobile);
 
-        return response()->json([
+        return GameResultSubmissionResource::make([
             'next_game_route' => $nextGame?->routePath,
-        ]);
+        ])->response();
     }
 }

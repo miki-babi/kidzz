@@ -31,6 +31,7 @@ class TracingConfigPresenter
             $rounds[] = [
                 'id' => (string) ($round['id'] ?? ''),
                 'label' => (string) ($round['label'] ?? ''),
+                'voice' => VoiceConfigPresenter::resolveLocalizedAudio($round['voice'] ?? null),
                 'artworkUrl' => self::url($disk, $artworkPath),
                 'artworkPath' => $artworkPath,
                 'width' => (int) ($round['width'] ?? 100),
@@ -93,6 +94,10 @@ class TracingConfigPresenter
                 'id' => (string) ($round['id'] ?? ''),
                 'label' => (string) ($round['label'] ?? ''),
                 'sortOrder' => (int) ($round['sortOrder'] ?? 0),
+                'voice' => [
+                    'en' => self::url($disk, self::voicePath($round['voice'] ?? null, 'en')),
+                    'am' => self::url($disk, self::voicePath($round['voice'] ?? null, 'am')),
+                ],
                 'width' => isset($round['width']) ? (int) $round['width'] : null,
                 'height' => isset($round['height']) ? (int) $round['height'] : null,
                 'originalArtworkUrl' => self::url($disk, $originalPath),
@@ -152,5 +157,16 @@ class TracingConfigPresenter
         }
 
         return $disk->url($path);
+    }
+
+    private static function voicePath(mixed $voice, string $locale): ?string
+    {
+        if (! is_array($voice)) {
+            return null;
+        }
+
+        $path = $voice[$locale] ?? null;
+
+        return is_string($path) && $path !== '' ? $path : null;
     }
 }

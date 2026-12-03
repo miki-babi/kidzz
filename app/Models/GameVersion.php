@@ -24,6 +24,7 @@ use LogicException;
  * @property string|null $preview_artwork_path
  * @property string|null $thumbnail_path
  * @property string|null $mask_path
+ * @property string|null $reference_image_path
  * @property array<string, mixed>|null $editor_state
  * @property array<string, mixed>|null $settings
  * @property array<string, mixed>|null $rewards
@@ -49,6 +50,7 @@ class GameVersion extends Model
         'preview_artwork_path',
         'thumbnail_path',
         'mask_path',
+        'reference_image_path',
         'editor_state',
         'settings',
         'rewards',

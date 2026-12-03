@@ -5,12 +5,20 @@ namespace Database\Seeders;
 use App\Enums\GameStatus;
 use App\Models\Game;
 use App\Models\Skill;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Seeder;
 
 class GameSeeder extends Seeder
 {
     public function run(): void
     {
+        Game::query()
+            ->where(function (Builder $query): void {
+                $query->where('engine', 'react')
+                    ->orWhere('routePath', 'cause-effect');
+            })
+            ->delete();
+
         $games = [
             [
                 'name' => 'Match Colors',
@@ -29,12 +37,14 @@ class GameSeeder extends Seeder
                     minAge: 3,
                     maxAge: 8,
                     targetSkills: [
-                        'matching' => '5-25',
-                        'attention' => '5-20',
+                        'matching' => '0-2',
+                        'attention' => '0-2',
+                        'digital-interaction' => '1-3',
                     ],
                     skillAwards: [
-                        'matching' => 6,
-                        'attention' => 2,
+                        'matching' => 1,
+                        'attention' => 1,
+                        'digital-interaction' => 1,
                     ],
                     skillRegressions: [
                         'matching' => 1,
@@ -59,46 +69,6 @@ class GameSeeder extends Seeder
                 ),
             ],
             [
-                'name' => 'Help The Plant',
-                'description' => 'What does the plant need to grow?',
-                'category' => 'Daily Routine',
-                'routePath' => 'cause-effect',
-                'imagePath' => 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=600',
-                'metadata' => $this->gameMetadata(
-                    level: 2,
-                    minAge: 5,
-                    maxAge: 10,
-                    targetSkills: [
-                        'cause-effect' => '15-35',
-                        'language' => '10-30',
-                    ],
-                    skillAwards: [
-                        'cause-effect' => 8,
-                        'language' => 3,
-                    ],
-                    skillRegressions: [
-                        'cause-effect' => 2,
-                    ],
-                    hints: [
-                        'Ask: what happens if the plant gets no water?',
-                        'Match each need to the plant outcome.',
-                    ],
-                    learningObjectives: [
-                        'Cause and Effect Reasoning',
-                        'Daily Living Concepts',
-                    ],
-                    sensory: [
-                        'sound_intensity' => 'low',
-                        'visual_stimulation' => 'low',
-                    ],
-                    gameplay: [
-                        'average_session_duration_minutes' => '5',
-                        'number_of_rounds' => '8',
-                        'play_style' => 'scenario-based',
-                    ],
-                ),
-            ],
-            [
                 'name' => 'Find The Feeling',
                 'description' => 'Match facial expressions with emotions.',
                 'category' => 'Daily Routine',
@@ -107,7 +77,7 @@ class GameSeeder extends Seeder
                 'imagePath' => 'https://images.unsplash.com/photo-1520206159579-53d3d29bb442?w=600',
                 'emotions_config' => [
                     'instruction' => 'Tap the correct face',
-                    'skill' => 'social',
+                    'skill' => 'communication',
                     'rounds' => $this->emotionRounds(),
                 ],
                 'metadata' => $this->gameMetadata(
@@ -115,22 +85,18 @@ class GameSeeder extends Seeder
                     minAge: 4,
                     maxAge: 10,
                     targetSkills: [
-                        'attention' => '10-20',
-                        'communication' => '20-30',
-                        'social' => '40-60',
-                        'language' => '20-30',
+                        'attention' => '1-3',
+                        'communication' => '1-3',
+                        'flexibility-regulation' => '0-2',
                     ],
                     skillAwards: [
-                        'attention' => 3,
-                        'matching' => 4,
-                        'communication' => 8,
-                        'language' => 2,
-                        'social' => 8,
-                        'social-interaction' => 5,
+                        'attention' => 1,
+                        'communication' => 1,
+                        'flexibility-regulation' => 1,
                     ],
                     skillRegressions: [
-                        'social' => 2,
-                        'communication' => 2,
+                        'flexibility-regulation' => 1,
+                        'communication' => 1,
                         'attention' => 1,
                     ],
                     hints: [
@@ -169,15 +135,17 @@ class GameSeeder extends Seeder
                     minAge: 3,
                     maxAge: 8,
                     targetSkills: [
-                        'language' => '5-25',
-                        'attention' => '5-20',
+                        'digital-interaction' => '1-3',
+                        'attention' => '0-2',
+                        'communication' => '0-3',
                     ],
                     skillAwards: [
-                        'language' => 6,
-                        'attention' => 3,
+                        'digital-interaction' => 1,
+                        'attention' => 1,
+                        'communication' => 1,
                     ],
                     skillRegressions: [
-                        'language' => 1,
+                        'digital-interaction' => 1,
                     ],
                     hints: [
                         'Follow the green dots in order along each stroke.',
@@ -200,7 +168,7 @@ class GameSeeder extends Seeder
             ],
             [
                 'name' => 'Trace Fidel',
-                'description' => 'Trace ሀ, ለ, ጠ, and በ by following the green dots.',
+                'description' => 'Trace ?, ?, ?, and ? by following the green dots.',
                 'category' => 'Communication Skill',
                 'routePath' => 'trace-amharic',
                 'engine' => 'tracing',
@@ -210,15 +178,17 @@ class GameSeeder extends Seeder
                     minAge: 3,
                     maxAge: 9,
                     targetSkills: [
-                        'language' => '5-25',
-                        'attention' => '5-20',
+                        'digital-interaction' => '1-3',
+                        'attention' => '0-2',
+                        'communication' => '0-3',
                     ],
                     skillAwards: [
-                        'language' => 6,
-                        'attention' => 3,
+                        'digital-interaction' => 1,
+                        'attention' => 1,
+                        'communication' => 1,
                     ],
                     skillRegressions: [
-                        'language' => 1,
+                        'digital-interaction' => 1,
                     ],
                     hints: [
                         'Follow the green dots in order along each stroke.',
@@ -287,7 +257,7 @@ class GameSeeder extends Seeder
             'imagePath' => 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=600',
             'speech_config' => [
                 'instruction' => 'Listen, then say the word',
-                'skill' => 'language',
+                'skill' => 'communication',
                 'rounds' => [
                     [
                         'label' => 'Ball',
@@ -304,8 +274,8 @@ class GameSeeder extends Seeder
                         'voice' => $emptyVoice,
                     ],
                     [
-                        'label' => 'ውሃ',
-                        'intended_text' => 'ውሃ',
+                        'label' => '??',
+                        'intended_text' => '??',
                         'language' => 'amh',
                         'image' => null,
                         'voice' => $emptyVoice,
@@ -317,15 +287,17 @@ class GameSeeder extends Seeder
                 minAge: 3,
                 maxAge: 8,
                 targetSkills: [
-                    'language' => '5-25',
-                    'attention' => '5-20',
+                    'digital-interaction' => '1-3',
+                    'attention' => '0-2',
+                    'communication' => '0-3',
                 ],
                 skillAwards: [
-                    'language' => 6,
-                    'attention' => 3,
+                    'digital-interaction' => 1,
+                    'attention' => 1,
+                    'communication' => 1,
                 ],
                 skillRegressions: [
-                    'language' => 1,
+                    'communication' => 1,
                 ],
                 hints: [
                     'Listen to the word first, then say it.',

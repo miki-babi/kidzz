@@ -88,7 +88,7 @@ export default function TracingBuilderPreview({
                     <TraceLetters
                         preview
                         gameId="preview"
-                        skill="language"
+                        skill="digital-interaction"
                         instruction="Trace the word"
                         rounds={play.rounds}
                         hitRadius={play.settings?.hitRadius ?? 12}

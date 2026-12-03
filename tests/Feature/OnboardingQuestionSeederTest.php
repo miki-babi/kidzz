@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\OnboardingQuestionType;
 use App\Models\OnboardingChoiceScore;
 use App\Models\OnboardingQuestion;
+use App\Models\Skill;
 use Database\Seeders\OnboardingQuestionSeeder;
 use Database\Seeders\SkillSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -21,8 +22,9 @@ class OnboardingQuestionSeederTest extends TestCase
             OnboardingQuestionSeeder::class,
         ]);
 
-        $this->assertSame(12, OnboardingQuestion::query()->count());
-        $this->assertSame(0, OnboardingChoiceScore::query()->count());
+        $this->assertSame(10, OnboardingQuestion::query()->count());
+        $this->assertSame(7, Skill::query()->count());
+        $this->assertSame(29, OnboardingChoiceScore::query()->count());
 
         $profileQuestion = OnboardingQuestion::query()
             ->where('profile_key', 'child_name')
@@ -43,6 +45,22 @@ class OnboardingQuestionSeederTest extends TestCase
         $this->assertCount(2, $genderQuestion->choices);
         $this->assertSame(['male', 'female'], $genderQuestion->choices->sortBy('order')->pluck('value')->values()->all());
 
+        $ageQuestion = OnboardingQuestion::query()
+            ->where('profile_key', 'age')
+            ->with('choices')
+            ->first();
+
+        $this->assertNotNull($ageQuestion);
+        $this->assertSame(OnboardingQuestionType::SingleChoice, $ageQuestion->type);
+        $this->assertSame(0, $ageQuestion->step_id);
+        $this->assertCount(8, $ageQuestion->choices);
+        $this->assertSame(
+            ['1', '2', '3', '4', '5', '6', '7', '8'],
+            $ageQuestion->choices->sortBy('order')->pluck('value')->values()->all(),
+        );
+        $this->assertSame('1 year', $ageQuestion->choices->firstWhere('value', '1')?->label);
+        $this->assertSame('8+ years', $ageQuestion->choices->firstWhere('value', '8')?->label);
+
         $assessmentQuestions = OnboardingQuestion::query()
             ->where('step_id', '>', 0)
             ->with('choices')
@@ -52,10 +70,9 @@ class OnboardingQuestionSeederTest extends TestCase
 
         foreach ($assessmentQuestions as $question) {
             $this->assertSame(OnboardingQuestionType::SingleChoice, $question->type);
-            $this->assertCount(3, $question->choices);
         }
 
-        $this->assertSame([3, 2, 2, 3], OnboardingQuestion::query()
+        $this->assertSame([1, 1, 1, 1, 1, 1, 1], OnboardingQuestion::query()
             ->where('step_id', '>', 0)
             ->selectRaw('step_id, count(*) as count')
             ->groupBy('step_id')
@@ -65,11 +82,31 @@ class OnboardingQuestionSeederTest extends TestCase
 
         $firstAssessmentQuestion = $assessmentQuestions->first();
 
-        $this->assertSame('How does your child primarily communicate at home?', $firstAssessmentQuestion->question);
+        $this->assertSame('When your child plays with a phone or tablet, what usually happens?', $firstAssessmentQuestion->question);
+        $this->assertSame('How they touch the screen', $firstAssessmentQuestion->title);
         $this->assertSame(1, $firstAssessmentQuestion->step_id);
 
         $choiceValues = $firstAssessmentQuestion->choices->sortBy('order')->pluck('value')->values()->all();
 
-        $this->assertSame(['non_verbal', 'symbolic', 'functional_phrase_speech'], $choiceValues);
+        $this->assertSame(['0', '1', '2', '3'], $choiceValues);
+
+        $attentionQuestion = $assessmentQuestions->firstWhere('profile_key', 'attention');
+        $matchingQuestion = $assessmentQuestions->firstWhere('profile_key', 'matching');
+        $sensoryQuestion = $assessmentQuestions->firstWhere('profile_key', 'sensory-sensitivity');
+
+        $this->assertNotNull($attentionQuestion);
+        $this->assertNotNull($matchingQuestion);
+        $this->assertNotNull($sensoryQuestion);
+        $this->assertCount(5, $attentionQuestion->choices);
+        $this->assertCount(5, $matchingQuestion->choices);
+        $this->assertCount(3, $sensoryQuestion->choices);
+        $this->assertFalse($sensoryQuestion->affects_scoring);
+        $this->assertSame('attention', $matchingQuestion->visibility_rule['depends_on_profile_key']);
+        $this->assertSame(['0'], $matchingQuestion->visibility_rule['hide_when_choice_values']);
+
+        $notSureChoice = $attentionQuestion->choices->firstWhere('value', 'not_sure');
+
+        $this->assertNotNull($notSureChoice);
+        $this->assertTrue($notSureChoice->is_provisional);
     }
 }

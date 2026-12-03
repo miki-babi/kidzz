@@ -109,14 +109,7 @@ class CompleteGameSession
             );
 
             $this->userGameQueueService->markCompleted($user, $game);
-
-            $games = Game::query()
-                ->assignable()
-                ->orderBy('category')
-                ->orderBy('name')
-                ->get();
-
-            $this->userGameQueueService->generateQueue($user, $games);
+            $this->userGameQueueService->advanceAfterCompletion($user);
 
             return $gameHistory;
         });

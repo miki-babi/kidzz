@@ -265,6 +265,21 @@ class OnboardingWizardTest extends TestCase
             'order' => 1,
         ]);
 
+        $ageQuestion = OnboardingQuestion::query()->create([
+            'step_id' => 0,
+            'question' => 'Age',
+            'type' => OnboardingQuestionType::SingleChoice,
+            'is_required' => true,
+            'order' => 2,
+            'profile_key' => 'age',
+        ]);
+
+        $ageChoice = $ageQuestion->choices()->create([
+            'label' => '6 years',
+            'value' => '6',
+            'order' => 0,
+        ]);
+
         $this->actingAs($user)
             ->get(route('onboarding'))
             ->assertOk()
@@ -274,7 +289,11 @@ class OnboardingWizardTest extends TestCase
                 ->where('genderQuestion.choices.0.id', $maleChoice->id)
                 ->where('genderQuestion.choices.0.value', 'male')
                 ->where('genderQuestion.choices.1.id', $femaleChoice->id)
-                ->where('genderQuestion.choices.1.value', 'female'),
+                ->where('genderQuestion.choices.1.value', 'female')
+                ->where('ageQuestion.id', $ageQuestion->id)
+                ->where('ageQuestion.choices.0.id', $ageChoice->id)
+                ->where('ageQuestion.choices.0.value', '6')
+                ->where('ageQuestion.choices.0.label', '6 years'),
             );
     }
 
@@ -285,10 +304,11 @@ class OnboardingWizardTest extends TestCase
         ]);
 
         $skill = Skill::query()->create([
-            'name' => 'Language',
-            'slug' => 'language',
-            'category' => 'Communication',
+            'name' => 'Communication',
+            'slug' => 'communication',
+            'category' => 'Pre-Game Domain',
             'is_active' => true,
+            'max_score' => 3,
         ]);
 
         $question = OnboardingQuestion::query()->create([
@@ -297,6 +317,7 @@ class OnboardingWizardTest extends TestCase
             'type' => OnboardingQuestionType::SingleChoice,
             'is_required' => true,
             'order' => 1,
+            'profile_key' => 'communication',
         ]);
 
         $choice = $question->choices()->create([
@@ -308,7 +329,7 @@ class OnboardingWizardTest extends TestCase
         OnboardingChoiceScore::query()->create([
             'choice_id' => $choice->id,
             'skill_id' => $skill->id,
-            'score' => 40,
+            'score' => 3,
         ]);
 
         Game::query()->create([
@@ -316,7 +337,7 @@ class OnboardingWizardTest extends TestCase
             'routePath' => 'recommended-game',
             'status' => GameStatus::Active,
             'target_skills' => [
-                ['skill_id' => $skill->id, 'score_range' => '30-50'],
+                ['skill_id' => $skill->id, 'score_range' => '2-3'],
             ],
         ]);
 
@@ -325,7 +346,7 @@ class OnboardingWizardTest extends TestCase
             'routePath' => 'second-game',
             'status' => GameStatus::Active,
             'target_skills' => [
-                ['skill_id' => $skill->id, 'score_range' => '20-40'],
+                ['skill_id' => $skill->id, 'score_range' => '1-3'],
             ],
         ]);
 
@@ -343,7 +364,7 @@ class OnboardingWizardTest extends TestCase
         $this->assertDatabaseHas('scores', [
             'user_id' => $user->id,
             'skill_id' => $skill->id,
-            'score' => 40,
+            'score' => 3,
         ]);
 
         $this->assertDatabaseHas('skill_score_histories', [
@@ -351,8 +372,8 @@ class OnboardingWizardTest extends TestCase
             'skill_id' => $skill->id,
             'event_type' => SkillScoreEventType::Onboarding->value,
             'score_before' => 0,
-            'score_after' => 40,
-            'delta' => 40,
+            'score_after' => 3,
+            'delta' => 3,
         ]);
 
         $this->assertSame(
@@ -442,5 +463,214 @@ class OnboardingWizardTest extends TestCase
             'user_id' => $user->id,
             'choice_id' => $validChoice->id,
         ]);
+    }
+
+    public function test_onboarding_store_auto_scores_matching_when_attention_is_zero(): void
+    {
+        $user = User::factory()->create([
+            'onboarded' => false,
+        ]);
+
+        $attention = Skill::query()->create([
+            'name' => 'Attention',
+            'slug' => 'attention',
+            'category' => 'Pre-Game Domain',
+            'is_active' => true,
+            'max_score' => 3,
+        ]);
+
+        $matching = Skill::query()->create([
+            'name' => 'Cognitive / Matching',
+            'slug' => 'matching',
+            'category' => 'Pre-Game Domain',
+            'is_active' => true,
+            'max_score' => 3,
+        ]);
+
+        $attentionQuestion = OnboardingQuestion::query()->create([
+            'step_id' => 1,
+            'question' => 'If you point across the room and say "Look!", what does your child usually do?',
+            'type' => OnboardingQuestionType::SingleChoice,
+            'is_required' => true,
+            'order' => 1,
+            'profile_key' => 'attention',
+        ]);
+
+        $attentionChoice = $attentionQuestion->choices()->create([
+            'label' => 'Does not look toward it',
+            'value' => '0',
+            'order' => 0,
+        ]);
+
+        OnboardingChoiceScore::query()->create([
+            'choice_id' => $attentionChoice->id,
+            'skill_id' => $attention->id,
+            'score' => 0,
+        ]);
+
+        $matchingQuestion = OnboardingQuestion::query()->create([
+            'step_id' => 2,
+            'question' => 'Show two objects/pictures and ask them to find the ball. What happens?',
+            'type' => OnboardingQuestionType::SingleChoice,
+            'is_required' => true,
+            'order' => 1,
+            'profile_key' => 'matching',
+            'visibility_rule' => [
+                'depends_on_profile_key' => 'attention',
+                'hide_when_choice_values' => ['0'],
+                'auto_apply' => [
+                    'profile_key' => 'matching',
+                    'score' => 0,
+                    'confidence' => 'high',
+                ],
+            ],
+        ]);
+
+        $matchingChoice = $matchingQuestion->choices()->create([
+            'label' => 'Does not search or pick either one',
+            'value' => '0',
+            'order' => 0,
+        ]);
+
+        OnboardingChoiceScore::query()->create([
+            'choice_id' => $matchingChoice->id,
+            'skill_id' => $matching->id,
+            'score' => 0,
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('onboarding.store'), [
+                'answers' => [
+                    [
+                        'question_id' => $attentionQuestion->id,
+                        'choice_id' => $attentionChoice->id,
+                    ],
+                ],
+            ])
+            ->assertRedirect(route('dashboard'));
+
+        $this->assertDatabaseHas('onboarding_answers', [
+            'user_id' => $user->id,
+            'question_id' => $matchingQuestion->id,
+            'choice_id' => $matchingChoice->id,
+        ]);
+        $this->assertDatabaseHas('scores', [
+            'user_id' => $user->id,
+            'skill_id' => $matching->id,
+            'score' => 0,
+        ]);
+
+        $profile = $user->userProfile()->first();
+
+        $this->assertNotNull($profile);
+        $this->assertSame('high', $profile->domain_confidence['matching']);
+    }
+
+    public function test_onboarding_store_tracks_low_confidence_for_not_sure_choice(): void
+    {
+        $user = User::factory()->create([
+            'onboarded' => false,
+        ]);
+
+        $attention = Skill::query()->create([
+            'name' => 'Attention',
+            'slug' => 'attention',
+            'category' => 'Pre-Game Domain',
+            'is_active' => true,
+            'max_score' => 3,
+        ]);
+
+        $question = OnboardingQuestion::query()->create([
+            'step_id' => 1,
+            'question' => 'If you point across the room and say "Look!", what does your child usually do?',
+            'type' => OnboardingQuestionType::SingleChoice,
+            'is_required' => true,
+            'order' => 1,
+            'profile_key' => 'attention',
+        ]);
+
+        $choice = $question->choices()->create([
+            'label' => 'I have not seen this / Not sure',
+            'value' => 'not_sure',
+            'order' => 4,
+            'is_provisional' => true,
+        ]);
+
+        OnboardingChoiceScore::query()->create([
+            'choice_id' => $choice->id,
+            'skill_id' => $attention->id,
+            'score' => 1,
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('onboarding.store'), [
+                'answers' => [
+                    [
+                        'question_id' => $question->id,
+                        'choice_id' => $choice->id,
+                    ],
+                ],
+            ])
+            ->assertRedirect(route('dashboard'));
+
+        $this->assertDatabaseHas('scores', [
+            'user_id' => $user->id,
+            'skill_id' => $attention->id,
+            'score' => 1,
+        ]);
+
+        $profile = $user->userProfile()->first();
+
+        $this->assertNotNull($profile);
+        $this->assertSame('low', $profile->domain_confidence['attention']);
+    }
+
+    public function test_onboarding_store_saves_sensory_filter_without_skill_score(): void
+    {
+        $user = User::factory()->create([
+            'onboarded' => false,
+        ]);
+
+        Skill::query()->create([
+            'name' => 'Sensory Sensitivity',
+            'slug' => 'sensory-sensitivity',
+            'category' => 'Pre-Game Filter',
+            'is_active' => true,
+            'is_scored' => false,
+            'max_score' => 3,
+        ]);
+
+        $question = OnboardingQuestion::query()->create([
+            'step_id' => 1,
+            'question' => 'How does your child react to sudden sounds?',
+            'type' => OnboardingQuestionType::SingleChoice,
+            'is_required' => true,
+            'order' => 1,
+            'profile_key' => 'sensory-sensitivity',
+            'affects_scoring' => false,
+        ]);
+
+        $choice = $question->choices()->create([
+            'label' => 'Very upset, covers ears, cries, or runs off',
+            'value' => 'high',
+            'order' => 0,
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('onboarding.store'), [
+                'answers' => [
+                    [
+                        'question_id' => $question->id,
+                        'choice_id' => $choice->id,
+                    ],
+                ],
+            ])
+            ->assertRedirect(route('dashboard'));
+
+        $this->assertDatabaseHas('user_profiles', [
+            'user_id' => $user->id,
+            'sensory_sensitivity' => 'high',
+        ]);
+        $this->assertDatabaseCount('scores', 0);
     }
 }

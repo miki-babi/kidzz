@@ -48,6 +48,21 @@ class OnboardingApiTest extends TestCase
             'order' => 0,
         ]);
 
+        $ageQuestion = OnboardingQuestion::query()->create([
+            'step_id' => 0,
+            'question' => 'Age',
+            'type' => OnboardingQuestionType::SingleChoice,
+            'is_required' => true,
+            'order' => 1,
+            'profile_key' => 'age',
+        ]);
+
+        $ageChoice = $ageQuestion->choices()->create([
+            'label' => '5 years',
+            'value' => '5',
+            'order' => 0,
+        ]);
+
         Sanctum::actingAs($user);
 
         $this->getJson('/api/onboarding')
@@ -57,7 +72,11 @@ class OnboardingApiTest extends TestCase
             ->assertJsonPath('steps.0.questions.0.id', $nameQuestion->id)
             ->assertJsonPath('genderQuestion.id', $genderQuestion->id)
             ->assertJsonPath('genderQuestion.choices.0.id', $male->id)
-            ->assertJsonPath('genderQuestion.choices.0.value', 'male');
+            ->assertJsonPath('genderQuestion.choices.0.value', 'male')
+            ->assertJsonPath('ageQuestion.id', $ageQuestion->id)
+            ->assertJsonPath('ageQuestion.choices.0.id', $ageChoice->id)
+            ->assertJsonPath('ageQuestion.choices.0.value', '5')
+            ->assertJsonPath('ageQuestion.choices.0.label', '5 years');
     }
 
     public function test_onboarded_user_cannot_fetch_onboarding_again(): void

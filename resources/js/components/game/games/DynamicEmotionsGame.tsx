@@ -36,7 +36,7 @@ export function DynamicEmotionsGame() {
     return (
         <EmotionsPlay
             gameId={game.routePath}
-            skill={emotions.skill || 'social'}
+            skill={emotions.skill || 'communication'}
             instruction={emotions.instruction}
             rounds={rounds}
         />

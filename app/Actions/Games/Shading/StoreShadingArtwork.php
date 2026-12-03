@@ -258,7 +258,8 @@ class StoreShadingArtwork
                         ->where('original_artwork_path', $path)
                         ->orWhere('preview_artwork_path', $path)
                         ->orWhere('thumbnail_path', $path)
-                        ->orWhere('mask_path', $path);
+                        ->orWhere('mask_path', $path)
+                        ->orWhere('reference_image_path', $path);
                 })
                 ->exists();
 

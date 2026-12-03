@@ -105,6 +105,8 @@ export default function StepScreen({
             question.profileKey !== 'child_name' &&
             question.profileKey !== 'gender',
     );
+    const screenTitle = visibleQuestions[0]?.title;
+    const screenDomain = visibleQuestions[0]?.domain;
 
     useEffect(() => {
         visibleQuestions.forEach((question) => {
@@ -127,6 +129,20 @@ export default function StepScreen({
     return (
         <div className="w-full min-w-0">
             <div className="min-w-0 space-y-8">
+                {(screenTitle != null || screenDomain != null) && (
+                    <div className="space-y-2">
+                        {screenDomain != null && (
+                            <p className="text-sm font-bold tracking-wide text-red-600 uppercase dark:text-red-400">
+                                {screenDomain}
+                            </p>
+                        )}
+                        {screenTitle != null && (
+                            <h1 className="text-2xl font-black text-neutral-900 sm:text-3xl dark:text-white">
+                                {screenTitle}
+                            </h1>
+                        )}
+                    </div>
+                )}
                 {visibleQuestions.map((question) =>
                     renderQuestion(
                         question,

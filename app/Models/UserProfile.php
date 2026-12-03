@@ -15,6 +15,8 @@ class UserProfile extends Model
         'gender',
         'evaluated_status',
         'speech_level',
+        'sensory_sensitivity',
+        'domain_confidence',
         'diagnosed_conditions',
         'speaking_skills',
         'understanding_language',
@@ -27,6 +29,7 @@ class UserProfile extends Model
 
     protected $casts = [
         'diagnosed_conditions' => 'array',
+        'domain_confidence' => 'array',
         'speaking_skills' => 'array',
         'understanding_language' => 'array',
         'recognition_skills' => 'array',

@@ -8,7 +8,6 @@ use App\Models\Game;
 use App\Models\GameHistory;
 use App\Models\GameScore;
 use App\Models\OnboardingAnswer;
-use App\Models\OnboardingChoiceScore;
 use App\Models\OnboardingQuestion;
 use App\Models\PaymentTracking;
 use App\Models\Score;
@@ -36,63 +35,12 @@ class FullAppSeeder extends Seeder
             StoryDemoSeeder::class,
         ]);
 
-        $this->seedOnboardingChoiceScores();
         $this->seedDefaultUsers();
 
         $premiumUser = User::query()->where('email', 'parent.premium@example.com')->first();
 
         if ($premiumUser !== null) {
             $this->seedPremiumJourney($premiumUser);
-        }
-    }
-
-    private function seedOnboardingChoiceScores(): void
-    {
-        $skillsBySlug = Skill::query()
-            ->whereIn('slug', $this->allStepSkillSlugs())
-            ->get()
-            ->keyBy('slug');
-
-        $questions = OnboardingQuestion::query()
-            ->with('choices')
-            ->orderBy('step_id')
-            ->orderBy('order')
-            ->get();
-
-        foreach ($questions as $question) {
-            if ($question->profile_key !== null || $question->choices->isEmpty()) {
-                continue;
-            }
-
-            if ($question->step_id <= 0) {
-                continue;
-            }
-
-            $slugs = $this->stepSkillMap()[$question->step_id] ?? ['attention'];
-            $choices = $question->choices->sortBy('order')->values();
-
-            foreach ($choices as $choiceIndex => $choice) {
-                $baseScore = $this->baseScoreByChoicePosition($choiceIndex);
-
-                foreach ($slugs as $slugIndex => $slug) {
-                    /** @var Skill|null $skill */
-                    $skill = $skillsBySlug->get($slug);
-
-                    if ($skill === null) {
-                        continue;
-                    }
-
-                    OnboardingChoiceScore::query()->updateOrCreate(
-                        [
-                            'choice_id' => $choice->id,
-                            'skill_id' => $skill->id,
-                        ],
-                        [
-                            'score' => max(1, $baseScore - ($slugIndex * 2)),
-                        ],
-                    );
-                }
-            }
         }
     }
 
@@ -128,6 +76,15 @@ class FullAppSeeder extends Seeder
                 'gender' => 'female',
                 'evaluated_status' => 'Formally evaluated',
                 'speech_level' => 'Symbolic',
+                'sensory_sensitivity' => 'medium',
+                'domain_confidence' => [
+                    'digital-interaction' => 'high',
+                    'attention' => 'high',
+                    'communication' => 'high',
+                    'instruction-following' => 'high',
+                    'matching' => 'high',
+                    'flexibility-regulation' => 'high',
+                ],
                 'diagnosed_conditions' => ['Autism Spectrum Disorder'],
                 'speaking_skills' => ['single words', 'short phrases'],
                 'understanding_language' => ['simple instructions'],
@@ -211,7 +168,7 @@ class FullAppSeeder extends Seeder
         $queueService->generateQueue($user, $games);
 
         $adaptiveGame = $this->configureAdaptiveGame();
-        $regressionMultiplier = 2;
+        $regressionMultiplier = 1;
         $rawScore = 82;
         $adjustedScore = max(0, $rawScore - ($regressionMultiplier * (int) $adaptiveGame->score_regression));
 
@@ -280,7 +237,7 @@ class FullAppSeeder extends Seeder
         );
 
         $queueService->markCompleted($user, $adaptiveGame);
-        $queueService->generateQueue($user, $games);
+        // Leave remaining pending in place so demo data includes both completed and pending rows.
     }
 
     private function resetUserDomainData(User $user): void
@@ -296,10 +253,13 @@ class FullAppSeeder extends Seeder
     private function seedOnboardingAnswers(User $user): void
     {
         $choiceIndexesByStep = [
-            1 => 1,
-            2 => 1,
-            3 => 1,
+            1 => 2,
+            2 => 2,
+            3 => 2,
             4 => 2,
+            5 => 2,
+            6 => 1,
+            7 => 1,
         ];
 
         $profile = UserProfile::query()->where('user_id', $user->id)->first();
@@ -324,6 +284,22 @@ class FullAppSeeder extends Seeder
             if ($question->profile_key === 'gender') {
                 $genderValue = $profile?->gender ?? 'female';
                 $choice = $question->choices->firstWhere('value', $genderValue)
+                    ?? $question->choices->sortBy('order')->first();
+
+                if ($choice !== null) {
+                    OnboardingAnswer::query()->create([
+                        'user_id' => $user->id,
+                        'question_id' => $question->id,
+                        'choice_id' => $choice->id,
+                    ]);
+                }
+
+                continue;
+            }
+
+            if ($question->profile_key === 'age') {
+                $ageValue = (string) ($profile?->age ?? 6);
+                $choice = $question->choices->firstWhere('value', $ageValue)
                     ?? $question->choices->sortBy('order')->first();
 
                 if ($choice !== null) {
@@ -363,12 +339,12 @@ class FullAppSeeder extends Seeder
             ?? Game::query()->orderBy('id')->firstOrFail();
 
         $skillIds = Skill::query()
-            ->whereIn('slug', ['social', 'communication', 'attention'])
+            ->whereIn('slug', ['flexibility-regulation', 'communication', 'attention'])
             ->pluck('id', 'slug');
 
         $skillRegressions = [];
 
-        foreach (['social', 'communication', 'attention'] as $slug) {
+        foreach (['flexibility-regulation', 'communication', 'attention'] as $slug) {
             $skillId = $skillIds->get($slug);
 
             if ($skillId === null) {
@@ -377,7 +353,7 @@ class FullAppSeeder extends Seeder
 
             $skillRegressions[] = [
                 'skill_id' => (int) $skillId,
-                'regression' => 2,
+                'regression' => 1,
             ];
         }
 
@@ -388,44 +364,10 @@ class FullAppSeeder extends Seeder
             ],
             'hint_penalty_threshold' => 2,
             'retry_penalty_threshold' => 2,
-            'score_regression' => 2,
+            'score_regression' => 1,
             'skill_regressions' => $skillRegressions,
         ]);
 
         return $game->fresh();
-    }
-
-    /**
-     * @return array<int, list<string>>
-     */
-    private function stepSkillMap(): array
-    {
-        return [
-            1 => ['communication', 'language', 'social-interaction'],
-            2 => ['attention', 'matching', 'social'],
-            3 => ['matching', 'memory', 'sequencing'],
-            4 => ['social', 'cause-effect', 'hygiene'],
-        ];
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function allStepSkillSlugs(): array
-    {
-        return collect($this->stepSkillMap())
-            ->flatten()
-            ->unique()
-            ->values()
-            ->all();
-    }
-
-    private function baseScoreByChoicePosition(int $position): int
-    {
-        return match (true) {
-            $position <= 0 => 4,
-            $position === 1 => 8,
-            default => 12,
-        };
     }
 }

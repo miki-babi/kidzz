@@ -86,7 +86,7 @@ class EmotionsConfigPresenter
 
         return [
             'instruction' => (string) ($config['instruction'] ?? 'Tap the correct face'),
-            'skill' => (string) ($config['skill'] ?? 'social'),
+            'skill' => (string) ($config['skill'] ?? 'communication'),
             'rounds' => $rounds,
         ];
     }

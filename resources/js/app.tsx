@@ -4,6 +4,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
 import AppDashboardLayout from '@/layouts/app/app-dashboard-layout';
 import AppKidLayout from '@/layouts/app/app-kid-layout';
+import AdminLayout from '@/layouts/admin/admin-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import LandingLayout from '@/layouts/landing-layout';
 import SettingsLayout from '@/layouts/settings/layout';
@@ -27,6 +28,8 @@ createInertiaApp({
                 return AppDashboardLayout;
             case name.startsWith('payment-tracking'):
                 return AppDashboardLayout;
+            case name.startsWith('admin/'):
+                return AdminLayout;
             case name.startsWith('auth/'):
                 return AuthLayout;
             case name.startsWith('settings/'):

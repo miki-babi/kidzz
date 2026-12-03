@@ -17,6 +17,11 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * @property GameEngine|null $engine
+ * @property GameStatus|null $status
+ * @property GameLevel|null $level
+ */
 class Game extends Model
 {
     /** @use HasFactory<GameFactory> */

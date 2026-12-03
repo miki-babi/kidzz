@@ -31,6 +31,7 @@ class EnsureApiPlayAccess
         if (! $playAccess['allowed']) {
             return response()->json([
                 'message' => 'Play access is blocked by parental controls.',
+                'code' => 'play_blocked',
                 'play_access' => $playAccess,
             ], 403);
         }

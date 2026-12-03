@@ -15,7 +15,7 @@ class StoryDemoSeeder extends Seeder
     public function run(): void
     {
         $assets = (new SeedStoryDemoAssets)->handle();
-        $language = Skill::query()->where('slug', 'language')->first();
+        $communication = Skill::query()->where('slug', 'communication')->first();
         $attention = Skill::query()->where('slug', 'attention')->first();
 
         Game::query()->updateOrCreate(
@@ -33,9 +33,9 @@ class StoryDemoSeeder extends Seeder
                 'min_age' => 3,
                 'max_age' => 7,
                 'story_config' => $assets['config'],
-                'target_skills' => $this->skillItems($language, $attention, 'score_range', '5-25', '5-20'),
-                'skill_awards' => $this->skillItems($language, $attention, 'award', 6, 2),
-                'skill_regressions' => $this->skillItems($language, $attention, 'regression', 1, 1),
+                'target_skills' => $this->skillItems($communication, $attention, 'score_range', '0-3', '0-2'),
+                'skill_awards' => $this->skillItems($communication, $attention, 'award', 1, 1),
+                'skill_regressions' => $this->skillItems($communication, $attention, 'regression', 1, 1),
                 'hints' => [
                     'Listen to the narration, then tap next to turn the page.',
                 ],

@@ -28,6 +28,7 @@ class GameVersionFactory extends Factory
             'preview_artwork_path' => null,
             'thumbnail_path' => null,
             'mask_path' => null,
+            'reference_image_path' => null,
             'editor_state' => ['regions' => []],
             'settings' => [
                 'allowUndo' => true,

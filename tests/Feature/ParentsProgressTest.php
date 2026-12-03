@@ -28,9 +28,10 @@ class ParentsProgressTest extends TestCase
         $skill = Skill::query()->create([
             'name' => 'Communication',
             'slug' => 'communication',
-            'category' => 'Communication',
+            'category' => 'Pre-Game Domain',
             'description' => 'Functional communication skills',
             'is_active' => true,
+            'max_score' => 3,
         ]);
 
         UserProfile::query()->create([
@@ -42,7 +43,7 @@ class ParentsProgressTest extends TestCase
         Score::query()->create([
             'user_id' => $user->id,
             'skill_id' => $skill->id,
-            'score' => 58,
+            'score' => 3,
         ]);
 
         SkillScoreHistory::query()->create([
@@ -52,8 +53,8 @@ class ParentsProgressTest extends TestCase
             'skill_id' => $skill->id,
             'event_type' => SkillScoreEventType::Onboarding,
             'score_before' => 0,
-            'score_after' => 50,
-            'delta' => 50,
+            'score_after' => 2,
+            'delta' => 2,
             'context' => ['source' => 'onboarding'],
             'occurred_at' => now()->subDay(),
         ]);
@@ -64,7 +65,7 @@ class ParentsProgressTest extends TestCase
             'category' => 'Social',
             'status' => GameStatus::Active,
             'target_skills' => [
-                ['skill_id' => $skill->id, 'score_range' => '40-70'],
+                ['skill_id' => $skill->id, 'score_range' => '1-3'],
             ],
         ]);
 
@@ -92,9 +93,9 @@ class ParentsProgressTest extends TestCase
             'game_history_id' => $history->id,
             'skill_id' => $skill->id,
             'event_type' => SkillScoreEventType::Award,
-            'score_before' => 50,
-            'score_after' => 58,
-            'delta' => 8,
+            'score_before' => 2,
+            'score_after' => 3,
+            'delta' => 1,
             'context' => ['game_score_percent' => 80],
             'occurred_at' => now(),
         ]);
@@ -105,8 +106,8 @@ class ParentsProgressTest extends TestCase
             'game_history_id' => $history->id,
             'skill_id' => $skill->id,
             'event_type' => SkillScoreEventType::Regression,
-            'score_before' => 58,
-            'score_after' => 58,
+            'score_before' => 3,
+            'score_after' => 3,
             'delta' => 0,
             'context' => ['regression_multiplier' => 1],
             'occurred_at' => now(),
@@ -130,18 +131,18 @@ class ParentsProgressTest extends TestCase
                 ->where('task_accuracy', 80)
                 ->where('tracked_skills', 1)
                 ->where('games_played', 1)
-                ->where('summary.total_points_gained', 8)
+                ->where('summary.total_points_gained', 1)
                 ->where('summary.skills_improving', 1)
                 ->where('summary.skills_needs_practice', 0)
                 ->where('summary.games_played', 1)
                 ->has('initial_assessment', 1)
                 ->where('initial_assessment.0.skill_name', 'Communication')
                 ->where('initial_assessment.0.description', 'Functional communication skills')
-                ->where('initial_assessment.0.score', 50)
+                ->where('initial_assessment.0.score', 2)
                 ->has('current_skills', 1)
-                ->where('current_skills.0.score', 58)
-                ->where('current_skills.0.baseline_score', 50)
-                ->where('current_skills.0.change_from_baseline', 8)
+                ->where('current_skills.0.score', 3)
+                ->where('current_skills.0.baseline_score', 2)
+                ->where('current_skills.0.change_from_baseline', 1)
                 ->where('current_skills.0.status', 'improving')
                 ->where('current_skills.0.description', 'Functional communication skills')
                 ->has('focus_skills', 1)
@@ -153,18 +154,18 @@ class ParentsProgressTest extends TestCase
                 ->where('timeline.0.type', 'onboarding')
                 ->where('timeline.1.type', 'game_session')
                 ->where('timeline.1.game_name', 'Emotion Match')
-                ->where('timeline.1.total_awarded', 8)
+                ->where('timeline.1.total_awarded', 1)
                 ->where('timeline.1.total_regressed', 0)
-                ->where('timeline.1.net_change', 8)
+                ->where('timeline.1.net_change', 1)
                 ->has('timeline.1.skill_changes', 2)
                 ->has('skill_graphs', 1)
                 ->where('skill_graphs.0.skill_name', 'Communication')
-                ->where('skill_graphs.0.baseline', 50)
-                ->where('skill_graphs.0.current', 58)
+                ->where('skill_graphs.0.baseline', 2)
+                ->where('skill_graphs.0.current', 3)
                 ->has('skill_graphs.0.points', 3)
                 ->where('skill_graphs.0.points.0.event_type', 'onboarding')
-                ->where('skill_graphs.0.points.0.score', 50)
-                ->where('skill_graphs.0.points.1.score', 58)
+                ->where('skill_graphs.0.points.0.score', 2)
+                ->where('skill_graphs.0.points.1.score', 3)
             );
     }
 
@@ -173,17 +174,18 @@ class ParentsProgressTest extends TestCase
         $user = User::factory()->create(['onboarded' => true]);
         $otherUser = User::factory()->create(['onboarded' => true]);
         $skill = Skill::query()->create([
-            'name' => 'Memory',
-            'slug' => 'memory',
-            'category' => 'Cognitive',
-            'description' => 'Working and visual memory',
+            'name' => 'Cognitive / Matching',
+            'slug' => 'matching',
+            'category' => 'Pre-Game Domain',
+            'description' => 'Searching, selecting, matching, sorting, and simple problem solving.',
             'is_active' => true,
+            'max_score' => 3,
         ]);
 
         Score::query()->create([
             'user_id' => $otherUser->id,
             'skill_id' => $skill->id,
-            'score' => 70,
+            'score' => 3,
         ]);
 
         SkillScoreHistory::query()->create([
@@ -193,8 +195,8 @@ class ParentsProgressTest extends TestCase
             'skill_id' => $skill->id,
             'event_type' => SkillScoreEventType::Onboarding,
             'score_before' => 0,
-            'score_after' => 70,
-            'delta' => 70,
+            'score_after' => 3,
+            'delta' => 3,
             'occurred_at' => now(),
         ]);
 
@@ -222,26 +224,29 @@ class ParentsProgressTest extends TestCase
     {
         $user = User::factory()->create(['onboarded' => true]);
 
-        $memory = Skill::query()->create([
-            'name' => 'Memory',
-            'slug' => 'memory',
-            'category' => 'Foundation',
-            'description' => 'Working and visual memory',
+        $matching = Skill::query()->create([
+            'name' => 'Cognitive / Matching',
+            'slug' => 'matching',
+            'category' => 'Pre-Game Domain',
+            'description' => 'Searching, selecting, matching, sorting, and simple problem solving.',
             'is_active' => true,
+            'max_score' => 3,
         ]);
-        $language = Skill::query()->create([
-            'name' => 'Language',
-            'slug' => 'language',
-            'category' => 'Communication',
-            'description' => 'Expressive and receptive language',
+        $communication = Skill::query()->create([
+            'name' => 'Communication',
+            'slug' => 'communication',
+            'category' => 'Pre-Game Domain',
+            'description' => 'Functional communication skills',
             'is_active' => true,
+            'max_score' => 3,
         ]);
         $attention = Skill::query()->create([
             'name' => 'Attention',
             'slug' => 'attention',
-            'category' => 'Foundation',
-            'description' => 'Focus and sustained attention',
+            'category' => 'Pre-Game Domain',
+            'description' => 'Orienting to a shared target and sustaining engagement.',
             'is_active' => true,
+            'max_score' => 3,
         ]);
 
         UserProfile::query()->create([
@@ -251,9 +256,9 @@ class ParentsProgressTest extends TestCase
         ]);
 
         foreach ([
-            [$memory, 4, 4],
-            [$language, 14, 28],
-            [$attention, 8, 8],
+            [$matching, 0, 0],
+            [$communication, 1, 3],
+            [$attention, 1, 1],
         ] as [$skill, $baseline, $current]) {
             Score::query()->create([
                 'user_id' => $user->id,
@@ -274,14 +279,14 @@ class ParentsProgressTest extends TestCase
             ]);
         }
 
-        $memoryGame = Game::query()->create([
-            'name' => 'Memory Match',
+        $matchingGame = Game::query()->create([
+            'name' => 'Object Match',
             'routePath' => 'memory-match',
             'category' => 'Cognitive',
             'status' => GameStatus::Active,
             'description' => 'Practice remembering pairs.',
             'target_skills' => [
-                ['skill_id' => $memory->id, 'score_range' => '0-20'],
+                ['skill_id' => $matching->id, 'score_range' => '0-1'],
             ],
         ]);
         $patternGame = Game::query()->create([
@@ -290,28 +295,28 @@ class ParentsProgressTest extends TestCase
             'category' => 'Cognitive',
             'status' => GameStatus::Active,
             'target_skills' => [
-                ['skill_id' => $memory->id, 'score_range' => '0-20'],
+                ['skill_id' => $matching->id, 'score_range' => '0-1'],
             ],
         ]);
-        $languageGame = Game::query()->create([
+        $communicationGame = Game::query()->create([
             'name' => 'Word Builder',
             'routePath' => 'word-builder',
             'category' => 'Language',
             'status' => GameStatus::Active,
             'target_skills' => [
-                ['skill_id' => $language->id, 'score_range' => '10-40'],
+                ['skill_id' => $communication->id, 'score_range' => '1-3'],
             ],
         ]);
 
         UserGameQueue::query()->create([
             'user_id' => $user->id,
-            'game_id' => $languageGame->id,
+            'game_id' => $communicationGame->id,
             'position' => 1,
             'status' => GameQueueStatus::Pending,
         ]);
         UserGameQueue::query()->create([
             'user_id' => $user->id,
-            'game_id' => $memoryGame->id,
+            'game_id' => $matchingGame->id,
             'position' => 2,
             'status' => GameQueueStatus::Pending,
         ]);
@@ -329,14 +334,14 @@ class ParentsProgressTest extends TestCase
                 ->component('parents/index')
                 ->where('summary.skills_improving', 1)
                 ->where('summary.skills_needs_practice', 2)
-                ->where('summary.total_points_gained', 14)
+                ->where('summary.total_points_gained', 2)
                 ->has('focus_skills', 2)
-                ->where('focus_skills.0.skill_name', 'Memory')
+                ->where('focus_skills.0.skill_name', 'Cognitive / Matching')
                 ->where('focus_skills.0.status', 'needs_practice')
                 ->where('focus_skills.1.skill_name', 'Attention')
                 ->where('focus_skills.1.status', 'needs_practice')
                 ->has('recommended_games', 3)
-                ->where('recommended_games.0.name', 'Memory Match')
+                ->where('recommended_games.0.name', 'Object Match')
                 ->where('recommended_games.1.name', 'Remember the Pattern')
                 ->where('recommended_games.2.name', 'Word Builder')
             );
@@ -345,33 +350,35 @@ class ParentsProgressTest extends TestCase
     public function test_parents_page_falls_back_to_queue_order_when_no_focus_skill_matches(): void
     {
         $user = User::factory()->create(['onboarded' => true]);
-        $memory = Skill::query()->create([
-            'name' => 'Memory',
-            'slug' => 'memory-fallback',
-            'category' => 'Foundation',
-            'description' => 'Working and visual memory',
+        $matching = Skill::query()->create([
+            'name' => 'Cognitive / Matching',
+            'slug' => 'matching-fallback',
+            'category' => 'Pre-Game Domain',
+            'description' => 'Searching, selecting, matching, sorting, and simple problem solving.',
             'is_active' => true,
+            'max_score' => 3,
         ]);
-        $language = Skill::query()->create([
-            'name' => 'Language',
-            'slug' => 'language-fallback',
-            'category' => 'Communication',
-            'description' => 'Expressive and receptive language',
+        $communication = Skill::query()->create([
+            'name' => 'Communication',
+            'slug' => 'communication-fallback',
+            'category' => 'Pre-Game Domain',
+            'description' => 'Functional communication skills',
             'is_active' => true,
+            'max_score' => 3,
         ]);
 
         Score::query()->create([
             'user_id' => $user->id,
-            'skill_id' => $memory->id,
-            'score' => 4,
+            'skill_id' => $matching->id,
+            'score' => 1,
         ]);
         SkillScoreHistory::query()->create([
             'user_id' => $user->id,
-            'skill_id' => $memory->id,
+            'skill_id' => $matching->id,
             'event_type' => SkillScoreEventType::Onboarding,
             'score_before' => 0,
-            'score_after' => 4,
-            'delta' => 4,
+            'score_after' => 1,
+            'delta' => 1,
             'occurred_at' => now()->subDay(),
         ]);
 
@@ -381,7 +388,7 @@ class ParentsProgressTest extends TestCase
             'category' => 'Language',
             'status' => GameStatus::Active,
             'target_skills' => [
-                ['skill_id' => $language->id, 'score_range' => '10-40'],
+                ['skill_id' => $communication->id, 'score_range' => '1-3'],
             ],
         ]);
         $socialGame = Game::query()->create([
@@ -390,7 +397,7 @@ class ParentsProgressTest extends TestCase
             'category' => 'Social',
             'status' => GameStatus::Active,
             'target_skills' => [
-                ['skill_id' => $language->id, 'score_range' => '10-40'],
+                ['skill_id' => $communication->id, 'score_range' => '1-3'],
             ],
         ]);
 
@@ -413,7 +420,7 @@ class ParentsProgressTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('parents/index')
                 ->has('focus_skills', 1)
-                ->where('focus_skills.0.skill_name', 'Memory')
+                ->where('focus_skills.0.skill_name', 'Cognitive / Matching')
                 ->has('recommended_games', 2)
                 ->where('recommended_games.0.name', 'Word Builder')
                 ->where('recommended_games.1.name', 'Feelings Finder')

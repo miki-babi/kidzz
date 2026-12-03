@@ -25,8 +25,9 @@ class GameResultsHistoryTest extends TestCase
         $skill = Skill::query()->create([
             'name' => 'Communication',
             'slug' => 'communication',
-            'category' => 'Communication',
+            'category' => 'Pre-Game Domain',
             'is_active' => true,
+            'max_score' => 3,
         ]);
 
         $game = Game::query()->create([
@@ -35,7 +36,7 @@ class GameResultsHistoryTest extends TestCase
             'category' => 'Social',
             'status' => GameStatus::Active,
             'skill_awards' => [
-                ['skill_id' => $skill->id, 'award' => 10],
+                ['skill_id' => $skill->id, 'award' => 1],
             ],
         ]);
 
@@ -63,16 +64,16 @@ class GameResultsHistoryTest extends TestCase
             'game_history_id' => $history->id,
             'skill_id' => $skill->id,
             'event_type' => SkillScoreEventType::Award,
-            'score_before' => 50,
-            'score_after' => 58,
-            'delta' => 8,
+            'score_before' => 2,
+            'score_after' => 3,
+            'delta' => 1,
             'context' => ['game_score_percent' => 80],
         ]);
 
         Score::query()->create([
             'user_id' => $user->id,
             'skill_id' => $skill->id,
-            'score' => 58,
+            'score' => 3,
         ]);
 
         $this->actingAs($user)
@@ -92,9 +93,9 @@ class GameResultsHistoryTest extends TestCase
                 ->where('results.0.games.0.play_history.0.retry_count', 2)
                 ->has('results.0.games.0.play_history.0.skill_changes', 1)
                 ->where('results.0.games.0.play_history.0.skill_changes.0.skill_name', 'Communication')
-                ->where('results.0.games.0.play_history.0.skill_changes.0.score_before', 50)
-                ->where('results.0.games.0.play_history.0.skill_changes.0.score_after', 58)
-                ->where('results.0.games.0.play_history.0.skill_changes.0.delta', 8)
+                ->where('results.0.games.0.play_history.0.skill_changes.0.score_before', 2)
+                ->where('results.0.games.0.play_history.0.skill_changes.0.score_after', 3)
+                ->where('results.0.games.0.play_history.0.skill_changes.0.delta', 1)
             );
     }
 

@@ -113,6 +113,45 @@ class ParentalControlService
         );
     }
 
+    /**
+     * Shared controls payload used by the web Inertia edit page and the
+     * mobile `/api/parents/controls` endpoints.
+     *
+     * @return array{
+     *     controls: array{
+     *         schedule_enabled: bool,
+     *         schedule_windows: list<array{start: string, end: string}>,
+     *         daily_limit_enabled: bool,
+     *         daily_limit_minutes: int,
+     *         timezone: string
+     *     },
+     *     play_access: array<string, mixed>,
+     *     child_name: string|null
+     * }
+     */
+    public function payloadFor(User $user): array
+    {
+        $controls = $this->defaultsFor($user);
+        $status = $this->statusFor($user);
+        $windows = $controls->normalizedScheduleWindows();
+
+        if ($windows === []) {
+            $windows = self::DEFAULT_SCHEDULE_WINDOWS;
+        }
+
+        return [
+            'controls' => [
+                'schedule_enabled' => $controls->schedule_enabled,
+                'schedule_windows' => $windows,
+                'daily_limit_enabled' => $controls->daily_limit_enabled,
+                'daily_limit_minutes' => $controls->daily_limit_minutes ?? 30,
+                'timezone' => $controls->timezone ?: 'Africa/Addis_Ababa',
+            ],
+            'play_access' => $status,
+            'child_name' => $user->userProfile()->value('child_name'),
+        ];
+    }
+
     private function usedSecondsToday(User $user, CarbonInterface $localNow): int
     {
         $startOfDayUtc = Carbon::instance($localNow)->copy()->startOfDay()->timezone('UTC');
