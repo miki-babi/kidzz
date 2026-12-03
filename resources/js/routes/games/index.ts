@@ -83,7 +83,7 @@ results.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
  * @see app/Http/Controllers/GameController.php:79
  * @route '/games/{game}'
  */
-export const show = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+export const show = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: show.url(args, options),
     method: 'get',
 })
@@ -98,7 +98,7 @@ show.definition = {
  * @see app/Http/Controllers/GameController.php:79
  * @route '/games/{game}'
  */
-show.url = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions) => {
+show.url = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { game: args }
     }
@@ -131,7 +131,7 @@ show.url = (args: { game: string | { routePath: string } } | [game: string | { r
  * @see app/Http/Controllers/GameController.php:79
  * @route '/games/{game}'
  */
-show.get = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+show.get = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: show.url(args, options),
     method: 'get',
 })
@@ -140,7 +140,7 @@ show.get = (args: { game: string | { routePath: string } } | [game: string | { r
  * @see app/Http/Controllers/GameController.php:79
  * @route '/games/{game}'
  */
-show.head = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+show.head = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: show.url(args, options),
     method: 'head',
 })
@@ -150,7 +150,7 @@ show.head = (args: { game: string | { routePath: string } } | [game: string | { 
  * @see app/Http/Controllers/GameController.php:79
  * @route '/games/{game}'
  */
-    const showForm = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    const showForm = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
         action: show.url(args, options),
         method: 'get',
     })
@@ -160,7 +160,7 @@ show.head = (args: { game: string | { routePath: string } } | [game: string | { 
  * @see app/Http/Controllers/GameController.php:79
  * @route '/games/{game}'
  */
-        showForm.get = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        showForm.get = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: show.url(args, options),
             method: 'get',
         })
@@ -169,7 +169,7 @@ show.head = (args: { game: string | { routePath: string } } | [game: string | { 
  * @see app/Http/Controllers/GameController.php:79
  * @route '/games/{game}'
  */
-        showForm.head = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        showForm.head = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: show.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'HEAD',
@@ -185,7 +185,7 @@ show.head = (args: { game: string | { routePath: string } } | [game: string | { 
  * @see app/Http/Controllers/GameController.php:103
  * @route '/games/{game}/hint-used'
  */
-export const hintUsed = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const hintUsed = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: hintUsed.url(args, options),
     method: 'post',
 })
@@ -200,7 +200,7 @@ hintUsed.definition = {
  * @see app/Http/Controllers/GameController.php:103
  * @route '/games/{game}/hint-used'
  */
-hintUsed.url = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions) => {
+hintUsed.url = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { game: args }
     }
@@ -233,7 +233,7 @@ hintUsed.url = (args: { game: string | { routePath: string } } | [game: string |
  * @see app/Http/Controllers/GameController.php:103
  * @route '/games/{game}/hint-used'
  */
-hintUsed.post = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+hintUsed.post = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: hintUsed.url(args, options),
     method: 'post',
 })
@@ -243,7 +243,7 @@ hintUsed.post = (args: { game: string | { routePath: string } } | [game: string 
  * @see app/Http/Controllers/GameController.php:103
  * @route '/games/{game}/hint-used'
  */
-    const hintUsedForm = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const hintUsedForm = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: hintUsed.url(args, options),
         method: 'post',
     })
@@ -253,7 +253,7 @@ hintUsed.post = (args: { game: string | { routePath: string } } | [game: string 
  * @see app/Http/Controllers/GameController.php:103
  * @route '/games/{game}/hint-used'
  */
-        hintUsedForm.post = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        hintUsedForm.post = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: hintUsed.url(args, options),
             method: 'post',
         })

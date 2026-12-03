@@ -4,7 +4,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFo
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:40
  * @route '/games/{game}/shading-attempts/{attempt}/checks'
  */
-export const store = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const store = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(args, options),
     method: 'post',
 })
@@ -19,7 +19,7 @@ store.definition = {
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:40
  * @route '/games/{game}/shading-attempts/{attempt}/checks'
  */
-store.url = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions) => {
+store.url = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions) => {
     if (Array.isArray(args)) {
         args = {
                     game: args[0],
@@ -49,7 +49,7 @@ store.url = (args: { game: string | { routePath: string }, attempt: number | { i
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:40
  * @route '/games/{game}/shading-attempts/{attempt}/checks'
  */
-store.post = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+store.post = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(args, options),
     method: 'post',
 })
@@ -59,7 +59,7 @@ store.post = (args: { game: string | { routePath: string }, attempt: number | { 
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:40
  * @route '/games/{game}/shading-attempts/{attempt}/checks'
  */
-    const storeForm = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const storeForm = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: store.url(args, options),
         method: 'post',
     })
@@ -69,7 +69,7 @@ store.post = (args: { game: string | { routePath: string }, attempt: number | { 
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:40
  * @route '/games/{game}/shading-attempts/{attempt}/checks'
  */
-        storeForm.post = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        storeForm.post = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: store.url(args, options),
             method: 'post',
         })

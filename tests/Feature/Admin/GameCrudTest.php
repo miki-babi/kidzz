@@ -523,6 +523,180 @@ class GameCrudTest extends TestCase
         $this->assertDatabaseMissing('games', ['id' => $game->id]);
     }
 
+    public function test_admin_can_filter_games_by_status(): void
+    {
+        Game::query()->create([
+            'name' => 'Active Game',
+            'routePath' => 'active-game',
+            'engine' => 'matching',
+            'status' => GameStatus::Active,
+            'level' => GameLevel::One,
+        ]);
+        Game::query()->create([
+            'name' => 'Inactive Game',
+            'routePath' => 'inactive-game',
+            'engine' => 'matching',
+            'status' => GameStatus::Inactive,
+            'level' => GameLevel::One,
+        ]);
+
+        $response = $this->actingAs($this->admin())
+            ->get('/admin/games?status=inactive');
+
+        $response->assertOk();
+        $games = $response->original->getData()['page']['props']['games']['data'];
+        $this->assertCount(1, $games);
+        $this->assertSame('Inactive Game', $games[0]['name']);
+    }
+
+    public function test_admin_can_filter_games_by_level(): void
+    {
+        Game::query()->create([
+            'name' => 'Easy Game',
+            'routePath' => 'easy-game',
+            'engine' => 'matching',
+            'status' => GameStatus::Active,
+            'level' => GameLevel::One,
+        ]);
+        Game::query()->create([
+            'name' => 'Hard Game',
+            'routePath' => 'hard-game',
+            'engine' => 'matching',
+            'status' => GameStatus::Active,
+            'level' => GameLevel::Three,
+        ]);
+
+        $response = $this->actingAs($this->admin())
+            ->get('/admin/games?level=3');
+
+        $response->assertOk();
+        $games = $response->original->getData()['page']['props']['games']['data'];
+        $this->assertCount(1, $games);
+        $this->assertSame('Hard Game', $games[0]['name']);
+    }
+
+    public function test_admin_can_choose_page_size(): void
+    {
+        foreach (range(1, 12) as $index) {
+            Game::query()->create([
+                'name' => "Game {$index}",
+                'routePath' => "game-{$index}",
+                'engine' => 'matching',
+                'status' => GameStatus::Active,
+                'level' => GameLevel::One,
+            ]);
+        }
+
+        $response = $this->actingAs($this->admin())
+            ->get('/admin/games?per_page=10');
+
+        $response->assertOk();
+        $games = $response->original->getData()['page']['props']['games'];
+        $this->assertCount(10, $games['data']);
+        $this->assertSame(10, $games['per_page']);
+
+        $response = $this->actingAs($this->admin())
+            ->get('/admin/games?per_page=999');
+
+        $games = $response->original->getData()['page']['props']['games'];
+        $this->assertSame(25, $games['per_page']);
+    }
+
+    public function test_games_index_includes_catalog_stats(): void
+    {
+        Game::query()->create([
+            'name' => 'Active Matching',
+            'routePath' => 'active-matching',
+            'engine' => 'matching',
+            'status' => GameStatus::Active,
+            'level' => GameLevel::One,
+        ]);
+        Game::query()->create([
+            'name' => 'Inactive Tracing',
+            'routePath' => 'inactive-tracing',
+            'engine' => 'tracing',
+            'status' => GameStatus::Inactive,
+            'level' => GameLevel::Two,
+        ]);
+
+        $response = $this->actingAs($this->admin())
+            ->get('/admin/games');
+
+        $response->assertOk();
+        $stats = $response->original->getData()['page']['props']['stats'];
+        $this->assertSame(2, $stats['total']);
+        $this->assertSame(1, $stats['active']);
+        $this->assertSame(1, $stats['inactive']);
+        $this->assertSame(0, $stats['draft']);
+        $this->assertSame(1, $stats['by_engine']['matching']);
+        $this->assertSame(1, $stats['by_engine']['tracing']);
+    }
+
+    public function test_admin_can_duplicate_game(): void
+    {
+        $game = Game::query()->create([
+            'name' => 'Original',
+            'routePath' => 'original-game',
+            'engine' => 'matching',
+            'status' => GameStatus::Active,
+            'level' => GameLevel::One,
+        ]);
+
+        $this->actingAs($this->admin())
+            ->post("/admin/games/{$game->routePath}/duplicate")
+            ->assertRedirect('/admin/games/original-game-copy/edit');
+
+        $copy = Game::query()->where('routePath', 'original-game-copy')->first();
+        $this->assertNotNull($copy);
+        $this->assertSame('Original (copy)', $copy->name);
+        $this->assertSame(GameStatus::Draft, $copy->status);
+        $this->assertSame(GameEngine::Matching, $copy->engine);
+    }
+
+    public function test_duplicate_game_generates_unique_route_path(): void
+    {
+        $game = Game::query()->create([
+            'name' => 'Original',
+            'routePath' => 'original-game',
+            'engine' => 'matching',
+            'status' => GameStatus::Active,
+            'level' => GameLevel::One,
+        ]);
+        Game::query()->create([
+            'name' => 'Original (copy)',
+            'routePath' => 'original-game-copy',
+            'engine' => 'matching',
+            'status' => GameStatus::Draft,
+            'level' => GameLevel::One,
+        ]);
+
+        $this->actingAs($this->admin())
+            ->post("/admin/games/{$game->routePath}/duplicate");
+
+        $copy = Game::query()->where('routePath', 'original-game-copy-2')->first();
+        $this->assertNotNull($copy);
+        $this->assertSame('Original (copy 2)', $copy->name);
+    }
+
+    public function test_bulk_action_preserves_index_filters_in_redirect(): void
+    {
+        $game = Game::query()->create([
+            'name' => 'Filtered',
+            'routePath' => 'filtered-game',
+            'engine' => 'matching',
+            'status' => GameStatus::Inactive,
+            'level' => GameLevel::One,
+        ]);
+
+        $this->actingAs($this->admin())
+            ->withHeaders(['referer' => 'http://localhost/admin/games?status=inactive&page=2'])
+            ->post('/admin/games/bulk', [
+                'action' => 'activate',
+                'ids' => [$game->id],
+            ])
+            ->assertRedirect(route('admin.games.index').'?status=inactive&page=2');
+    }
+
     public function test_voice_config_is_preserved_when_untouched_on_update(): void
     {
         $skill = $this->skill(['slug' => 'matching', 'name' => 'Matching']);

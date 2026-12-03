@@ -32,6 +32,7 @@ Route::middleware(['auth', 'verified', 'admin'])
         Route::resource('skills', SkillController::class)->except('show');
         Route::resource('scores', ScoreController::class)->except('show');
         Route::post('games/bulk', [GameController::class, 'bulk'])->name('games.bulk');
+        Route::post('games/{game}/duplicate', [GameController::class, 'duplicate'])->name('games.duplicate');
         Route::resource('games', GameController::class)->except('show');
         Route::resource('onboarding-questions', OnboardingQuestionController::class)
             ->except('show')

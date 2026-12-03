@@ -4,7 +4,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFo
  * @see app/Http/Controllers/Tracing/TracingBuilderController.php:16
  * @route '/game-builder/tracing/{game}'
  */
-export const edit = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+export const edit = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: edit.url(args, options),
     method: 'get',
 })
@@ -19,7 +19,7 @@ edit.definition = {
  * @see app/Http/Controllers/Tracing/TracingBuilderController.php:16
  * @route '/game-builder/tracing/{game}'
  */
-edit.url = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions) => {
+edit.url = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { game: args }
     }
@@ -52,7 +52,7 @@ edit.url = (args: { game: string | { routePath: string } } | [game: string | { r
  * @see app/Http/Controllers/Tracing/TracingBuilderController.php:16
  * @route '/game-builder/tracing/{game}'
  */
-edit.get = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+edit.get = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: edit.url(args, options),
     method: 'get',
 })
@@ -61,7 +61,7 @@ edit.get = (args: { game: string | { routePath: string } } | [game: string | { r
  * @see app/Http/Controllers/Tracing/TracingBuilderController.php:16
  * @route '/game-builder/tracing/{game}'
  */
-edit.head = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+edit.head = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: edit.url(args, options),
     method: 'head',
 })
@@ -71,7 +71,7 @@ edit.head = (args: { game: string | { routePath: string } } | [game: string | { 
  * @see app/Http/Controllers/Tracing/TracingBuilderController.php:16
  * @route '/game-builder/tracing/{game}'
  */
-    const editForm = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    const editForm = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
         action: edit.url(args, options),
         method: 'get',
     })
@@ -81,7 +81,7 @@ edit.head = (args: { game: string | { routePath: string } } | [game: string | { 
  * @see app/Http/Controllers/Tracing/TracingBuilderController.php:16
  * @route '/game-builder/tracing/{game}'
  */
-        editForm.get = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        editForm.get = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: edit.url(args, options),
             method: 'get',
         })
@@ -90,7 +90,7 @@ edit.head = (args: { game: string | { routePath: string } } | [game: string | { 
  * @see app/Http/Controllers/Tracing/TracingBuilderController.php:16
  * @route '/game-builder/tracing/{game}'
  */
-        editForm.head = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        editForm.head = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: edit.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'HEAD',
@@ -106,7 +106,7 @@ edit.head = (args: { game: string | { routePath: string } } | [game: string | { 
  * @see app/Http/Controllers/Tracing/TracingBuilderController.php:29
  * @route '/game-builder/tracing/{game}/preview'
  */
-export const preview = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+export const preview = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: preview.url(args, options),
     method: 'get',
 })
@@ -121,7 +121,7 @@ preview.definition = {
  * @see app/Http/Controllers/Tracing/TracingBuilderController.php:29
  * @route '/game-builder/tracing/{game}/preview'
  */
-preview.url = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions) => {
+preview.url = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { game: args }
     }
@@ -154,7 +154,7 @@ preview.url = (args: { game: string | { routePath: string } } | [game: string | 
  * @see app/Http/Controllers/Tracing/TracingBuilderController.php:29
  * @route '/game-builder/tracing/{game}/preview'
  */
-preview.get = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+preview.get = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: preview.url(args, options),
     method: 'get',
 })
@@ -163,7 +163,7 @@ preview.get = (args: { game: string | { routePath: string } } | [game: string | 
  * @see app/Http/Controllers/Tracing/TracingBuilderController.php:29
  * @route '/game-builder/tracing/{game}/preview'
  */
-preview.head = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+preview.head = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: preview.url(args, options),
     method: 'head',
 })
@@ -173,7 +173,7 @@ preview.head = (args: { game: string | { routePath: string } } | [game: string |
  * @see app/Http/Controllers/Tracing/TracingBuilderController.php:29
  * @route '/game-builder/tracing/{game}/preview'
  */
-    const previewForm = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    const previewForm = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
         action: preview.url(args, options),
         method: 'get',
     })
@@ -183,7 +183,7 @@ preview.head = (args: { game: string | { routePath: string } } | [game: string |
  * @see app/Http/Controllers/Tracing/TracingBuilderController.php:29
  * @route '/game-builder/tracing/{game}/preview'
  */
-        previewForm.get = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        previewForm.get = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: preview.url(args, options),
             method: 'get',
         })
@@ -192,7 +192,7 @@ preview.head = (args: { game: string | { routePath: string } } | [game: string |
  * @see app/Http/Controllers/Tracing/TracingBuilderController.php:29
  * @route '/game-builder/tracing/{game}/preview'
  */
-        previewForm.head = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        previewForm.head = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: preview.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'HEAD',

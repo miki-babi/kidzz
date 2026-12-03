@@ -5,7 +5,7 @@ import checks from './checks'
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:23
  * @route '/games/{game}/shading-attempts'
  */
-export const store = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const store = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(args, options),
     method: 'post',
 })
@@ -20,7 +20,7 @@ store.definition = {
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:23
  * @route '/games/{game}/shading-attempts'
  */
-store.url = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions) => {
+store.url = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { game: args }
     }
@@ -53,7 +53,7 @@ store.url = (args: { game: string | { routePath: string } } | [game: string | { 
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:23
  * @route '/games/{game}/shading-attempts'
  */
-store.post = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+store.post = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(args, options),
     method: 'post',
 })
@@ -63,7 +63,7 @@ store.post = (args: { game: string | { routePath: string } } | [game: string | {
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:23
  * @route '/games/{game}/shading-attempts'
  */
-    const storeForm = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const storeForm = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: store.url(args, options),
         method: 'post',
     })
@@ -73,7 +73,7 @@ store.post = (args: { game: string | { routePath: string } } | [game: string | {
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:23
  * @route '/games/{game}/shading-attempts'
  */
-        storeForm.post = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        storeForm.post = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: store.url(args, options),
             method: 'post',
         })
@@ -84,7 +84,7 @@ store.post = (args: { game: string | { routePath: string } } | [game: string | {
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:68
  * @route '/games/{game}/shading-attempts/{attempt}/abandon'
  */
-export const abandon = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
+export const abandon = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
     url: abandon.url(args, options),
     method: 'patch',
 })
@@ -99,7 +99,7 @@ abandon.definition = {
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:68
  * @route '/games/{game}/shading-attempts/{attempt}/abandon'
  */
-abandon.url = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions) => {
+abandon.url = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions) => {
     if (Array.isArray(args)) {
         args = {
                     game: args[0],
@@ -129,7 +129,7 @@ abandon.url = (args: { game: string | { routePath: string }, attempt: number | {
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:68
  * @route '/games/{game}/shading-attempts/{attempt}/abandon'
  */
-abandon.patch = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
+abandon.patch = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
     url: abandon.url(args, options),
     method: 'patch',
 })
@@ -139,7 +139,7 @@ abandon.patch = (args: { game: string | { routePath: string }, attempt: number |
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:68
  * @route '/games/{game}/shading-attempts/{attempt}/abandon'
  */
-    const abandonForm = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const abandonForm = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: abandon.url(args, {
                     [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                         _method: 'PATCH',
@@ -154,7 +154,7 @@ abandon.patch = (args: { game: string | { routePath: string }, attempt: number |
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:68
  * @route '/games/{game}/shading-attempts/{attempt}/abandon'
  */
-        abandonForm.patch = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        abandonForm.patch = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: abandon.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'PATCH',

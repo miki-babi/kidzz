@@ -215,7 +215,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
  * @see app/Http/Controllers/Admin/ScoreController.php:73
  * @route '/admin/scores/{score}/edit'
  */
-export const edit = (args: { score: number | { id: number } } | [score: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+export const edit = (args: { score: string | number | { id: string | number } } | [score: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: edit.url(args, options),
     method: 'get',
 })
@@ -230,7 +230,7 @@ edit.definition = {
  * @see app/Http/Controllers/Admin/ScoreController.php:73
  * @route '/admin/scores/{score}/edit'
  */
-edit.url = (args: { score: number | { id: number } } | [score: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+edit.url = (args: { score: string | number | { id: string | number } } | [score: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { score: args }
     }
@@ -263,7 +263,7 @@ edit.url = (args: { score: number | { id: number } } | [score: number | { id: nu
  * @see app/Http/Controllers/Admin/ScoreController.php:73
  * @route '/admin/scores/{score}/edit'
  */
-edit.get = (args: { score: number | { id: number } } | [score: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+edit.get = (args: { score: string | number | { id: string | number } } | [score: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: edit.url(args, options),
     method: 'get',
 })
@@ -272,7 +272,7 @@ edit.get = (args: { score: number | { id: number } } | [score: number | { id: nu
  * @see app/Http/Controllers/Admin/ScoreController.php:73
  * @route '/admin/scores/{score}/edit'
  */
-edit.head = (args: { score: number | { id: number } } | [score: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+edit.head = (args: { score: string | number | { id: string | number } } | [score: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: edit.url(args, options),
     method: 'head',
 })
@@ -282,7 +282,7 @@ edit.head = (args: { score: number | { id: number } } | [score: number | { id: n
  * @see app/Http/Controllers/Admin/ScoreController.php:73
  * @route '/admin/scores/{score}/edit'
  */
-    const editForm = (args: { score: number | { id: number } } | [score: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    const editForm = (args: { score: string | number | { id: string | number } } | [score: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
         action: edit.url(args, options),
         method: 'get',
     })
@@ -292,7 +292,7 @@ edit.head = (args: { score: number | { id: number } } | [score: number | { id: n
  * @see app/Http/Controllers/Admin/ScoreController.php:73
  * @route '/admin/scores/{score}/edit'
  */
-        editForm.get = (args: { score: number | { id: number } } | [score: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        editForm.get = (args: { score: string | number | { id: string | number } } | [score: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: edit.url(args, options),
             method: 'get',
         })
@@ -301,7 +301,7 @@ edit.head = (args: { score: number | { id: number } } | [score: number | { id: n
  * @see app/Http/Controllers/Admin/ScoreController.php:73
  * @route '/admin/scores/{score}/edit'
  */
-        editForm.head = (args: { score: number | { id: number } } | [score: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        editForm.head = (args: { score: string | number | { id: string | number } } | [score: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: edit.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'HEAD',
@@ -317,7 +317,7 @@ edit.head = (args: { score: number | { id: number } } | [score: number | { id: n
  * @see app/Http/Controllers/Admin/ScoreController.php:84
  * @route '/admin/scores/{score}'
  */
-export const update = (args: { score: number | { id: number } } | [score: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+export const update = (args: { score: string | number | { id: string | number } } | [score: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: update.url(args, options),
     method: 'put',
 })
@@ -332,7 +332,7 @@ update.definition = {
  * @see app/Http/Controllers/Admin/ScoreController.php:84
  * @route '/admin/scores/{score}'
  */
-update.url = (args: { score: number | { id: number } } | [score: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+update.url = (args: { score: string | number | { id: string | number } } | [score: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { score: args }
     }
@@ -365,7 +365,7 @@ update.url = (args: { score: number | { id: number } } | [score: number | { id: 
  * @see app/Http/Controllers/Admin/ScoreController.php:84
  * @route '/admin/scores/{score}'
  */
-update.put = (args: { score: number | { id: number } } | [score: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+update.put = (args: { score: string | number | { id: string | number } } | [score: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: update.url(args, options),
     method: 'put',
 })
@@ -374,7 +374,7 @@ update.put = (args: { score: number | { id: number } } | [score: number | { id: 
  * @see app/Http/Controllers/Admin/ScoreController.php:84
  * @route '/admin/scores/{score}'
  */
-update.patch = (args: { score: number | { id: number } } | [score: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
+update.patch = (args: { score: string | number | { id: string | number } } | [score: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
     url: update.url(args, options),
     method: 'patch',
 })
@@ -384,7 +384,7 @@ update.patch = (args: { score: number | { id: number } } | [score: number | { id
  * @see app/Http/Controllers/Admin/ScoreController.php:84
  * @route '/admin/scores/{score}'
  */
-    const updateForm = (args: { score: number | { id: number } } | [score: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const updateForm = (args: { score: string | number | { id: string | number } } | [score: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: update.url(args, {
                     [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                         _method: 'PUT',
@@ -399,7 +399,7 @@ update.patch = (args: { score: number | { id: number } } | [score: number | { id
  * @see app/Http/Controllers/Admin/ScoreController.php:84
  * @route '/admin/scores/{score}'
  */
-        updateForm.put = (args: { score: number | { id: number } } | [score: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        updateForm.put = (args: { score: string | number | { id: string | number } } | [score: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: update.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'PUT',
@@ -413,7 +413,7 @@ update.patch = (args: { score: number | { id: number } } | [score: number | { id
  * @see app/Http/Controllers/Admin/ScoreController.php:84
  * @route '/admin/scores/{score}'
  */
-        updateForm.patch = (args: { score: number | { id: number } } | [score: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        updateForm.patch = (args: { score: string | number | { id: string | number } } | [score: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: update.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'PATCH',
@@ -429,7 +429,7 @@ update.patch = (args: { score: number | { id: number } } | [score: number | { id
  * @see app/Http/Controllers/Admin/ScoreController.php:94
  * @route '/admin/scores/{score}'
  */
-export const destroy = (args: { score: number | { id: number } } | [score: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+export const destroy = (args: { score: string | number | { id: string | number } } | [score: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroy.url(args, options),
     method: 'delete',
 })
@@ -444,7 +444,7 @@ destroy.definition = {
  * @see app/Http/Controllers/Admin/ScoreController.php:94
  * @route '/admin/scores/{score}'
  */
-destroy.url = (args: { score: number | { id: number } } | [score: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+destroy.url = (args: { score: string | number | { id: string | number } } | [score: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { score: args }
     }
@@ -477,7 +477,7 @@ destroy.url = (args: { score: number | { id: number } } | [score: number | { id:
  * @see app/Http/Controllers/Admin/ScoreController.php:94
  * @route '/admin/scores/{score}'
  */
-destroy.delete = (args: { score: number | { id: number } } | [score: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+destroy.delete = (args: { score: string | number | { id: string | number } } | [score: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroy.url(args, options),
     method: 'delete',
 })
@@ -487,7 +487,7 @@ destroy.delete = (args: { score: number | { id: number } } | [score: number | { 
  * @see app/Http/Controllers/Admin/ScoreController.php:94
  * @route '/admin/scores/{score}'
  */
-    const destroyForm = (args: { score: number | { id: number } } | [score: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const destroyForm = (args: { score: string | number | { id: string | number } } | [score: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: destroy.url(args, {
                     [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                         _method: 'DELETE',
@@ -502,7 +502,7 @@ destroy.delete = (args: { score: number | { id: number } } | [score: number | { 
  * @see app/Http/Controllers/Admin/ScoreController.php:94
  * @route '/admin/scores/{score}'
  */
-        destroyForm.delete = (args: { score: number | { id: number } } | [score: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        destroyForm.delete = (args: { score: string | number | { id: string | number } } | [score: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: destroy.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'DELETE',

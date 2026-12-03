@@ -338,7 +338,7 @@ export const results = {
  * @see app/Http/Controllers/Api/GameController.php:98
  * @route '/api/v1/games/{game}'
  */
-const showc7270f2622903016f9c1f06120eefb07 = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+const showc7270f2622903016f9c1f06120eefb07 = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: showc7270f2622903016f9c1f06120eefb07.url(args, options),
     method: 'get',
 })
@@ -353,7 +353,7 @@ showc7270f2622903016f9c1f06120eefb07.definition = {
  * @see app/Http/Controllers/Api/GameController.php:98
  * @route '/api/v1/games/{game}'
  */
-showc7270f2622903016f9c1f06120eefb07.url = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions) => {
+showc7270f2622903016f9c1f06120eefb07.url = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { game: args }
     }
@@ -386,7 +386,7 @@ showc7270f2622903016f9c1f06120eefb07.url = (args: { game: string | { routePath: 
  * @see app/Http/Controllers/Api/GameController.php:98
  * @route '/api/v1/games/{game}'
  */
-showc7270f2622903016f9c1f06120eefb07.get = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+showc7270f2622903016f9c1f06120eefb07.get = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: showc7270f2622903016f9c1f06120eefb07.url(args, options),
     method: 'get',
 })
@@ -395,7 +395,7 @@ showc7270f2622903016f9c1f06120eefb07.get = (args: { game: string | { routePath: 
  * @see app/Http/Controllers/Api/GameController.php:98
  * @route '/api/v1/games/{game}'
  */
-showc7270f2622903016f9c1f06120eefb07.head = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+showc7270f2622903016f9c1f06120eefb07.head = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: showc7270f2622903016f9c1f06120eefb07.url(args, options),
     method: 'head',
 })
@@ -405,7 +405,7 @@ showc7270f2622903016f9c1f06120eefb07.head = (args: { game: string | { routePath:
  * @see app/Http/Controllers/Api/GameController.php:98
  * @route '/api/v1/games/{game}'
  */
-    const showc7270f2622903016f9c1f06120eefb07Form = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    const showc7270f2622903016f9c1f06120eefb07Form = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
         action: showc7270f2622903016f9c1f06120eefb07.url(args, options),
         method: 'get',
     })
@@ -415,7 +415,7 @@ showc7270f2622903016f9c1f06120eefb07.head = (args: { game: string | { routePath:
  * @see app/Http/Controllers/Api/GameController.php:98
  * @route '/api/v1/games/{game}'
  */
-        showc7270f2622903016f9c1f06120eefb07Form.get = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        showc7270f2622903016f9c1f06120eefb07Form.get = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: showc7270f2622903016f9c1f06120eefb07.url(args, options),
             method: 'get',
         })
@@ -424,7 +424,7 @@ showc7270f2622903016f9c1f06120eefb07.head = (args: { game: string | { routePath:
  * @see app/Http/Controllers/Api/GameController.php:98
  * @route '/api/v1/games/{game}'
  */
-        showc7270f2622903016f9c1f06120eefb07Form.head = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        showc7270f2622903016f9c1f06120eefb07Form.head = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: showc7270f2622903016f9c1f06120eefb07.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'HEAD',
@@ -440,7 +440,7 @@ showc7270f2622903016f9c1f06120eefb07.head = (args: { game: string | { routePath:
  * @see app/Http/Controllers/Api/GameController.php:98
  * @route '/api/games/{game}'
  */
-const show23650a124bfc6c2420b18ff039c53a6b = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+const show23650a124bfc6c2420b18ff039c53a6b = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: show23650a124bfc6c2420b18ff039c53a6b.url(args, options),
     method: 'get',
 })
@@ -455,7 +455,7 @@ show23650a124bfc6c2420b18ff039c53a6b.definition = {
  * @see app/Http/Controllers/Api/GameController.php:98
  * @route '/api/games/{game}'
  */
-show23650a124bfc6c2420b18ff039c53a6b.url = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions) => {
+show23650a124bfc6c2420b18ff039c53a6b.url = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { game: args }
     }
@@ -488,7 +488,7 @@ show23650a124bfc6c2420b18ff039c53a6b.url = (args: { game: string | { routePath: 
  * @see app/Http/Controllers/Api/GameController.php:98
  * @route '/api/games/{game}'
  */
-show23650a124bfc6c2420b18ff039c53a6b.get = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+show23650a124bfc6c2420b18ff039c53a6b.get = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: show23650a124bfc6c2420b18ff039c53a6b.url(args, options),
     method: 'get',
 })
@@ -497,7 +497,7 @@ show23650a124bfc6c2420b18ff039c53a6b.get = (args: { game: string | { routePath: 
  * @see app/Http/Controllers/Api/GameController.php:98
  * @route '/api/games/{game}'
  */
-show23650a124bfc6c2420b18ff039c53a6b.head = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+show23650a124bfc6c2420b18ff039c53a6b.head = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: show23650a124bfc6c2420b18ff039c53a6b.url(args, options),
     method: 'head',
 })
@@ -507,7 +507,7 @@ show23650a124bfc6c2420b18ff039c53a6b.head = (args: { game: string | { routePath:
  * @see app/Http/Controllers/Api/GameController.php:98
  * @route '/api/games/{game}'
  */
-    const show23650a124bfc6c2420b18ff039c53a6bForm = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    const show23650a124bfc6c2420b18ff039c53a6bForm = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
         action: show23650a124bfc6c2420b18ff039c53a6b.url(args, options),
         method: 'get',
     })
@@ -517,7 +517,7 @@ show23650a124bfc6c2420b18ff039c53a6b.head = (args: { game: string | { routePath:
  * @see app/Http/Controllers/Api/GameController.php:98
  * @route '/api/games/{game}'
  */
-        show23650a124bfc6c2420b18ff039c53a6bForm.get = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        show23650a124bfc6c2420b18ff039c53a6bForm.get = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: show23650a124bfc6c2420b18ff039c53a6b.url(args, options),
             method: 'get',
         })
@@ -526,7 +526,7 @@ show23650a124bfc6c2420b18ff039c53a6b.head = (args: { game: string | { routePath:
  * @see app/Http/Controllers/Api/GameController.php:98
  * @route '/api/games/{game}'
  */
-        show23650a124bfc6c2420b18ff039c53a6bForm.head = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        show23650a124bfc6c2420b18ff039c53a6bForm.head = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: show23650a124bfc6c2420b18ff039c53a6b.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'HEAD',
@@ -553,7 +553,7 @@ export const show = {
  * @see app/Http/Controllers/Api/GameController.php:138
  * @route '/api/v1/games/{game}/result'
  */
-const storeResult953ebd5f6d48fda9b1a5845a85e7f585 = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+const storeResult953ebd5f6d48fda9b1a5845a85e7f585 = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: storeResult953ebd5f6d48fda9b1a5845a85e7f585.url(args, options),
     method: 'post',
 })
@@ -568,7 +568,7 @@ storeResult953ebd5f6d48fda9b1a5845a85e7f585.definition = {
  * @see app/Http/Controllers/Api/GameController.php:138
  * @route '/api/v1/games/{game}/result'
  */
-storeResult953ebd5f6d48fda9b1a5845a85e7f585.url = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions) => {
+storeResult953ebd5f6d48fda9b1a5845a85e7f585.url = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { game: args }
     }
@@ -601,7 +601,7 @@ storeResult953ebd5f6d48fda9b1a5845a85e7f585.url = (args: { game: string | { rout
  * @see app/Http/Controllers/Api/GameController.php:138
  * @route '/api/v1/games/{game}/result'
  */
-storeResult953ebd5f6d48fda9b1a5845a85e7f585.post = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+storeResult953ebd5f6d48fda9b1a5845a85e7f585.post = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: storeResult953ebd5f6d48fda9b1a5845a85e7f585.url(args, options),
     method: 'post',
 })
@@ -611,7 +611,7 @@ storeResult953ebd5f6d48fda9b1a5845a85e7f585.post = (args: { game: string | { rou
  * @see app/Http/Controllers/Api/GameController.php:138
  * @route '/api/v1/games/{game}/result'
  */
-    const storeResult953ebd5f6d48fda9b1a5845a85e7f585Form = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const storeResult953ebd5f6d48fda9b1a5845a85e7f585Form = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: storeResult953ebd5f6d48fda9b1a5845a85e7f585.url(args, options),
         method: 'post',
     })
@@ -621,7 +621,7 @@ storeResult953ebd5f6d48fda9b1a5845a85e7f585.post = (args: { game: string | { rou
  * @see app/Http/Controllers/Api/GameController.php:138
  * @route '/api/v1/games/{game}/result'
  */
-        storeResult953ebd5f6d48fda9b1a5845a85e7f585Form.post = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        storeResult953ebd5f6d48fda9b1a5845a85e7f585Form.post = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: storeResult953ebd5f6d48fda9b1a5845a85e7f585.url(args, options),
             method: 'post',
         })
@@ -632,7 +632,7 @@ storeResult953ebd5f6d48fda9b1a5845a85e7f585.post = (args: { game: string | { rou
  * @see app/Http/Controllers/Api/GameController.php:138
  * @route '/api/games/{game}/result'
  */
-const storeResultcc0102561b1625b05755deaff0b8d7bb = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+const storeResultcc0102561b1625b05755deaff0b8d7bb = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: storeResultcc0102561b1625b05755deaff0b8d7bb.url(args, options),
     method: 'post',
 })
@@ -647,7 +647,7 @@ storeResultcc0102561b1625b05755deaff0b8d7bb.definition = {
  * @see app/Http/Controllers/Api/GameController.php:138
  * @route '/api/games/{game}/result'
  */
-storeResultcc0102561b1625b05755deaff0b8d7bb.url = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions) => {
+storeResultcc0102561b1625b05755deaff0b8d7bb.url = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { game: args }
     }
@@ -680,7 +680,7 @@ storeResultcc0102561b1625b05755deaff0b8d7bb.url = (args: { game: string | { rout
  * @see app/Http/Controllers/Api/GameController.php:138
  * @route '/api/games/{game}/result'
  */
-storeResultcc0102561b1625b05755deaff0b8d7bb.post = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+storeResultcc0102561b1625b05755deaff0b8d7bb.post = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: storeResultcc0102561b1625b05755deaff0b8d7bb.url(args, options),
     method: 'post',
 })
@@ -690,7 +690,7 @@ storeResultcc0102561b1625b05755deaff0b8d7bb.post = (args: { game: string | { rou
  * @see app/Http/Controllers/Api/GameController.php:138
  * @route '/api/games/{game}/result'
  */
-    const storeResultcc0102561b1625b05755deaff0b8d7bbForm = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const storeResultcc0102561b1625b05755deaff0b8d7bbForm = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: storeResultcc0102561b1625b05755deaff0b8d7bb.url(args, options),
         method: 'post',
     })
@@ -700,7 +700,7 @@ storeResultcc0102561b1625b05755deaff0b8d7bb.post = (args: { game: string | { rou
  * @see app/Http/Controllers/Api/GameController.php:138
  * @route '/api/games/{game}/result'
  */
-        storeResultcc0102561b1625b05755deaff0b8d7bbForm.post = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        storeResultcc0102561b1625b05755deaff0b8d7bbForm.post = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: storeResultcc0102561b1625b05755deaff0b8d7bb.url(args, options),
             method: 'post',
         })
@@ -722,7 +722,7 @@ export const storeResult = {
  * @see app/Http/Controllers/Api/GameController.php:111
  * @route '/api/v1/games/{game}/hint-used'
  */
-const markHintUsed0208a1c3450d63950d815f1c012c1a41 = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+const markHintUsed0208a1c3450d63950d815f1c012c1a41 = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: markHintUsed0208a1c3450d63950d815f1c012c1a41.url(args, options),
     method: 'post',
 })
@@ -737,7 +737,7 @@ markHintUsed0208a1c3450d63950d815f1c012c1a41.definition = {
  * @see app/Http/Controllers/Api/GameController.php:111
  * @route '/api/v1/games/{game}/hint-used'
  */
-markHintUsed0208a1c3450d63950d815f1c012c1a41.url = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions) => {
+markHintUsed0208a1c3450d63950d815f1c012c1a41.url = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { game: args }
     }
@@ -770,7 +770,7 @@ markHintUsed0208a1c3450d63950d815f1c012c1a41.url = (args: { game: string | { rou
  * @see app/Http/Controllers/Api/GameController.php:111
  * @route '/api/v1/games/{game}/hint-used'
  */
-markHintUsed0208a1c3450d63950d815f1c012c1a41.post = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+markHintUsed0208a1c3450d63950d815f1c012c1a41.post = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: markHintUsed0208a1c3450d63950d815f1c012c1a41.url(args, options),
     method: 'post',
 })
@@ -780,7 +780,7 @@ markHintUsed0208a1c3450d63950d815f1c012c1a41.post = (args: { game: string | { ro
  * @see app/Http/Controllers/Api/GameController.php:111
  * @route '/api/v1/games/{game}/hint-used'
  */
-    const markHintUsed0208a1c3450d63950d815f1c012c1a41Form = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const markHintUsed0208a1c3450d63950d815f1c012c1a41Form = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: markHintUsed0208a1c3450d63950d815f1c012c1a41.url(args, options),
         method: 'post',
     })
@@ -790,7 +790,7 @@ markHintUsed0208a1c3450d63950d815f1c012c1a41.post = (args: { game: string | { ro
  * @see app/Http/Controllers/Api/GameController.php:111
  * @route '/api/v1/games/{game}/hint-used'
  */
-        markHintUsed0208a1c3450d63950d815f1c012c1a41Form.post = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        markHintUsed0208a1c3450d63950d815f1c012c1a41Form.post = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: markHintUsed0208a1c3450d63950d815f1c012c1a41.url(args, options),
             method: 'post',
         })
@@ -801,7 +801,7 @@ markHintUsed0208a1c3450d63950d815f1c012c1a41.post = (args: { game: string | { ro
  * @see app/Http/Controllers/Api/GameController.php:111
  * @route '/api/games/{game}/hint-used'
  */
-const markHintUsed6598b731b71dc95caec24a212d65e10e = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+const markHintUsed6598b731b71dc95caec24a212d65e10e = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: markHintUsed6598b731b71dc95caec24a212d65e10e.url(args, options),
     method: 'post',
 })
@@ -816,7 +816,7 @@ markHintUsed6598b731b71dc95caec24a212d65e10e.definition = {
  * @see app/Http/Controllers/Api/GameController.php:111
  * @route '/api/games/{game}/hint-used'
  */
-markHintUsed6598b731b71dc95caec24a212d65e10e.url = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions) => {
+markHintUsed6598b731b71dc95caec24a212d65e10e.url = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { game: args }
     }
@@ -849,7 +849,7 @@ markHintUsed6598b731b71dc95caec24a212d65e10e.url = (args: { game: string | { rou
  * @see app/Http/Controllers/Api/GameController.php:111
  * @route '/api/games/{game}/hint-used'
  */
-markHintUsed6598b731b71dc95caec24a212d65e10e.post = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+markHintUsed6598b731b71dc95caec24a212d65e10e.post = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: markHintUsed6598b731b71dc95caec24a212d65e10e.url(args, options),
     method: 'post',
 })
@@ -859,7 +859,7 @@ markHintUsed6598b731b71dc95caec24a212d65e10e.post = (args: { game: string | { ro
  * @see app/Http/Controllers/Api/GameController.php:111
  * @route '/api/games/{game}/hint-used'
  */
-    const markHintUsed6598b731b71dc95caec24a212d65e10eForm = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const markHintUsed6598b731b71dc95caec24a212d65e10eForm = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: markHintUsed6598b731b71dc95caec24a212d65e10e.url(args, options),
         method: 'post',
     })
@@ -869,7 +869,7 @@ markHintUsed6598b731b71dc95caec24a212d65e10e.post = (args: { game: string | { ro
  * @see app/Http/Controllers/Api/GameController.php:111
  * @route '/api/games/{game}/hint-used'
  */
-        markHintUsed6598b731b71dc95caec24a212d65e10eForm.post = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        markHintUsed6598b731b71dc95caec24a212d65e10eForm.post = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: markHintUsed6598b731b71dc95caec24a212d65e10e.url(args, options),
             method: 'post',
         })

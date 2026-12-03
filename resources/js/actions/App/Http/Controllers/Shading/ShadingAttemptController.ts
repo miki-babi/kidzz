@@ -4,7 +4,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFo
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:23
  * @route '/api/v1/games/{game}/shading-attempts'
  */
-const storef68d2ea772e978c16d78837baa75aa7c = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+const storef68d2ea772e978c16d78837baa75aa7c = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: storef68d2ea772e978c16d78837baa75aa7c.url(args, options),
     method: 'post',
 })
@@ -19,7 +19,7 @@ storef68d2ea772e978c16d78837baa75aa7c.definition = {
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:23
  * @route '/api/v1/games/{game}/shading-attempts'
  */
-storef68d2ea772e978c16d78837baa75aa7c.url = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions) => {
+storef68d2ea772e978c16d78837baa75aa7c.url = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { game: args }
     }
@@ -52,7 +52,7 @@ storef68d2ea772e978c16d78837baa75aa7c.url = (args: { game: string | { routePath:
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:23
  * @route '/api/v1/games/{game}/shading-attempts'
  */
-storef68d2ea772e978c16d78837baa75aa7c.post = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+storef68d2ea772e978c16d78837baa75aa7c.post = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: storef68d2ea772e978c16d78837baa75aa7c.url(args, options),
     method: 'post',
 })
@@ -62,7 +62,7 @@ storef68d2ea772e978c16d78837baa75aa7c.post = (args: { game: string | { routePath
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:23
  * @route '/api/v1/games/{game}/shading-attempts'
  */
-    const storef68d2ea772e978c16d78837baa75aa7cForm = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const storef68d2ea772e978c16d78837baa75aa7cForm = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: storef68d2ea772e978c16d78837baa75aa7c.url(args, options),
         method: 'post',
     })
@@ -72,7 +72,7 @@ storef68d2ea772e978c16d78837baa75aa7c.post = (args: { game: string | { routePath
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:23
  * @route '/api/v1/games/{game}/shading-attempts'
  */
-        storef68d2ea772e978c16d78837baa75aa7cForm.post = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        storef68d2ea772e978c16d78837baa75aa7cForm.post = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: storef68d2ea772e978c16d78837baa75aa7c.url(args, options),
             method: 'post',
         })
@@ -83,7 +83,7 @@ storef68d2ea772e978c16d78837baa75aa7c.post = (args: { game: string | { routePath
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:23
  * @route '/games/{game}/shading-attempts'
  */
-const store8850fe5f6c8f6ddf3f18285ac3d03f89 = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+const store8850fe5f6c8f6ddf3f18285ac3d03f89 = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store8850fe5f6c8f6ddf3f18285ac3d03f89.url(args, options),
     method: 'post',
 })
@@ -98,7 +98,7 @@ store8850fe5f6c8f6ddf3f18285ac3d03f89.definition = {
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:23
  * @route '/games/{game}/shading-attempts'
  */
-store8850fe5f6c8f6ddf3f18285ac3d03f89.url = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions) => {
+store8850fe5f6c8f6ddf3f18285ac3d03f89.url = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { game: args }
     }
@@ -131,7 +131,7 @@ store8850fe5f6c8f6ddf3f18285ac3d03f89.url = (args: { game: string | { routePath:
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:23
  * @route '/games/{game}/shading-attempts'
  */
-store8850fe5f6c8f6ddf3f18285ac3d03f89.post = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+store8850fe5f6c8f6ddf3f18285ac3d03f89.post = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store8850fe5f6c8f6ddf3f18285ac3d03f89.url(args, options),
     method: 'post',
 })
@@ -141,7 +141,7 @@ store8850fe5f6c8f6ddf3f18285ac3d03f89.post = (args: { game: string | { routePath
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:23
  * @route '/games/{game}/shading-attempts'
  */
-    const store8850fe5f6c8f6ddf3f18285ac3d03f89Form = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const store8850fe5f6c8f6ddf3f18285ac3d03f89Form = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: store8850fe5f6c8f6ddf3f18285ac3d03f89.url(args, options),
         method: 'post',
     })
@@ -151,7 +151,7 @@ store8850fe5f6c8f6ddf3f18285ac3d03f89.post = (args: { game: string | { routePath
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:23
  * @route '/games/{game}/shading-attempts'
  */
-        store8850fe5f6c8f6ddf3f18285ac3d03f89Form.post = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        store8850fe5f6c8f6ddf3f18285ac3d03f89Form.post = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: store8850fe5f6c8f6ddf3f18285ac3d03f89.url(args, options),
             method: 'post',
         })
@@ -162,7 +162,7 @@ store8850fe5f6c8f6ddf3f18285ac3d03f89.post = (args: { game: string | { routePath
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:23
  * @route '/api/games/{game}/shading-attempts'
  */
-const store806cf15b89cc132b5bd8fe488ed171e9 = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+const store806cf15b89cc132b5bd8fe488ed171e9 = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store806cf15b89cc132b5bd8fe488ed171e9.url(args, options),
     method: 'post',
 })
@@ -177,7 +177,7 @@ store806cf15b89cc132b5bd8fe488ed171e9.definition = {
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:23
  * @route '/api/games/{game}/shading-attempts'
  */
-store806cf15b89cc132b5bd8fe488ed171e9.url = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions) => {
+store806cf15b89cc132b5bd8fe488ed171e9.url = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { game: args }
     }
@@ -210,7 +210,7 @@ store806cf15b89cc132b5bd8fe488ed171e9.url = (args: { game: string | { routePath:
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:23
  * @route '/api/games/{game}/shading-attempts'
  */
-store806cf15b89cc132b5bd8fe488ed171e9.post = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+store806cf15b89cc132b5bd8fe488ed171e9.post = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store806cf15b89cc132b5bd8fe488ed171e9.url(args, options),
     method: 'post',
 })
@@ -220,7 +220,7 @@ store806cf15b89cc132b5bd8fe488ed171e9.post = (args: { game: string | { routePath
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:23
  * @route '/api/games/{game}/shading-attempts'
  */
-    const store806cf15b89cc132b5bd8fe488ed171e9Form = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const store806cf15b89cc132b5bd8fe488ed171e9Form = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: store806cf15b89cc132b5bd8fe488ed171e9.url(args, options),
         method: 'post',
     })
@@ -230,7 +230,7 @@ store806cf15b89cc132b5bd8fe488ed171e9.post = (args: { game: string | { routePath
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:23
  * @route '/api/games/{game}/shading-attempts'
  */
-        store806cf15b89cc132b5bd8fe488ed171e9Form.post = (args: { game: string | { routePath: string } } | [game: string | { routePath: string } ] | string | { routePath: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        store806cf15b89cc132b5bd8fe488ed171e9Form.post = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: store806cf15b89cc132b5bd8fe488ed171e9.url(args, options),
             method: 'post',
         })
@@ -253,7 +253,7 @@ export const store = {
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:40
  * @route '/api/v1/games/{game}/shading-attempts/{attempt}/checks'
  */
-const storeCheck9bece7d743c50eb9ede0e500d05a6d77 = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+const storeCheck9bece7d743c50eb9ede0e500d05a6d77 = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: storeCheck9bece7d743c50eb9ede0e500d05a6d77.url(args, options),
     method: 'post',
 })
@@ -268,7 +268,7 @@ storeCheck9bece7d743c50eb9ede0e500d05a6d77.definition = {
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:40
  * @route '/api/v1/games/{game}/shading-attempts/{attempt}/checks'
  */
-storeCheck9bece7d743c50eb9ede0e500d05a6d77.url = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions) => {
+storeCheck9bece7d743c50eb9ede0e500d05a6d77.url = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions) => {
     if (Array.isArray(args)) {
         args = {
                     game: args[0],
@@ -298,7 +298,7 @@ storeCheck9bece7d743c50eb9ede0e500d05a6d77.url = (args: { game: string | { route
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:40
  * @route '/api/v1/games/{game}/shading-attempts/{attempt}/checks'
  */
-storeCheck9bece7d743c50eb9ede0e500d05a6d77.post = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+storeCheck9bece7d743c50eb9ede0e500d05a6d77.post = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: storeCheck9bece7d743c50eb9ede0e500d05a6d77.url(args, options),
     method: 'post',
 })
@@ -308,7 +308,7 @@ storeCheck9bece7d743c50eb9ede0e500d05a6d77.post = (args: { game: string | { rout
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:40
  * @route '/api/v1/games/{game}/shading-attempts/{attempt}/checks'
  */
-    const storeCheck9bece7d743c50eb9ede0e500d05a6d77Form = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const storeCheck9bece7d743c50eb9ede0e500d05a6d77Form = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: storeCheck9bece7d743c50eb9ede0e500d05a6d77.url(args, options),
         method: 'post',
     })
@@ -318,7 +318,7 @@ storeCheck9bece7d743c50eb9ede0e500d05a6d77.post = (args: { game: string | { rout
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:40
  * @route '/api/v1/games/{game}/shading-attempts/{attempt}/checks'
  */
-        storeCheck9bece7d743c50eb9ede0e500d05a6d77Form.post = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        storeCheck9bece7d743c50eb9ede0e500d05a6d77Form.post = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: storeCheck9bece7d743c50eb9ede0e500d05a6d77.url(args, options),
             method: 'post',
         })
@@ -329,7 +329,7 @@ storeCheck9bece7d743c50eb9ede0e500d05a6d77.post = (args: { game: string | { rout
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:40
  * @route '/games/{game}/shading-attempts/{attempt}/checks'
  */
-const storeCheck86ef8278e003f57cf1147fdd3b6afb45 = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+const storeCheck86ef8278e003f57cf1147fdd3b6afb45 = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: storeCheck86ef8278e003f57cf1147fdd3b6afb45.url(args, options),
     method: 'post',
 })
@@ -344,7 +344,7 @@ storeCheck86ef8278e003f57cf1147fdd3b6afb45.definition = {
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:40
  * @route '/games/{game}/shading-attempts/{attempt}/checks'
  */
-storeCheck86ef8278e003f57cf1147fdd3b6afb45.url = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions) => {
+storeCheck86ef8278e003f57cf1147fdd3b6afb45.url = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions) => {
     if (Array.isArray(args)) {
         args = {
                     game: args[0],
@@ -374,7 +374,7 @@ storeCheck86ef8278e003f57cf1147fdd3b6afb45.url = (args: { game: string | { route
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:40
  * @route '/games/{game}/shading-attempts/{attempt}/checks'
  */
-storeCheck86ef8278e003f57cf1147fdd3b6afb45.post = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+storeCheck86ef8278e003f57cf1147fdd3b6afb45.post = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: storeCheck86ef8278e003f57cf1147fdd3b6afb45.url(args, options),
     method: 'post',
 })
@@ -384,7 +384,7 @@ storeCheck86ef8278e003f57cf1147fdd3b6afb45.post = (args: { game: string | { rout
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:40
  * @route '/games/{game}/shading-attempts/{attempt}/checks'
  */
-    const storeCheck86ef8278e003f57cf1147fdd3b6afb45Form = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const storeCheck86ef8278e003f57cf1147fdd3b6afb45Form = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: storeCheck86ef8278e003f57cf1147fdd3b6afb45.url(args, options),
         method: 'post',
     })
@@ -394,7 +394,7 @@ storeCheck86ef8278e003f57cf1147fdd3b6afb45.post = (args: { game: string | { rout
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:40
  * @route '/games/{game}/shading-attempts/{attempt}/checks'
  */
-        storeCheck86ef8278e003f57cf1147fdd3b6afb45Form.post = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        storeCheck86ef8278e003f57cf1147fdd3b6afb45Form.post = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: storeCheck86ef8278e003f57cf1147fdd3b6afb45.url(args, options),
             method: 'post',
         })
@@ -405,7 +405,7 @@ storeCheck86ef8278e003f57cf1147fdd3b6afb45.post = (args: { game: string | { rout
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:40
  * @route '/api/games/{game}/shading-attempts/{attempt}/checks'
  */
-const storeCheck280a586d4536f6990ac9660b68578c06 = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+const storeCheck280a586d4536f6990ac9660b68578c06 = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: storeCheck280a586d4536f6990ac9660b68578c06.url(args, options),
     method: 'post',
 })
@@ -420,7 +420,7 @@ storeCheck280a586d4536f6990ac9660b68578c06.definition = {
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:40
  * @route '/api/games/{game}/shading-attempts/{attempt}/checks'
  */
-storeCheck280a586d4536f6990ac9660b68578c06.url = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions) => {
+storeCheck280a586d4536f6990ac9660b68578c06.url = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions) => {
     if (Array.isArray(args)) {
         args = {
                     game: args[0],
@@ -450,7 +450,7 @@ storeCheck280a586d4536f6990ac9660b68578c06.url = (args: { game: string | { route
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:40
  * @route '/api/games/{game}/shading-attempts/{attempt}/checks'
  */
-storeCheck280a586d4536f6990ac9660b68578c06.post = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+storeCheck280a586d4536f6990ac9660b68578c06.post = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: storeCheck280a586d4536f6990ac9660b68578c06.url(args, options),
     method: 'post',
 })
@@ -460,7 +460,7 @@ storeCheck280a586d4536f6990ac9660b68578c06.post = (args: { game: string | { rout
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:40
  * @route '/api/games/{game}/shading-attempts/{attempt}/checks'
  */
-    const storeCheck280a586d4536f6990ac9660b68578c06Form = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const storeCheck280a586d4536f6990ac9660b68578c06Form = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: storeCheck280a586d4536f6990ac9660b68578c06.url(args, options),
         method: 'post',
     })
@@ -470,7 +470,7 @@ storeCheck280a586d4536f6990ac9660b68578c06.post = (args: { game: string | { rout
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:40
  * @route '/api/games/{game}/shading-attempts/{attempt}/checks'
  */
-        storeCheck280a586d4536f6990ac9660b68578c06Form.post = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        storeCheck280a586d4536f6990ac9660b68578c06Form.post = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: storeCheck280a586d4536f6990ac9660b68578c06.url(args, options),
             method: 'post',
         })
@@ -493,7 +493,7 @@ export const storeCheck = {
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:68
  * @route '/api/v1/games/{game}/shading-attempts/{attempt}/abandon'
  */
-const abandonb85739871583fbc07b49745980ccb8f4 = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
+const abandonb85739871583fbc07b49745980ccb8f4 = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
     url: abandonb85739871583fbc07b49745980ccb8f4.url(args, options),
     method: 'patch',
 })
@@ -508,7 +508,7 @@ abandonb85739871583fbc07b49745980ccb8f4.definition = {
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:68
  * @route '/api/v1/games/{game}/shading-attempts/{attempt}/abandon'
  */
-abandonb85739871583fbc07b49745980ccb8f4.url = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions) => {
+abandonb85739871583fbc07b49745980ccb8f4.url = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions) => {
     if (Array.isArray(args)) {
         args = {
                     game: args[0],
@@ -538,7 +538,7 @@ abandonb85739871583fbc07b49745980ccb8f4.url = (args: { game: string | { routePat
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:68
  * @route '/api/v1/games/{game}/shading-attempts/{attempt}/abandon'
  */
-abandonb85739871583fbc07b49745980ccb8f4.patch = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
+abandonb85739871583fbc07b49745980ccb8f4.patch = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
     url: abandonb85739871583fbc07b49745980ccb8f4.url(args, options),
     method: 'patch',
 })
@@ -548,7 +548,7 @@ abandonb85739871583fbc07b49745980ccb8f4.patch = (args: { game: string | { routeP
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:68
  * @route '/api/v1/games/{game}/shading-attempts/{attempt}/abandon'
  */
-    const abandonb85739871583fbc07b49745980ccb8f4Form = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const abandonb85739871583fbc07b49745980ccb8f4Form = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: abandonb85739871583fbc07b49745980ccb8f4.url(args, {
                     [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                         _method: 'PATCH',
@@ -563,7 +563,7 @@ abandonb85739871583fbc07b49745980ccb8f4.patch = (args: { game: string | { routeP
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:68
  * @route '/api/v1/games/{game}/shading-attempts/{attempt}/abandon'
  */
-        abandonb85739871583fbc07b49745980ccb8f4Form.patch = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        abandonb85739871583fbc07b49745980ccb8f4Form.patch = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: abandonb85739871583fbc07b49745980ccb8f4.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'PATCH',
@@ -579,7 +579,7 @@ abandonb85739871583fbc07b49745980ccb8f4.patch = (args: { game: string | { routeP
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:68
  * @route '/games/{game}/shading-attempts/{attempt}/abandon'
  */
-const abandonb482d9a958d3210b5ede213f07337121 = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
+const abandonb482d9a958d3210b5ede213f07337121 = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
     url: abandonb482d9a958d3210b5ede213f07337121.url(args, options),
     method: 'patch',
 })
@@ -594,7 +594,7 @@ abandonb482d9a958d3210b5ede213f07337121.definition = {
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:68
  * @route '/games/{game}/shading-attempts/{attempt}/abandon'
  */
-abandonb482d9a958d3210b5ede213f07337121.url = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions) => {
+abandonb482d9a958d3210b5ede213f07337121.url = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions) => {
     if (Array.isArray(args)) {
         args = {
                     game: args[0],
@@ -624,7 +624,7 @@ abandonb482d9a958d3210b5ede213f07337121.url = (args: { game: string | { routePat
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:68
  * @route '/games/{game}/shading-attempts/{attempt}/abandon'
  */
-abandonb482d9a958d3210b5ede213f07337121.patch = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
+abandonb482d9a958d3210b5ede213f07337121.patch = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
     url: abandonb482d9a958d3210b5ede213f07337121.url(args, options),
     method: 'patch',
 })
@@ -634,7 +634,7 @@ abandonb482d9a958d3210b5ede213f07337121.patch = (args: { game: string | { routeP
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:68
  * @route '/games/{game}/shading-attempts/{attempt}/abandon'
  */
-    const abandonb482d9a958d3210b5ede213f07337121Form = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const abandonb482d9a958d3210b5ede213f07337121Form = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: abandonb482d9a958d3210b5ede213f07337121.url(args, {
                     [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                         _method: 'PATCH',
@@ -649,7 +649,7 @@ abandonb482d9a958d3210b5ede213f07337121.patch = (args: { game: string | { routeP
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:68
  * @route '/games/{game}/shading-attempts/{attempt}/abandon'
  */
-        abandonb482d9a958d3210b5ede213f07337121Form.patch = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        abandonb482d9a958d3210b5ede213f07337121Form.patch = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: abandonb482d9a958d3210b5ede213f07337121.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'PATCH',
@@ -665,7 +665,7 @@ abandonb482d9a958d3210b5ede213f07337121.patch = (args: { game: string | { routeP
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:68
  * @route '/api/games/{game}/shading-attempts/{attempt}/abandon'
  */
-const abandone45abfcf7111a8c1d5f08695e28af165 = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
+const abandone45abfcf7111a8c1d5f08695e28af165 = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
     url: abandone45abfcf7111a8c1d5f08695e28af165.url(args, options),
     method: 'patch',
 })
@@ -680,7 +680,7 @@ abandone45abfcf7111a8c1d5f08695e28af165.definition = {
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:68
  * @route '/api/games/{game}/shading-attempts/{attempt}/abandon'
  */
-abandone45abfcf7111a8c1d5f08695e28af165.url = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions) => {
+abandone45abfcf7111a8c1d5f08695e28af165.url = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions) => {
     if (Array.isArray(args)) {
         args = {
                     game: args[0],
@@ -710,7 +710,7 @@ abandone45abfcf7111a8c1d5f08695e28af165.url = (args: { game: string | { routePat
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:68
  * @route '/api/games/{game}/shading-attempts/{attempt}/abandon'
  */
-abandone45abfcf7111a8c1d5f08695e28af165.patch = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
+abandone45abfcf7111a8c1d5f08695e28af165.patch = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
     url: abandone45abfcf7111a8c1d5f08695e28af165.url(args, options),
     method: 'patch',
 })
@@ -720,7 +720,7 @@ abandone45abfcf7111a8c1d5f08695e28af165.patch = (args: { game: string | { routeP
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:68
  * @route '/api/games/{game}/shading-attempts/{attempt}/abandon'
  */
-    const abandone45abfcf7111a8c1d5f08695e28af165Form = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const abandone45abfcf7111a8c1d5f08695e28af165Form = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: abandone45abfcf7111a8c1d5f08695e28af165.url(args, {
                     [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                         _method: 'PATCH',
@@ -735,7 +735,7 @@ abandone45abfcf7111a8c1d5f08695e28af165.patch = (args: { game: string | { routeP
  * @see app/Http/Controllers/Shading/ShadingAttemptController.php:68
  * @route '/api/games/{game}/shading-attempts/{attempt}/abandon'
  */
-        abandone45abfcf7111a8c1d5f08695e28af165Form.patch = (args: { game: string | { routePath: string }, attempt: number | { id: number } } | [game: string | { routePath: string }, attempt: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        abandone45abfcf7111a8c1d5f08695e28af165Form.patch = (args: { game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } } | [game: string | number | { routePath: string | number }, attempt: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: abandone45abfcf7111a8c1d5f08695e28af165.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'PATCH',

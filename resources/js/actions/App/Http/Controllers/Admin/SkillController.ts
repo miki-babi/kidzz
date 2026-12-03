@@ -215,7 +215,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
  * @see app/Http/Controllers/Admin/SkillController.php:71
  * @route '/admin/skills/{skill}/edit'
  */
-export const edit = (args: { skill: number | { id: number } } | [skill: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+export const edit = (args: { skill: string | number | { id: string | number } } | [skill: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: edit.url(args, options),
     method: 'get',
 })
@@ -230,7 +230,7 @@ edit.definition = {
  * @see app/Http/Controllers/Admin/SkillController.php:71
  * @route '/admin/skills/{skill}/edit'
  */
-edit.url = (args: { skill: number | { id: number } } | [skill: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+edit.url = (args: { skill: string | number | { id: string | number } } | [skill: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { skill: args }
     }
@@ -263,7 +263,7 @@ edit.url = (args: { skill: number | { id: number } } | [skill: number | { id: nu
  * @see app/Http/Controllers/Admin/SkillController.php:71
  * @route '/admin/skills/{skill}/edit'
  */
-edit.get = (args: { skill: number | { id: number } } | [skill: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+edit.get = (args: { skill: string | number | { id: string | number } } | [skill: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: edit.url(args, options),
     method: 'get',
 })
@@ -272,7 +272,7 @@ edit.get = (args: { skill: number | { id: number } } | [skill: number | { id: nu
  * @see app/Http/Controllers/Admin/SkillController.php:71
  * @route '/admin/skills/{skill}/edit'
  */
-edit.head = (args: { skill: number | { id: number } } | [skill: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+edit.head = (args: { skill: string | number | { id: string | number } } | [skill: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: edit.url(args, options),
     method: 'head',
 })
@@ -282,7 +282,7 @@ edit.head = (args: { skill: number | { id: number } } | [skill: number | { id: n
  * @see app/Http/Controllers/Admin/SkillController.php:71
  * @route '/admin/skills/{skill}/edit'
  */
-    const editForm = (args: { skill: number | { id: number } } | [skill: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    const editForm = (args: { skill: string | number | { id: string | number } } | [skill: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
         action: edit.url(args, options),
         method: 'get',
     })
@@ -292,7 +292,7 @@ edit.head = (args: { skill: number | { id: number } } | [skill: number | { id: n
  * @see app/Http/Controllers/Admin/SkillController.php:71
  * @route '/admin/skills/{skill}/edit'
  */
-        editForm.get = (args: { skill: number | { id: number } } | [skill: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        editForm.get = (args: { skill: string | number | { id: string | number } } | [skill: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: edit.url(args, options),
             method: 'get',
         })
@@ -301,7 +301,7 @@ edit.head = (args: { skill: number | { id: number } } | [skill: number | { id: n
  * @see app/Http/Controllers/Admin/SkillController.php:71
  * @route '/admin/skills/{skill}/edit'
  */
-        editForm.head = (args: { skill: number | { id: number } } | [skill: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        editForm.head = (args: { skill: string | number | { id: string | number } } | [skill: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: edit.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'HEAD',
@@ -317,7 +317,7 @@ edit.head = (args: { skill: number | { id: number } } | [skill: number | { id: n
  * @see app/Http/Controllers/Admin/SkillController.php:78
  * @route '/admin/skills/{skill}'
  */
-export const update = (args: { skill: number | { id: number } } | [skill: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+export const update = (args: { skill: string | number | { id: string | number } } | [skill: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: update.url(args, options),
     method: 'put',
 })
@@ -332,7 +332,7 @@ update.definition = {
  * @see app/Http/Controllers/Admin/SkillController.php:78
  * @route '/admin/skills/{skill}'
  */
-update.url = (args: { skill: number | { id: number } } | [skill: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+update.url = (args: { skill: string | number | { id: string | number } } | [skill: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { skill: args }
     }
@@ -365,7 +365,7 @@ update.url = (args: { skill: number | { id: number } } | [skill: number | { id: 
  * @see app/Http/Controllers/Admin/SkillController.php:78
  * @route '/admin/skills/{skill}'
  */
-update.put = (args: { skill: number | { id: number } } | [skill: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+update.put = (args: { skill: string | number | { id: string | number } } | [skill: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: update.url(args, options),
     method: 'put',
 })
@@ -374,7 +374,7 @@ update.put = (args: { skill: number | { id: number } } | [skill: number | { id: 
  * @see app/Http/Controllers/Admin/SkillController.php:78
  * @route '/admin/skills/{skill}'
  */
-update.patch = (args: { skill: number | { id: number } } | [skill: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
+update.patch = (args: { skill: string | number | { id: string | number } } | [skill: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
     url: update.url(args, options),
     method: 'patch',
 })
@@ -384,7 +384,7 @@ update.patch = (args: { skill: number | { id: number } } | [skill: number | { id
  * @see app/Http/Controllers/Admin/SkillController.php:78
  * @route '/admin/skills/{skill}'
  */
-    const updateForm = (args: { skill: number | { id: number } } | [skill: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const updateForm = (args: { skill: string | number | { id: string | number } } | [skill: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: update.url(args, {
                     [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                         _method: 'PUT',
@@ -399,7 +399,7 @@ update.patch = (args: { skill: number | { id: number } } | [skill: number | { id
  * @see app/Http/Controllers/Admin/SkillController.php:78
  * @route '/admin/skills/{skill}'
  */
-        updateForm.put = (args: { skill: number | { id: number } } | [skill: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        updateForm.put = (args: { skill: string | number | { id: string | number } } | [skill: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: update.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'PUT',
@@ -413,7 +413,7 @@ update.patch = (args: { skill: number | { id: number } } | [skill: number | { id
  * @see app/Http/Controllers/Admin/SkillController.php:78
  * @route '/admin/skills/{skill}'
  */
-        updateForm.patch = (args: { skill: number | { id: number } } | [skill: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        updateForm.patch = (args: { skill: string | number | { id: string | number } } | [skill: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: update.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'PATCH',
@@ -429,7 +429,7 @@ update.patch = (args: { skill: number | { id: number } } | [skill: number | { id
  * @see app/Http/Controllers/Admin/SkillController.php:88
  * @route '/admin/skills/{skill}'
  */
-export const destroy = (args: { skill: number | { id: number } } | [skill: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+export const destroy = (args: { skill: string | number | { id: string | number } } | [skill: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroy.url(args, options),
     method: 'delete',
 })
@@ -444,7 +444,7 @@ destroy.definition = {
  * @see app/Http/Controllers/Admin/SkillController.php:88
  * @route '/admin/skills/{skill}'
  */
-destroy.url = (args: { skill: number | { id: number } } | [skill: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+destroy.url = (args: { skill: string | number | { id: string | number } } | [skill: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { skill: args }
     }
@@ -477,7 +477,7 @@ destroy.url = (args: { skill: number | { id: number } } | [skill: number | { id:
  * @see app/Http/Controllers/Admin/SkillController.php:88
  * @route '/admin/skills/{skill}'
  */
-destroy.delete = (args: { skill: number | { id: number } } | [skill: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+destroy.delete = (args: { skill: string | number | { id: string | number } } | [skill: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroy.url(args, options),
     method: 'delete',
 })
@@ -487,7 +487,7 @@ destroy.delete = (args: { skill: number | { id: number } } | [skill: number | { 
  * @see app/Http/Controllers/Admin/SkillController.php:88
  * @route '/admin/skills/{skill}'
  */
-    const destroyForm = (args: { skill: number | { id: number } } | [skill: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const destroyForm = (args: { skill: string | number | { id: string | number } } | [skill: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: destroy.url(args, {
                     [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                         _method: 'DELETE',
@@ -502,7 +502,7 @@ destroy.delete = (args: { skill: number | { id: number } } | [skill: number | { 
  * @see app/Http/Controllers/Admin/SkillController.php:88
  * @route '/admin/skills/{skill}'
  */
-        destroyForm.delete = (args: { skill: number | { id: number } } | [skill: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        destroyForm.delete = (args: { skill: string | number | { id: string | number } } | [skill: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: destroy.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'DELETE',

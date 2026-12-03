@@ -40,6 +40,18 @@ class GameController extends Controller
             $query->where('engine', $engine);
         }
 
+        $status = (string) $request->input('status', '');
+
+        if ($status !== '' && GameStatus::tryFrom($status) !== null) {
+            $query->where('status', $status);
+        }
+
+        $level = (string) $request->input('level', '');
+
+        if ($level !== '' && GameLevel::tryFrom((int) $level) !== null) {
+            $query->where('level', (int) $level);
+        }
+
         $sort = (string) $request->input('sort', 'name');
         $direction = $request->input('direction') === 'desc' ? 'desc' : 'asc';
         $sortable = ['name', 'routePath', 'engine', 'status', 'level', 'category', 'updated_at'];
@@ -48,9 +60,15 @@ class GameController extends Controller
             $sort = 'name';
         }
 
+        $perPage = (int) $request->input('per_page', 25);
+
+        if (! in_array($perPage, [10, 15, 25, 50, 100], true)) {
+            $perPage = 25;
+        }
+
         $games = $query
             ->orderBy($sort, $direction)
-            ->paginate(15)
+            ->paginate($perPage)
             ->withQueryString()
             ->through(fn (Game $game): array => [
                 'id' => $game->id,
@@ -74,10 +92,26 @@ class GameController extends Controller
             'query' => [
                 'q' => $search,
                 'engine' => $engine,
+                'status' => $status,
+                'level' => $level,
+                'per_page' => $perPage,
                 'sort' => $sort,
                 'direction' => $direction,
             ],
             'engines' => $this->engineOptions(),
+            'statuses' => collect(GameStatus::cases())
+                ->map(fn (GameStatus $gameStatus): array => [
+                    'value' => $gameStatus->value,
+                    'label' => $gameStatus->label(),
+                ])
+                ->all(),
+            'levels' => collect(GameLevel::cases())
+                ->map(fn (GameLevel $gameLevel): array => [
+                    'value' => $gameLevel->value,
+                    'label' => $gameLevel->label(),
+                ])
+                ->all(),
+            'stats' => $this->catalogStats(),
         ]);
     }
 
@@ -128,13 +162,13 @@ class GameController extends Controller
         return redirect()->route('admin.games.edit', $game);
     }
 
-    public function destroy(Game $game): RedirectResponse
+    public function destroy(Request $request, Game $game): RedirectResponse
     {
         $game->delete();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Game deleted.']);
 
-        return redirect()->route('admin.games.index');
+        return $this->backToIndex($request);
     }
 
     public function bulk(Request $request): RedirectResponse
@@ -164,7 +198,98 @@ class GameController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => $message]);
 
-        return redirect()->route('admin.games.index');
+        return $this->backToIndex($request);
+    }
+
+    /**
+     * Redirect back to the games index while preserving the active filters
+     * and page, so list mutations (bulk actions, delete, status toggles)
+     * don't lose the admin's place. Only the query string is carried over,
+     * rebuilt on the index route — never the raw referer URL.
+     */
+    private function backToIndex(Request $request): RedirectResponse
+    {
+        $referer = (string) $request->headers->get('referer');
+        $refererPath = (string) parse_url($referer, PHP_URL_PATH);
+        $refererQuery = parse_url($referer, PHP_URL_QUERY);
+
+        $indexUrl = route('admin.games.index');
+
+        if ($refererPath === '/admin/games' && is_string($refererQuery) && $refererQuery !== '') {
+            return redirect()->to($indexUrl.'?'.$refererQuery);
+        }
+
+        return redirect()->to($indexUrl);
+    }
+
+    public function duplicate(Request $request, Game $game): RedirectResponse
+    {
+        $copy = $game->replicate();
+        $copy->name = $this->uniqueCopyName($game->name);
+        $copy->routePath = $this->uniqueCopyRoutePath($game->routePath);
+        $copy->status = GameStatus::Draft;
+        $copy->created_by = $request->user()->id;
+        $copy->save();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Game duplicated as draft.']);
+
+        return redirect()->route('admin.games.edit', $copy);
+    }
+
+    private function uniqueCopyName(string $name): string
+    {
+        $candidate = $name.' (copy)';
+        $suffix = 2;
+
+        while (Game::query()->where('name', $candidate)->exists()) {
+            $candidate = $name.' (copy '.$suffix.')';
+            $suffix++;
+        }
+
+        return $candidate;
+    }
+
+    private function uniqueCopyRoutePath(string $routePath): string
+    {
+        $candidate = $routePath.'-copy';
+        $suffix = 2;
+
+        while (Game::query()->where('routePath', $candidate)->exists()) {
+            $candidate = $routePath.'-copy-'.$suffix;
+            $suffix++;
+        }
+
+        return $candidate;
+    }
+
+    /**
+     * Catalog-wide counts for the summary stat cards. Deliberately
+     * independent of the active filters so the cards stay stable while
+     * filtering.
+     *
+     * @return array{total: int, active: int, inactive: int, draft: int, by_engine: array<string, int>}
+     */
+    private function catalogStats(): array
+    {
+        $counts = Game::query()
+            ->selectRaw('status, count(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
+
+        $byEngine = Game::query()
+            ->selectRaw('engine, count(*) as aggregate')
+            ->groupBy('engine')
+            ->pluck('aggregate', 'engine');
+
+        return [
+            'total' => (int) $counts->sum(),
+            'active' => (int) ($counts[GameStatus::Active->value] ?? 0),
+            'inactive' => (int) ($counts[GameStatus::Inactive->value] ?? 0),
+            'draft' => (int) ($counts[GameStatus::Draft->value] ?? 0),
+            'by_engine' => $byEngine
+                ->mapWithKeys(fn ($count, $engine): array => [(string) $engine => (int) $count])
+                ->all(),
+        ];
     }
 
     /**

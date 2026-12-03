@@ -215,7 +215,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
  * @see app/Http/Controllers/Admin/OnboardingQuestionController.php:100
  * @route '/admin/onboarding-questions/{onboardingQuestion}/edit'
  */
-export const edit = (args: { onboardingQuestion: number | { id: number } } | [onboardingQuestion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+export const edit = (args: { onboardingQuestion: string | number | { id: string | number } } | [onboardingQuestion: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: edit.url(args, options),
     method: 'get',
 })
@@ -230,7 +230,7 @@ edit.definition = {
  * @see app/Http/Controllers/Admin/OnboardingQuestionController.php:100
  * @route '/admin/onboarding-questions/{onboardingQuestion}/edit'
  */
-edit.url = (args: { onboardingQuestion: number | { id: number } } | [onboardingQuestion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+edit.url = (args: { onboardingQuestion: string | number | { id: string | number } } | [onboardingQuestion: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { onboardingQuestion: args }
     }
@@ -263,7 +263,7 @@ edit.url = (args: { onboardingQuestion: number | { id: number } } | [onboardingQ
  * @see app/Http/Controllers/Admin/OnboardingQuestionController.php:100
  * @route '/admin/onboarding-questions/{onboardingQuestion}/edit'
  */
-edit.get = (args: { onboardingQuestion: number | { id: number } } | [onboardingQuestion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+edit.get = (args: { onboardingQuestion: string | number | { id: string | number } } | [onboardingQuestion: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: edit.url(args, options),
     method: 'get',
 })
@@ -272,7 +272,7 @@ edit.get = (args: { onboardingQuestion: number | { id: number } } | [onboardingQ
  * @see app/Http/Controllers/Admin/OnboardingQuestionController.php:100
  * @route '/admin/onboarding-questions/{onboardingQuestion}/edit'
  */
-edit.head = (args: { onboardingQuestion: number | { id: number } } | [onboardingQuestion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+edit.head = (args: { onboardingQuestion: string | number | { id: string | number } } | [onboardingQuestion: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: edit.url(args, options),
     method: 'head',
 })
@@ -282,7 +282,7 @@ edit.head = (args: { onboardingQuestion: number | { id: number } } | [onboarding
  * @see app/Http/Controllers/Admin/OnboardingQuestionController.php:100
  * @route '/admin/onboarding-questions/{onboardingQuestion}/edit'
  */
-    const editForm = (args: { onboardingQuestion: number | { id: number } } | [onboardingQuestion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    const editForm = (args: { onboardingQuestion: string | number | { id: string | number } } | [onboardingQuestion: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
         action: edit.url(args, options),
         method: 'get',
     })
@@ -292,7 +292,7 @@ edit.head = (args: { onboardingQuestion: number | { id: number } } | [onboarding
  * @see app/Http/Controllers/Admin/OnboardingQuestionController.php:100
  * @route '/admin/onboarding-questions/{onboardingQuestion}/edit'
  */
-        editForm.get = (args: { onboardingQuestion: number | { id: number } } | [onboardingQuestion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        editForm.get = (args: { onboardingQuestion: string | number | { id: string | number } } | [onboardingQuestion: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: edit.url(args, options),
             method: 'get',
         })
@@ -301,7 +301,7 @@ edit.head = (args: { onboardingQuestion: number | { id: number } } | [onboarding
  * @see app/Http/Controllers/Admin/OnboardingQuestionController.php:100
  * @route '/admin/onboarding-questions/{onboardingQuestion}/edit'
  */
-        editForm.head = (args: { onboardingQuestion: number | { id: number } } | [onboardingQuestion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        editForm.head = (args: { onboardingQuestion: string | number | { id: string | number } } | [onboardingQuestion: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: edit.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'HEAD',
@@ -317,7 +317,7 @@ edit.head = (args: { onboardingQuestion: number | { id: number } } | [onboarding
  * @see app/Http/Controllers/Admin/OnboardingQuestionController.php:141
  * @route '/admin/onboarding-questions/{onboardingQuestion}'
  */
-export const update = (args: { onboardingQuestion: number | { id: number } } | [onboardingQuestion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+export const update = (args: { onboardingQuestion: string | number | { id: string | number } } | [onboardingQuestion: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: update.url(args, options),
     method: 'put',
 })
@@ -332,7 +332,7 @@ update.definition = {
  * @see app/Http/Controllers/Admin/OnboardingQuestionController.php:141
  * @route '/admin/onboarding-questions/{onboardingQuestion}'
  */
-update.url = (args: { onboardingQuestion: number | { id: number } } | [onboardingQuestion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+update.url = (args: { onboardingQuestion: string | number | { id: string | number } } | [onboardingQuestion: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { onboardingQuestion: args }
     }
@@ -365,7 +365,7 @@ update.url = (args: { onboardingQuestion: number | { id: number } } | [onboardin
  * @see app/Http/Controllers/Admin/OnboardingQuestionController.php:141
  * @route '/admin/onboarding-questions/{onboardingQuestion}'
  */
-update.put = (args: { onboardingQuestion: number | { id: number } } | [onboardingQuestion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+update.put = (args: { onboardingQuestion: string | number | { id: string | number } } | [onboardingQuestion: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: update.url(args, options),
     method: 'put',
 })
@@ -374,7 +374,7 @@ update.put = (args: { onboardingQuestion: number | { id: number } } | [onboardin
  * @see app/Http/Controllers/Admin/OnboardingQuestionController.php:141
  * @route '/admin/onboarding-questions/{onboardingQuestion}'
  */
-update.patch = (args: { onboardingQuestion: number | { id: number } } | [onboardingQuestion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
+update.patch = (args: { onboardingQuestion: string | number | { id: string | number } } | [onboardingQuestion: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
     url: update.url(args, options),
     method: 'patch',
 })
@@ -384,7 +384,7 @@ update.patch = (args: { onboardingQuestion: number | { id: number } } | [onboard
  * @see app/Http/Controllers/Admin/OnboardingQuestionController.php:141
  * @route '/admin/onboarding-questions/{onboardingQuestion}'
  */
-    const updateForm = (args: { onboardingQuestion: number | { id: number } } | [onboardingQuestion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const updateForm = (args: { onboardingQuestion: string | number | { id: string | number } } | [onboardingQuestion: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: update.url(args, {
                     [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                         _method: 'PUT',
@@ -399,7 +399,7 @@ update.patch = (args: { onboardingQuestion: number | { id: number } } | [onboard
  * @see app/Http/Controllers/Admin/OnboardingQuestionController.php:141
  * @route '/admin/onboarding-questions/{onboardingQuestion}'
  */
-        updateForm.put = (args: { onboardingQuestion: number | { id: number } } | [onboardingQuestion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        updateForm.put = (args: { onboardingQuestion: string | number | { id: string | number } } | [onboardingQuestion: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: update.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'PUT',
@@ -413,7 +413,7 @@ update.patch = (args: { onboardingQuestion: number | { id: number } } | [onboard
  * @see app/Http/Controllers/Admin/OnboardingQuestionController.php:141
  * @route '/admin/onboarding-questions/{onboardingQuestion}'
  */
-        updateForm.patch = (args: { onboardingQuestion: number | { id: number } } | [onboardingQuestion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        updateForm.patch = (args: { onboardingQuestion: string | number | { id: string | number } } | [onboardingQuestion: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: update.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'PATCH',
@@ -429,7 +429,7 @@ update.patch = (args: { onboardingQuestion: number | { id: number } } | [onboard
  * @see app/Http/Controllers/Admin/OnboardingQuestionController.php:169
  * @route '/admin/onboarding-questions/{onboardingQuestion}'
  */
-export const destroy = (args: { onboardingQuestion: number | { id: number } } | [onboardingQuestion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+export const destroy = (args: { onboardingQuestion: string | number | { id: string | number } } | [onboardingQuestion: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroy.url(args, options),
     method: 'delete',
 })
@@ -444,7 +444,7 @@ destroy.definition = {
  * @see app/Http/Controllers/Admin/OnboardingQuestionController.php:169
  * @route '/admin/onboarding-questions/{onboardingQuestion}'
  */
-destroy.url = (args: { onboardingQuestion: number | { id: number } } | [onboardingQuestion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+destroy.url = (args: { onboardingQuestion: string | number | { id: string | number } } | [onboardingQuestion: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { onboardingQuestion: args }
     }
@@ -477,7 +477,7 @@ destroy.url = (args: { onboardingQuestion: number | { id: number } } | [onboardi
  * @see app/Http/Controllers/Admin/OnboardingQuestionController.php:169
  * @route '/admin/onboarding-questions/{onboardingQuestion}'
  */
-destroy.delete = (args: { onboardingQuestion: number | { id: number } } | [onboardingQuestion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+destroy.delete = (args: { onboardingQuestion: string | number | { id: string | number } } | [onboardingQuestion: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroy.url(args, options),
     method: 'delete',
 })
@@ -487,7 +487,7 @@ destroy.delete = (args: { onboardingQuestion: number | { id: number } } | [onboa
  * @see app/Http/Controllers/Admin/OnboardingQuestionController.php:169
  * @route '/admin/onboarding-questions/{onboardingQuestion}'
  */
-    const destroyForm = (args: { onboardingQuestion: number | { id: number } } | [onboardingQuestion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const destroyForm = (args: { onboardingQuestion: string | number | { id: string | number } } | [onboardingQuestion: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: destroy.url(args, {
                     [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                         _method: 'DELETE',
@@ -502,7 +502,7 @@ destroy.delete = (args: { onboardingQuestion: number | { id: number } } | [onboa
  * @see app/Http/Controllers/Admin/OnboardingQuestionController.php:169
  * @route '/admin/onboarding-questions/{onboardingQuestion}'
  */
-        destroyForm.delete = (args: { onboardingQuestion: number | { id: number } } | [onboardingQuestion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        destroyForm.delete = (args: { onboardingQuestion: string | number | { id: string | number } } | [onboardingQuestion: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: destroy.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'DELETE',

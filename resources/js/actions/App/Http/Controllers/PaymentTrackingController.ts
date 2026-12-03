@@ -137,7 +137,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
  * @see app/Http/Controllers/PaymentTrackingController.php:44
  * @route '/payment-trackings/{paymentTracking}'
  */
-export const update = (args: { paymentTracking: number | { id: number } } | [paymentTracking: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
+export const update = (args: { paymentTracking: string | number | { id: string | number } } | [paymentTracking: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
     url: update.url(args, options),
     method: 'patch',
 })
@@ -152,7 +152,7 @@ update.definition = {
  * @see app/Http/Controllers/PaymentTrackingController.php:44
  * @route '/payment-trackings/{paymentTracking}'
  */
-update.url = (args: { paymentTracking: number | { id: number } } | [paymentTracking: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+update.url = (args: { paymentTracking: string | number | { id: string | number } } | [paymentTracking: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { paymentTracking: args }
     }
@@ -185,7 +185,7 @@ update.url = (args: { paymentTracking: number | { id: number } } | [paymentTrack
  * @see app/Http/Controllers/PaymentTrackingController.php:44
  * @route '/payment-trackings/{paymentTracking}'
  */
-update.patch = (args: { paymentTracking: number | { id: number } } | [paymentTracking: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
+update.patch = (args: { paymentTracking: string | number | { id: string | number } } | [paymentTracking: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
     url: update.url(args, options),
     method: 'patch',
 })
@@ -195,7 +195,7 @@ update.patch = (args: { paymentTracking: number | { id: number } } | [paymentTra
  * @see app/Http/Controllers/PaymentTrackingController.php:44
  * @route '/payment-trackings/{paymentTracking}'
  */
-    const updateForm = (args: { paymentTracking: number | { id: number } } | [paymentTracking: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const updateForm = (args: { paymentTracking: string | number | { id: string | number } } | [paymentTracking: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: update.url(args, {
                     [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                         _method: 'PATCH',
@@ -210,7 +210,7 @@ update.patch = (args: { paymentTracking: number | { id: number } } | [paymentTra
  * @see app/Http/Controllers/PaymentTrackingController.php:44
  * @route '/payment-trackings/{paymentTracking}'
  */
-        updateForm.patch = (args: { paymentTracking: number | { id: number } } | [paymentTracking: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        updateForm.patch = (args: { paymentTracking: string | number | { id: string | number } } | [paymentTracking: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: update.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'PATCH',
