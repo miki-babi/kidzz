@@ -67,6 +67,7 @@ class ShadingConfigPresenter
                 'engine' => $game->engine?->value ?? 'shading',
                 'status' => $game->status?->value ?? 'draft',
                 'level' => $game->level?->value ?? 1,
+                'voice' => VoiceConfigPresenter::toPlayPayload($game->voice_config),
             ],
             'draft' => [
                 'id' => $draft->id,

@@ -362,6 +362,85 @@ reference.post = (args: { game: string | number | { routePath: string | number }
     
     reference.form = referenceForm
 /**
+* @see \App\Http\Controllers\Shading\ShadingVoiceController::voice
+ * @see app/Http/Controllers/Shading/ShadingVoiceController.php:14
+ * @route '/game-builder/shading/{game}/voice'
+ */
+export const voice = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: voice.url(args, options),
+    method: 'post',
+})
+
+voice.definition = {
+    methods: ["post"],
+    url: '/game-builder/shading/{game}/voice',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Shading\ShadingVoiceController::voice
+ * @see app/Http/Controllers/Shading/ShadingVoiceController.php:14
+ * @route '/game-builder/shading/{game}/voice'
+ */
+voice.url = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { game: args }
+    }
+
+            if (typeof args === 'object' && !Array.isArray(args) && 'routePath' in args) {
+            args = { game: args.routePath }
+        }
+    
+    if (Array.isArray(args)) {
+        args = {
+                    game: args[0],
+                }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+                        game: typeof args.game === 'object'
+                ? args.game.routePath
+                : args.game,
+                }
+
+    return voice.definition.url
+            .replace('{game}', parsedArgs.game.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Shading\ShadingVoiceController::voice
+ * @see app/Http/Controllers/Shading/ShadingVoiceController.php:14
+ * @route '/game-builder/shading/{game}/voice'
+ */
+voice.post = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: voice.url(args, options),
+    method: 'post',
+})
+
+    /**
+* @see \App\Http\Controllers\Shading\ShadingVoiceController::voice
+ * @see app/Http/Controllers/Shading/ShadingVoiceController.php:14
+ * @route '/game-builder/shading/{game}/voice'
+ */
+    const voiceForm = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: voice.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\Shading\ShadingVoiceController::voice
+ * @see app/Http/Controllers/Shading/ShadingVoiceController.php:14
+ * @route '/game-builder/shading/{game}/voice'
+ */
+        voiceForm.post = (args: { game: string | number | { routePath: string | number } } | [game: string | number | { routePath: string | number } ] | string | number | { routePath: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: voice.url(args, options),
+            method: 'post',
+        })
+    
+    voice.form = voiceForm
+/**
 * @see \App\Http\Controllers\Shading\ShadingDraftController::draft
  * @see app/Http/Controllers/Shading/ShadingDraftController.php:14
  * @route '/game-builder/shading/{game}/draft'
@@ -524,6 +603,7 @@ const builder = {
 preview: Object.assign(preview, preview),
 artwork: Object.assign(artwork, artwork),
 reference: Object.assign(reference, reference),
+voice: Object.assign(voice, voice),
 draft: Object.assign(draft, draft),
 publish: Object.assign(publish, publish),
 }

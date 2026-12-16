@@ -14,6 +14,7 @@ use App\Http\Controllers\Shading\ShadingBuilderController;
 use App\Http\Controllers\Shading\ShadingDraftController;
 use App\Http\Controllers\Shading\ShadingPublishController;
 use App\Http\Controllers\Shading\ShadingReferenceController;
+use App\Http\Controllers\Shading\ShadingVoiceController;
 use App\Http\Controllers\Tracing\TracingArtworkController;
 use App\Http\Controllers\Tracing\TracingBuilderController;
 use App\Http\Controllers\Tracing\TracingDraftController;
@@ -101,6 +102,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/reference', [ShadingReferenceController::class, 'store'])
                 ->middleware('throttle:shading-uploads')
                 ->name('shading.builder.reference');
+            Route::post('/voice', [ShadingVoiceController::class, 'store'])
+                ->middleware('throttle:shading-uploads')
+                ->name('shading.builder.voice');
             Route::post('/draft', [ShadingDraftController::class, 'update'])
                 ->middleware('throttle:shading-uploads')
                 ->name('shading.builder.draft');

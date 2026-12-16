@@ -20,6 +20,7 @@ import {
     Trash2,
     Undo2,
     Upload,
+    Volume2,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
@@ -30,6 +31,7 @@ import { update as saveDraft } from '@/actions/App/Http/Controllers/Shading/Shad
 import { store as publishVersion } from '@/actions/App/Http/Controllers/Shading/ShadingPublishController';
 import { store as uploadReference } from '@/actions/App/Http/Controllers/Shading/ShadingReferenceController';
 import { ClientBuilderCanvas } from '@/components/game-builder/shading/client-builder-canvas';
+import { ShadingVoicePanel } from '@/components/game-builder/shading/voice-panel';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -107,6 +109,7 @@ const MODES: Array<{
     { value: 'regions', label: 'Regions', icon: Brush },
     { value: 'rules', label: 'Rules', icon: Settings2 },
     { value: 'rewards', label: 'Rewards', icon: Sparkles },
+    { value: 'voice', label: 'Voice', icon: Volume2 },
 ];
 
 const TOOLS: Array<{
@@ -932,22 +935,29 @@ export default function ShadingBuilderEdit({
                     </section>
 
                     <aside className="min-h-0 overflow-y-auto rounded-xl border border-border bg-background p-4">
-                        <ModePanel
-                            mode={mode}
-                            store={store}
-                            selectedRegion={selectedRegion}
-                            artwork={assets}
-                            fileInputRef={fileInputRef}
-                            referenceFileInputRef={referenceFileInputRef}
-                            uploading={uploadRequest.processing}
-                            uploadingReference={
-                                uploadReferenceRequest.processing
-                            }
-                            onFile={(file) => void onArtworkSelected(file)}
-                            onReferenceFile={(file) =>
-                                void onReferenceSelected(file)
-                            }
-                        />
+                        {mode === 'voice' ? (
+                            <ShadingVoicePanel
+                                gameRoutePath={game.routePath}
+                                initialVoice={game.voice}
+                            />
+                        ) : (
+                            <ModePanel
+                                mode={mode}
+                                store={store}
+                                selectedRegion={selectedRegion}
+                                artwork={assets}
+                                fileInputRef={fileInputRef}
+                                referenceFileInputRef={referenceFileInputRef}
+                                uploading={uploadRequest.processing}
+                                uploadingReference={
+                                    uploadReferenceRequest.processing
+                                }
+                                onFile={(file) => void onArtworkSelected(file)}
+                                onReferenceFile={(file) =>
+                                    void onReferenceSelected(file)
+                                }
+                            />
+                        )}
                     </aside>
                 </main>
             </div>
@@ -981,6 +991,18 @@ function RegionSidebar({
                 <p className="mt-1 text-sm text-muted-foreground">
                     Upload a clean image with strong outlines. The gameplay copy
                     is capped at 2048px.
+                </p>
+            </div>
+        );
+    }
+
+    if (mode === 'voice') {
+        return (
+            <div>
+                <h2 className="font-semibold">Voice</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                    Game-level MP3 prompts in English and Amharic. They ship in
+                    the game API payload for every player.
                 </p>
             </div>
         );

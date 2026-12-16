@@ -148,7 +148,18 @@ export type AttemptCheckPayload = {
     }>;
 };
 
-export type BuilderMode = 'artwork' | 'regions' | 'rules' | 'rewards';
+export type BuilderMode = 'artwork' | 'regions' | 'rules' | 'rewards' | 'voice';
+
+export type LocalizedVoiceClip = {
+    en: string | null;
+    am: string | null;
+};
+
+export type ShadingVoicePayload = {
+    instruction: LocalizedVoiceClip;
+    success: LocalizedVoiceClip;
+    prompts: Record<string, LocalizedVoiceClip>;
+};
 
 export type BuilderTool = 'select' | 'polygon' | 'brush' | 'eraser' | 'pan';
 
@@ -230,6 +241,7 @@ export type ShadingBuilderPayload = {
         engine: 'shading';
         status: string;
         level: number;
+        voice: ShadingVoicePayload;
     };
     draft: {
         id: number;
