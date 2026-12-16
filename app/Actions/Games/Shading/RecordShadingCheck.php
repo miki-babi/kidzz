@@ -174,6 +174,7 @@ class RecordShadingCheck
                         'overall_coverage' => (float) $payload['overall_coverage'],
                         'overall_color_accuracy' => (float) $payload['overall_color_accuracy'],
                         'out_of_bounds_percentage' => (float) $payload['out_of_bounds_percentage'],
+                        'check_count' => (int) $payload['check_sequence'],
                         'game_version_id' => $version->id,
                         'game_version' => $version->version,
                     ],

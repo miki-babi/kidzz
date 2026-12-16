@@ -24,6 +24,7 @@ class UserResource extends JsonResource
             'email_verified_at' => $this->email_verified_at?->toIso8601String(),
             'onboarded' => (bool) $this->onboarded,
             'is_admin' => (bool) $this->is_admin,
+            'is_guest' => (bool) $this->is_guest,
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

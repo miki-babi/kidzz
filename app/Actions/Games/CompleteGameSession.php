@@ -5,9 +5,11 @@ namespace App\Actions\Games;
 use App\Models\Game;
 use App\Models\GameHistory;
 use App\Models\GameScore;
+use App\Models\SyncedEvent;
 use App\Models\User;
 use App\Services\SkillScoreService;
 use App\Services\UserGameQueueService;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
 class CompleteGameSession
@@ -19,6 +21,9 @@ class CompleteGameSession
 
     /**
      * @param  array<string, mixed>  $context
+     * @param  CarbonInterface|null  $playedAt  Override for synced historical events; defaults to now.
+     * @param  string|null  $clientEventId  Ledger idempotency key for client-originated events.
+     *                                      Null means server-originated — a ledger id is generated.
      */
     public function handle(
         User $user,
@@ -28,13 +33,16 @@ class CompleteGameSession
         int $hintCount = 0,
         int $retryCount = 0,
         array $context = [],
+        ?CarbonInterface $playedAt = null,
+        ?string $clientEventId = null,
     ): GameHistory {
         $score = min(100, max(0, $score));
         $duration = max(0, $duration);
         $hintCount = max(0, $hintCount);
         $retryCount = max(0, $retryCount);
+        $playedAt ??= now();
 
-        return DB::transaction(function () use ($user, $game, $score, $duration, $hintCount, $retryCount, $context): GameHistory {
+        return DB::transaction(function () use ($user, $game, $score, $duration, $hintCount, $retryCount, $context, $playedAt, $clientEventId): GameHistory {
             $regressionApplied = $this->calculateRegressionMultiplier(
                 $game,
                 $hintCount,
@@ -73,7 +81,7 @@ class CompleteGameSession
                 'user_id' => $user->id,
                 'game_id' => $game->id,
                 'game_score_id' => $gameScore->id,
-                'played_at' => now(),
+                'played_at' => $playedAt,
                 'duration' => $duration,
                 'session_score' => $adjustedScore,
                 'hint_count' => $hintCount,
@@ -108,11 +116,73 @@ class CompleteGameSession
                 array_merge($awardChanges, $regressionChanges),
             );
 
-            $this->userGameQueueService->markCompleted($user, $game);
+            $this->userGameQueueService->markCompleted($user, $game, $playedAt);
             $this->userGameQueueService->advanceAfterCompletion($user);
+
+            $this->recordLedgerEvent(
+                $user,
+                $game,
+                $gameHistory,
+                $score,
+                $duration,
+                $hintCount,
+                $retryCount,
+                $playedAt,
+                $context,
+                $clientEventId,
+            );
 
             return $gameHistory;
         });
+    }
+
+    /**
+     * Write the universal per-user event ledger row. Payload carries the raw
+     * scoring inputs so any replica (device) can recompute identical results.
+     *
+     * @param  array<string, mixed>  $context
+     */
+    private function recordLedgerEvent(
+        User $user,
+        Game $game,
+        GameHistory $gameHistory,
+        int $score,
+        int $duration,
+        int $hintCount,
+        int $retryCount,
+        CarbonInterface $playedAt,
+        array $context,
+        ?string $clientEventId,
+    ): void {
+        $payload = [
+            'game_route' => $game->routePath,
+            'game_id' => $game->id,
+            'score' => $score,
+            'duration' => $duration,
+            'hint_count' => $hintCount,
+            'retry_count' => $retryCount,
+        ];
+
+        foreach (['shading', 'stars', 'overall_coverage', 'overall_color_accuracy', 'out_of_bounds_percentage', 'check_count'] as $key) {
+            if (array_key_exists($key, $context)) {
+                $payload[$key] = $context[$key];
+            }
+        }
+
+        // Shading completions are their own event type so replicas can rebuild
+        // the attempt metrics the performance profile needs; everything else
+        // is a plain game result.
+        $type = ($context['shading'] ?? false) === true
+            ? SyncedEvent::TYPE_SHADING_RESULT
+            : SyncedEvent::TYPE_GAME_RESULT;
+
+        SyncedEvent::query()->create([
+            'user_id' => $user->id,
+            'client_event_id' => $clientEventId ?? 'server-game-history-'.$gameHistory->id,
+            'type' => $type,
+            'payload' => $payload,
+            'occurred_at' => $playedAt,
+        ]);
     }
 
     private function calculateRegressionMultiplier(

@@ -6,6 +6,7 @@ use App\Enums\GameQueueStatus;
 use App\Models\Game;
 use App\Models\User;
 use App\Models\UserGameQueue;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 
 class UserGameQueueService
@@ -224,8 +225,10 @@ class UserGameQueueService
         );
     }
 
-    public function markCompleted(User $user, Game $game): void
+    public function markCompleted(User $user, Game $game, ?CarbonInterface $completedAt = null): void
     {
+        $completedAt ??= now();
+
         $pending = UserGameQueue::query()
             ->where('user_id', $user->id)
             ->where('game_id', $game->id)
@@ -235,7 +238,7 @@ class UserGameQueueService
         if ($pending instanceof UserGameQueue) {
             $pending->update([
                 'status' => GameQueueStatus::Completed,
-                'completed_at' => now(),
+                'completed_at' => $completedAt,
             ]);
 
             return;
@@ -256,7 +259,7 @@ class UserGameQueueService
             'game_id' => $game->id,
             'position' => 0,
             'status' => GameQueueStatus::Completed,
-            'completed_at' => now(),
+            'completed_at' => $completedAt,
         ]);
     }
 

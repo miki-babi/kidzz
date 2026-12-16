@@ -32,6 +32,8 @@ use Laravel\Sanctum\HasApiTokens;
  * @property Carbon|null $updated_at
  * @property int $continue_cycles_since_rerank
  * @property list<int>|null $game_queue_snapshot
+ * @property string|null $device_id
+ * @property bool $is_guest
  */
 #[Fillable([
     'name',
@@ -42,6 +44,8 @@ use Laravel\Sanctum\HasApiTokens;
     'is_admin',
     'continue_cycles_since_rerank',
     'game_queue_snapshot',
+    'device_id',
+    'is_guest',
 ])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements PasskeyUser
@@ -64,6 +68,7 @@ class User extends Authenticatable implements PasskeyUser
             'is_admin' => 'boolean',
             'continue_cycles_since_rerank' => 'integer',
             'game_queue_snapshot' => 'array',
+            'is_guest' => 'boolean',
         ];
     }
 

@@ -3,6 +3,14 @@
 namespace App\Providers;
 
 use App\Contracts\SpeechToText;
+use App\Models\AppAudioSetting;
+use App\Models\ContentVersion;
+use App\Models\Game;
+use App\Models\GameVersion;
+use App\Models\OnboardingChoiceScore;
+use App\Models\OnboardingQuestion;
+use App\Models\OnboardingQuestionChoice;
+use App\Models\Skill;
 use App\Services\HasabApiClient;
 use App\Services\HasabSpeechToText;
 use Axumoss\HasabAi\ApiClient;
@@ -42,6 +50,29 @@ class AppServiceProvider extends ServiceProvider
 
         $this->configureDefaults();
         $this->configureRateLimiting();
+        $this->configureContentVersioning();
+    }
+
+    /**
+     * Bump the sync catalog content version whenever synced content changes,
+     * including deletions. Clients diff by version to refresh their cache.
+     */
+    protected function configureContentVersioning(): void
+    {
+        $contentModels = [
+            Game::class,
+            GameVersion::class,
+            Skill::class,
+            OnboardingQuestion::class,
+            OnboardingQuestionChoice::class,
+            OnboardingChoiceScore::class,
+            AppAudioSetting::class,
+        ];
+
+        foreach ($contentModels as $model) {
+            $model::saved(static fn () => ContentVersion::bump());
+            $model::deleted(static fn () => ContentVersion::bump());
+        }
     }
 
     /**
@@ -90,6 +121,14 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(
                 max(1, (int) config('voice.rate_limit_per_minute', 20)),
             )->by($request->user()?->id ?? $request->ip());
+        });
+
+        RateLimiter::for('guest-auth', function (Request $request): Limit {
+            return Limit::perMinute(10)->by($request->ip());
+        });
+
+        RateLimiter::for('sync-events', function (Request $request): Limit {
+            return Limit::perMinute(30)->by($request->user()?->id ?? $request->ip());
         });
     }
 }

@@ -7,12 +7,14 @@ use App\Models\Diagnosis;
 use App\Models\Game;
 use App\Models\OnboardingAnswer;
 use App\Models\OnboardingQuestion;
+use App\Models\SyncedEvent;
 use App\Models\User;
 use App\Models\UserProfile;
 use App\Services\OnboardingScoreCalculator;
 use App\Services\SkillScoreService;
 use App\Services\UserGameQueueService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class CompleteOnboarding
 {
@@ -24,10 +26,12 @@ class CompleteOnboarding
 
     /**
      * @param  array{answers: list<array<string, mixed>>}  $validated
+     * @param  string|null  $clientEventId  Ledger idempotency key for client-originated
+     *                                      events; null means server-originated.
      */
-    public function handle(User $user, array $validated): void
+    public function handle(User $user, array $validated, ?string $clientEventId = null): void
     {
-        DB::transaction(function () use ($user, $validated): void {
+        DB::transaction(function () use ($user, $validated, $clientEventId): void {
             OnboardingAnswer::query()->where('user_id', $user->id)->delete();
 
             $profileData = [];
@@ -74,6 +78,14 @@ class CompleteOnboarding
             $this->userGameQueueService->generateQueue($user, $games);
 
             $user->update(['onboarded' => true]);
+
+            SyncedEvent::query()->create([
+                'user_id' => $user->id,
+                'client_event_id' => $clientEventId ?? 'server-onboarding-'.$user->id.'-'.Str::uuid()->toString(),
+                'type' => SyncedEvent::TYPE_ONBOARDING_COMPLETED,
+                'payload' => ['answers' => $validated['answers']],
+                'occurred_at' => now(),
+            ]);
         });
     }
 

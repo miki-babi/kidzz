@@ -57,4 +57,17 @@ class UserFactory extends Factory
             'two_factor_confirmed_at' => now(),
         ]);
     }
+
+    /**
+     * Indicate that the model is a device-scoped guest account.
+     */
+    public function guest(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'email' => 'guest-'.Str::uuid()->toString().'@guest.local',
+            'password' => null,
+            'device_id' => Str::uuid()->toString(),
+            'is_guest' => true,
+        ]);
+    }
 }
