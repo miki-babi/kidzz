@@ -26,6 +26,7 @@ class StoreSyncEventsRequest extends FormRequest
                 SyncedEvent::TYPE_HINT_USED,
                 SyncedEvent::TYPE_ONBOARDING_COMPLETED,
                 SyncedEvent::TYPE_SHADING_RESULT,
+                SyncedEvent::TYPE_CONTROLS_UPDATED,
             ])],
             'events.*.occurred_at' => ['required', 'date'],
             'events.*.payload' => ['required', 'array'],

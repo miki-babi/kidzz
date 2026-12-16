@@ -57,6 +57,7 @@ class ApplySyncEvent
                 SyncedEvent::TYPE_HINT_USED => $this->applyHintUsed($user, $clientEventId, $payload, $occurredAt),
                 SyncedEvent::TYPE_ONBOARDING_COMPLETED => $this->applyOnboardingCompleted($user, $clientEventId, $payload, $occurredAt),
                 SyncedEvent::TYPE_SHADING_RESULT => $this->applyShadingResult($user, $clientEventId, $payload, $occurredAt),
+                SyncedEvent::TYPE_CONTROLS_UPDATED => $this->applyControlsUpdated($user, $clientEventId, $payload, $occurredAt),
                 default => ['status' => self::STATUS_ERROR, 'message' => "Unknown event type [{$type}]."],
             };
         } catch (Throwable $exception) {
@@ -229,6 +230,48 @@ class ApplySyncEvent
 
             return ['status' => self::STATUS_APPLIED];
         });
+    }
+
+    /**
+     * Device-originated parental-control writes. The row's updated_at is set
+     * to the event time (not ingest time) so the conflict rule — server copy
+     * wins only when newer — compares content timestamps on both sides.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return array{status: string, message?: string}
+     */
+    private function applyControlsUpdated(User $user, string $clientEventId, array $payload, CarbonInterface $occurredAt): array
+    {
+        $windows = [];
+
+        foreach ((array) ($payload['schedule_windows'] ?? []) as $window) {
+            if (! is_array($window) || ! isset($window['start'], $window['end'])) {
+                continue;
+            }
+
+            $windows[] = ['start' => (string) $window['start'], 'end' => (string) $window['end']];
+        }
+
+        $dailyLimitEnabled = (bool) ($payload['daily_limit_enabled'] ?? false);
+
+        // Direct assignment for updated_at: mass assignment would drop it
+        // (not fillable) and Eloquent only preserves it when dirty.
+        $controls = $user->parentalControl()->firstOrNew(['user_id' => $user->id]);
+        $controls->fill([
+            'schedule_enabled' => (bool) ($payload['schedule_enabled'] ?? false),
+            'schedule_windows' => $windows,
+            'daily_limit_enabled' => $dailyLimitEnabled,
+            'daily_limit_minutes' => $dailyLimitEnabled
+                ? max(1, (int) ($payload['daily_limit_minutes'] ?? 30))
+                : null,
+            'timezone' => (string) ($payload['timezone'] ?? 'Africa/Addis_Ababa'),
+        ]);
+        $controls->updated_at = $occurredAt;
+        $controls->save();
+
+        $this->recordLedger($user, $clientEventId, SyncedEvent::TYPE_CONTROLS_UPDATED, $payload, $occurredAt);
+
+        return ['status' => self::STATUS_APPLIED];
     }
 
     /**

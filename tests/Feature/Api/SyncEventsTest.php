@@ -515,4 +515,61 @@ class SyncEventsTest extends TestCase
         $this->assertSame(1, $event->payload['check_count']);
         $this->assertEquals(0.95, $event->payload['overall_coverage']);
     }
+
+    public function test_controls_updated_event_upserts_parental_controls_with_event_timestamp(): void
+    {
+        $user = User::factory()->create(['onboarded' => true]);
+        Sanctum::actingAs($user);
+
+        $response = $this->postJson('/api/sync/events', [
+            'events' => [[
+                'client_event_id' => 'controls-evt-1',
+                'type' => 'controls_updated',
+                'occurred_at' => '2025-06-01T10:00:00Z',
+                'payload' => [
+                    'schedule_enabled' => true,
+                    'schedule_windows' => [['start' => '16:00', 'end' => '19:00']],
+                    'daily_limit_enabled' => true,
+                    'daily_limit_minutes' => 45,
+                    'timezone' => 'Africa/Addis_Ababa',
+                ],
+            ]],
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('results.0.status', 'applied');
+
+        $controls = $user->parentalControl()->first();
+        $this->assertNotNull($controls);
+        $this->assertTrue((bool) $controls->schedule_enabled);
+        $this->assertTrue((bool) $controls->daily_limit_enabled);
+        $this->assertSame(45, $controls->daily_limit_minutes);
+        // updated_at carries the EVENT time, not ingest time — the conflict
+        // rule compares content timestamps.
+        $this->assertSame('2025-06-01 10:00:00', $controls->updated_at->format('Y-m-d H:i:s'));
+    }
+
+    public function test_controls_updated_is_idempotent_on_replay(): void
+    {
+        $user = User::factory()->create(['onboarded' => true]);
+        Sanctum::actingAs($user);
+
+        $event = [
+            'client_event_id' => 'controls-evt-dupe',
+            'type' => 'controls_updated',
+            'occurred_at' => '2025-06-01T10:00:00Z',
+            'payload' => [
+                'schedule_enabled' => false,
+                'schedule_windows' => [],
+                'daily_limit_enabled' => false,
+                'timezone' => 'Africa/Addis_Ababa',
+            ],
+        ];
+
+        $this->postJson('/api/sync/events', ['events' => [$event]])->assertOk();
+        $second = $this->postJson('/api/sync/events', ['events' => [$event]]);
+
+        $second->assertOk()
+            ->assertJsonPath('results.0.status', 'duplicate');
+    }
 }

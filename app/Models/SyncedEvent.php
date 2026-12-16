@@ -24,6 +24,8 @@ class SyncedEvent extends Model
 
     public const TYPE_SHADING_RESULT = 'shading_result';
 
+    public const TYPE_CONTROLS_UPDATED = 'controls_updated';
+
     protected $fillable = [
         'user_id',
         'client_event_id',
