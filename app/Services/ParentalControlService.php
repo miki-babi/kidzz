@@ -146,6 +146,10 @@ class ParentalControlService
                 'daily_limit_enabled' => $controls->daily_limit_enabled,
                 'daily_limit_minutes' => $controls->daily_limit_minutes ?? 30,
                 'timezone' => $controls->timezone ?: 'Africa/Addis_Ababa',
+                // Sync conflict-rule inputs: guests without a server row are
+                // non-authoritative, and the device only accepts newer copies.
+                'exists' => $controls->exists,
+                'updated_at' => $controls->updated_at?->toIso8601String(),
             ],
             'play_access' => $status,
             'child_name' => $user->userProfile()->value('child_name'),
