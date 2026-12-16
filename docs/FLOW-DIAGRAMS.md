@@ -337,7 +337,37 @@ For each `target_skills` entry, compare user skill score to `score_range` (e.g. 
 
 ---
 
-## 5. System Overview
+## 5. Mobile Local-First Sync
+
+The Flutter app reproduces sections 1, 2, and 4 on-device (Dart ports of `SkillScoreService`, `GameRecommendationEngine`, `UserGameQueueService`, `ParentalControlService`, `ShadingPerformanceProfileService` — golden-tested against these server implementations). The diagrams above describe the **web** flow; on mobile the same pipeline runs in SQLite locally, and the server only sees the resulting event stream.
+
+```mermaid
+sequenceDiagram
+    participant Kid
+    participant Engine as Device engines (SQLite)
+    participant Outbox as Event ledger
+    participant API as Server sync API
+    participant Ledger as synced_events
+
+    Kid->>Engine: finishes a game
+    Engine->>Engine: score + queue advance + controls (offline, exact)
+    Engine->>Outbox: append game_result (client_event_id)
+    Note over Outbox: flush is asynchronous — play never waits
+    Outbox->>API: POST /sync/events (batch ≤ 200)
+    API->>Ledger: dedupe on client_event_id, apply
+    API-->>Outbox: per-event ack applied / duplicate / error
+    Outbox->>Outbox: mark synced · dead-letter after 5 failed attempts
+    Note over Engine,API: reverse direction
+    Engine->>API: GET /sync/state?since_event_id=
+    API-->>Engine: foreign events (web / other device) since cursor
+    Engine->>Engine: apply foreign events locally → convergence
+```
+
+Full architecture, conflict rules, and limitations: [DEVELOPER.md — Local-first mobile architecture](./DEVELOPER.md#8-local-first-mobile-architecture).
+
+---
+
+## 6. System Overview
 
 How the three surfaces connect:
 
@@ -401,7 +431,7 @@ flowchart LR
 
 ---
 
-## 6. Assumptions & Limitations
+## 7. Assumptions & Limitations
 
 1. **Single user model** — No role split; parents and kids share one account/session.
 2. **Two score systems** — `game_scores` (performance %) vs `scores` (skill totals for recommendation).
@@ -416,7 +446,7 @@ flowchart LR
 
 ---
 
-## 7. Code Reference Index
+## 8. Code Reference Index
 
 | Flow step | Primary file |
 |-----------|--------------|

@@ -13,11 +13,12 @@ Practical handover for developers taking ownership of this codebase. For deep fl
 5. [Auth, roles & middleware](#5-auth-roles--middleware)
 6. [Domain & data model](#6-domain--data-model)
 7. [How features are wired](#7-how-features-are-wired)
-8. [Frontend conventions](#8-frontend-conventions)
-9. [Testing, quality & CI](#9-testing-quality--ci)
-10. [Ops & gotchas](#10-ops--gotchas)
-11. [Common tasks cheat sheet](#11-common-tasks-cheat-sheet)
-12. [Documentation index](#12-documentation-index)
+8. [Local-first mobile architecture](#8-local-first-mobile-architecture)
+9. [Frontend conventions](#9-frontend-conventions)
+10. [Testing, quality & CI](#10-testing-quality--ci)
+11. [Ops & gotchas](#11-ops--gotchas)
+12. [Common tasks cheat sheet](#12-common-tasks-cheat-sheet)
+13. [Documentation index](#13-documentation-index)
 
 ---
 
@@ -200,7 +201,7 @@ Queue workers matter for queued jobs; the scheduler command for stale shading at
 
 | Path                   | Purpose                                                             |
 | ---------------------- | ------------------------------------------------------------------- |
-| `app/Actions`          | Fortify / domain actions                                            |
+| `app/Actions`          | Fortify / domain actions (+ `Actions/Sync` event appliers)          |
 | `app/Enums`            | Game engines, statuses, queue, shading attempt state, etc.          |
 | `app/Filament`         | Admin resources (Games, Skills, Scores, OnboardingQuestions)        |
 | `app/Http/Controllers` | Web + shading builder/attempt controllers                           |
@@ -231,8 +232,8 @@ Queue workers matter for queued jobs; the scheduler command for stale shading at
 | ---------------------------------- | --------------------------------------------------- |
 | `OnboardingScoreCalculator`        | Baseline skill scores from onboarding answers       |
 | `SkillScoreService`                | Awards / regressions, history, sync from onboarding |
-| `GameRecommendationEngine`         | Rank eligible games for a user                      |
-| `UserGameQueueService`             | Persist / rebuild / complete queue rows             |
+| `GameRecommendationEngine`         | Rank eligible games for a user (web + legacy mobile — the Flutter app ranks on-device) |
+| `UserGameQueueService`             | Persist / rebuild / complete queue rows (web + legacy mobile) |
 | `PlayerProgressService`            | Parent progress aggregates                          |
 | `ParentalControlService`           | Schedule windows + daily limits                     |
 | `ShadingMaskInspector`             | Mask / coverage inspection                          |
@@ -272,6 +273,8 @@ Queue workers matter for queued jobs; the scheduler command for stale shading at
 - Inertia auth pages: `resources/js/pages/auth/`
 - **Google OAuth** — `GoogleAuthController` via `auth/google/redirect` and `callback` (Socialite)
 - **Mobile Google login** — `POST /api/auth/google` with `{ id_token, device_name? }`; verifies the ID token against `GOOGLE_CLIENT_ID`, reuses `AuthenticateGoogleUser`, returns Sanctum token via `AuthTokenResource` (same shape as password login)
+- **Guest provisioning** — `POST /api/auth/guest` with `{ device_id, device_name? }`; creates (or reuses, idempotent on `device_id`) a guest `User` with a placeholder email (`guest-{uuid}@guest.local`), no password, `is_guest = true`. Re-provisioning after the guest links an account returns the linked user — identity never forks
+- **Account linking** — `POST /api/auth/link` (authenticated guest) with `mode=register` (`name`, `email`, `password`) or `mode=google` (`id_token`); converts the guest row in place — same `users.id`, all synced history preserved. `409` with `merge_required` when the email/Google identity already belongs to another account (the client then offers plain sign-in; device progress merges through the sync outbox)
 
 Settings (profile, password, 2FA, appearance): `routes/settings.php`.
 
@@ -419,7 +422,73 @@ Resources under `app/Filament/Resources/`:
 
 
 
-## 8. Frontend conventions
+## 8. Local-first mobile architecture
+
+The Flutter app (`kidz_app`, separate repo) is **local-first**: children play as guests with no account, and scoring / recommendations / queues / parental controls all compute on-device in SQLite. The server's role for mobile is **content distribution + sync backup** — the same domain logic is ported to Dart engines and runs offline. Web play is unchanged and fully server-side.
+
+### Mental model
+
+```mermaid
+flowchart LR
+    subgraph Device
+        Engines[Dart engines<br/>scoring / queue / controls]
+        SQLite[(SQLite<br/>progress + catalog cache<br/>+ event ledger)]
+        SyncEngine[SyncEngine<br/>outbox flush / state pull]
+    end
+    subgraph Server
+        CatalogAPI["GET /api/sync/catalog"]
+        EventsAPI["POST /api/sync/events"]
+        StateAPI["GET /api/sync/state"]
+        Apply[ApplySyncEvent<br/>idempotent appliers]
+    end
+    Engines --> SQLite
+    SQLite --> SyncEngine
+    SyncEngine -->|push outbox events| EventsAPI
+    EventsAPI --> Apply
+    SyncEngine -->|content diff by version| CatalogAPI
+    SyncEngine -->|foreign events + controls| StateAPI
+```
+
+- **Events are the only truth.** Every gameplay mutation (game result, onboarding completion, shading result, controls update) is a ledger row with a stable `client_event_id` (UUID). Device applies locally first; the outbox flushes when online. Replays are free — both sides dedupe on `client_event_id` (`synced_events` table).
+- **IDs never cross the wire as identity.** Events reference games by `routePath`, onboarding by `profile_key`/choice value, skills by server id resolved from the synced catalog. The server resolves them at ingest (`ApplySyncEvent`).
+- **The device is authoritative for play data.** `/api/sync/state` streams back foreign-originated events (web play, second device) which the device applies locally too — convergence is event-sourced on both sides. Drift (server projection vs local fold) is logged in diagnostics, not auto-repaired.
+
+### Sync endpoints (none are onboarding-gated)
+
+| Endpoint | Purpose |
+| -------- | ------- |
+| `GET /api/sync/catalog?since_version=` | Full content bundle: games with scoring config (`target_skills`, `skill_awards`, `skill_regressions`, penalties), skills, `onboarding_map` (question/choice ids + per-choice skill weights keyed by `profile_key`/`value`), audio config. `unchanged: true` when `content_versions` row hasn't moved |
+| `POST /api/sync/events` | Batch outbox ingest (max 200). Per-event ack: `applied` / `duplicate` / `error`. Types: `game_result`, `onboarding_completed`, `shading_result`, `controls_updated` |
+| `GET /api/sync/state?since_event_id=` | Paged foreign events since cursor, `parental_controls` payload (with `updated_at` + `exists` for the conflict rule), server-projected `skill_scores` (drift comparison), `has_active_premium` |
+
+Content versioning: Eloquent observers on catalog-relevant models bump a singleton `content_versions` row; the catalog endpoint diffs on it.
+
+### Conflict & convergence rules
+
+- **Parental controls**: server copy wins only when the account is linked (non-guest) *and* `updated_at` is newer than the local write — controls can be edited from web. Guests are device-authoritative. Device writes carry `controls_updated` events upstream.
+- **Game scores / skill scores**: last-write-wins per event ordering; both sides fold the same event stream so they converge exactly after a full flush+pull.
+- **Onboarding**: the client resolves server question/choice ids from `onboarding_map` and includes the legacy `answers` shape in the event payload, so server-side `CompleteOnboarding` runs unchanged at ingest. `affects_scoring = false` questions (age/gender/name/sensory) carry no skill weights — local and server scoring converge exactly.
+
+### Offline gameplay coverage
+
+- **Fully offline**: matching, emotions, tracing, cause-effect, story — results record locally with final scores. Shading too: validation is client-side (rasterized strokes vs masks); passed checks complete the session locally with coverage/accuracy metrics.
+- **Online-only**: speech/voice-verification games — inherently server-side (voice verify endpoint). The engine gates at launch with a reactive connectivity message.
+- **First launch**: requires connectivity once for the initial catalog sync (friendly gate screen); every later launch works offline.
+
+### What the server still computes for mobile clients
+
+`user_game_queues` / `GameRecommendationEngine` / the `Recommended` stamp on `GET /api/games` are **web + legacy-mobile only** — pre-local-first app builds still consume them, and web play writes server-side events directly. New mobile never calls `/api/games`; it reads `/api/sync/catalog` exclusively and ranks on-device. Keep those paths working; don't invest in them for mobile.
+
+### Known limitations (accepted, v1)
+
+- **Single-primary-device usage**: cross-device event ordering is approximate (device clocks), and a second device can't merge-link an existing account — `409 merge_required` directs the parent to plain sign-in, after which the device outbox flushes into the account anyway.
+- **Cross-device onboarding clobbering**: if account onboarding completed elsewhere *after* this device's local onboarding, this device's older `onboarding_completed` event still rewrites answers at ingest (server `CompleteOnboarding` replaces wholesale). Rare in the single-device pattern.
+- **Uninstall before linking loses data.** The guest token and device id both live in secure storage, so a reinstall generates a fresh identity and cannot reattach to the orphaned server-side guest backup. Mitigation is the Settings backup upsell (link early).
+- **Audio narration** streams through the audio engine and is not prefetched; images are warmed into the cache on catalog sync. Sound effects are bundled assets.
+
+---
+
+## 9. Frontend conventions
 
 - Pages: `resources/js/pages` rendered via `Inertia::render()`
 - Prefer **Wayfinder** imports from `@/actions/` (controllers) and `@/routes/` (named routes) — avoid hardcoded URLs
@@ -435,7 +504,7 @@ Agent conventions for this stack: [AGENTS.md](../AGENTS.md) and skills under `.c
 
 
 
-## 9. Testing, quality & CI
+## 10. Testing, quality & CI
 
 
 
@@ -484,7 +553,7 @@ PHP style: run `vendor/bin/pint --dirty` (or `composer lint`) before finishing P
 
 
 
-## 10. Ops & gotchas
+## 11. Ops & gotchas
 
 
 | Topic          | Detail                                                                                                               |
@@ -518,7 +587,7 @@ Summarized from [FLOW-DIAGRAMS.md § Assumptions & Limitations](./FLOW-DIAGRAMS.
 
 
 
-## 11. Common tasks cheat sheet
+## 12. Common tasks cheat sheet
 
 
 
@@ -597,7 +666,7 @@ php artisan test --compact tests/Unit/GameRecommendationEngineTest.php
 
 
 
-## 12. Documentation index
+## 13. Documentation index
 
 
 | Doc                                              | Audience                 | Contents                                                     |
