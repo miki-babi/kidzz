@@ -76,6 +76,7 @@ export default function BuilderCanvas({
     const [spacePressed, setSpacePressed] = useState(false);
     const [brushSize, setBrushSize] = useState(16);
     const [view, setView] = useState({ x: 0, y: 0, scale: 1 });
+    const [hoverPoint, setHoverPoint] = useState<Point | null>(null);
 
     const regions = useStore(store, (state) => state.regions);
     const tool = useStore(store, (state) => state.tool);
@@ -272,10 +273,6 @@ export default function BuilderCanvas({
     };
 
     const onPointerMove = (): void => {
-        if (!activeStroke) {
-            return;
-        }
-
         const stage = stageRef.current;
 
         if (!stage) {
@@ -284,7 +281,11 @@ export default function BuilderCanvas({
 
         const point = pointerInNative(stage, width, height);
 
-        if (!point) {
+        if (tool === 'brush' || tool === 'eraser') {
+            setHoverPoint(point);
+        }
+
+        if (!activeStroke || !point) {
             return;
         }
 
@@ -296,6 +297,11 @@ export default function BuilderCanvas({
                   }
                 : null,
         );
+    };
+
+    const onPointerLeave = (): void => {
+        setHoverPoint(null);
+        finishStroke();
     };
 
     const finishPolygon = (): void => {
@@ -453,7 +459,7 @@ export default function BuilderCanvas({
                 onPointerDown={onPointerDown}
                 onPointerMove={onPointerMove}
                 onPointerUp={finishStroke}
-                onPointerLeave={finishStroke}
+                onPointerLeave={onPointerLeave}
                 onDblClick={finishPolygon}
                 onWheel={onWheel}
                 onDragEnd={() => {
@@ -620,6 +626,32 @@ export default function BuilderCanvas({
                         />
                     )}
                 </Layer>
+
+                {(tool === 'brush' || tool === 'eraser') &&
+                    selectedRegion &&
+                    hoverPoint &&
+                    !isPanning &&
+                    !spacePressed && (
+                        <Layer listening={false}>
+                            <Circle
+                                x={hoverPoint.x}
+                                y={hoverPoint.y}
+                                radius={brushSize / 2}
+                                stroke="#ffffff"
+                                strokeWidth={4 / Math.max(view.scale, 0.25)}
+                                opacity={0.9}
+                            />
+                            <Circle
+                                x={hoverPoint.x}
+                                y={hoverPoint.y}
+                                radius={brushSize / 2}
+                                stroke={
+                                    tool === 'eraser' ? '#dc2626' : '#2563eb'
+                                }
+                                strokeWidth={2 / Math.max(view.scale, 0.25)}
+                            />
+                        </Layer>
+                    )}
             </Stage>
         </div>
     );
