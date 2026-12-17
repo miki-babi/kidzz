@@ -33,6 +33,7 @@ Route::get('/clear', function () {
         'route:clear',
         'cache:clear',
         // 'optimize',
+        'storage:link',
     ];
 
     $results = [];
